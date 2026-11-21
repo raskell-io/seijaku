@@ -32,6 +32,11 @@
     </div>
     {%- if not brand %}<h3 class="project__title">{{ ptitle }}</h3>{% endif %}
     {%- if pdesc %}<p class="project__desc">{% if brand %}<strong class="project__name">{{ ptitle }}</strong> {% endif %}{{ pdesc }}</p>{%- endif %}
+    {#- `evidence = { name, url }`: the one place that shows the project working (a demo, a benchmark, a status
+        page), on its own line above the actions, so a visitor knows which link proves the description. -#}
+    {%- if p.evidence is defined %}
+    <p class="project__evidence"><a href="{{ p.evidence.url | safe }}">{{ i18n::t(text=p.evidence.name, lang=plang, config=config) }} →</a></p>
+    {%- endif %}
     {%- if p.links %}
     <div class="project__links">
       {#- The first link is the main action (a filled pill with an arrow); GitHub and Docs become round icon

@@ -106,6 +106,9 @@
 .cardcta--icon svg { width: 1.1rem; height: 1.1rem; }
 .cardcta--icon:hover svg { transform: scale(1.08); }
 @media (prefers-reduced-motion: reduce) { .cardcta, .cardcta svg { transition: none; } }
+.project__evidence { margin-block-start: auto; padding-block-start: 0.9rem; font-family: var(--font-mono); font-size: 0.85rem; }
+.project__evidence a { color: var(--ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--ink) 35%, transparent); text-underline-offset: 0.2em; }
+.project__evidence a:hover { text-decoration-color: var(--ink); }
 .project__bar { display: flex; flex-wrap: wrap; gap: 0.5rem 1.1rem; padding: 0.9rem clamp(1.5rem, 3vw, 2.5rem); background: var(--tint-bar); color: var(--muted); font-size: 0.85rem; font-weight: 500; }
 
 .projects--venture .project__body { padding: clamp(1.75rem, 3.5vw, 3rem); }
@@ -191,3 +194,4 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .projects .project.project--glow:nth-child(n) { --glow: 22%; } }
 :root[data-theme="dark"] .projects .project.project--glow:nth-child(n) { --glow: 22%; }
+.project__evidence + .project__links { margin-block-start: 0; }
