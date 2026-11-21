@@ -41,8 +41,15 @@
       {%- set isnote = post.components | first == "notes" %}
       <h3 class="postlist__title">{% if isnote %}<span class="postlist__kind">{{ icons::kind(k="note") }}{{ i18n::t(text="note", lang=plang, config=config) }}</span>{% elif post.components | first == "talks" %}<span class="postlist__kind">{{ icons::kind(k="talk") }}{{ i18n::t(text="talk", lang=plang, config=config) }}</span>{% elif show_kinds | default(value=false) and not post.extra.review %}<span class="postlist__kind">{{ icons::kind(k="article") }}{{ i18n::t(text="article", lang=plang, config=config) }}</span>{% endif %}{% if post.extra.review %}<span class="postlist__kind">{{ icons::kind(k="review") }}{{ i18n::t(text="review", lang=plang, config=config) }}</span>{% endif %}<a href="{{ post.permalink | safe }}">{{ post.title }}</a>{% set lp = post %}{% set lhere = plang %}{% include "partials/lang_squares.html" %}</h3>
       {%- if post.description %}<p class="postlist__desc">{{ post.description }}</p>{%- endif %}
-      {%- if ptags | length > 0 %}
-      <p class="postlist__tags">{% for tag in ptags %}<a href="{{ i18n::topic_url(slug=tag, lang=plang, base=config.default_language, used=true) | safe }}">{% if tagdata and tag in tagdata %}{% set tname = tagdata[tag].name %}{% else %}{% set tname = tag %}{% endif %}{{ i18n::topic(slug=tag, field="name", fallback=tname, lang=plang, base=config.default_language) }}</a>{% endfor %}</p>
+      {#- At most `postlist_max_tags` topics per row (config.extra.seijaku, default 4); the page lists them all.
+          A row whose reading time sits behind the contents toggle shows it here instead, so it is visible without
+          opening the row. -#}
+      {%- set shown_tags = ptags | slice(end=config.extra.seijaku.postlist_max_tags | default(value=4)) %}
+      {%- set phero0 = post.extra.cover | default(value=post.extra.image | default(value="")) %}
+      {%- set peek0 = post.components | first == "articles" and (post.toc | length > 0 or phero0) %}
+      {%- set inline_time = prt and not isnote and peek0 %}
+      {%- if shown_tags | length > 0 or inline_time %}
+      <p class="postlist__tags">{% if inline_time %}<span class="postlist__rt">{{ prt }} {{ i18n::t(text="min read", lang=plang, config=config) }}</span>{% endif %}{% for tag in shown_tags %}<a href="{{ i18n::topic_url(slug=tag, lang=plang, base=config.default_language, used=true) | safe }}">{% if tagdata and tag in tagdata %}{% set tname = tagdata[tag].name %}{% else %}{% set tname = tag %}{% endif %}{{ i18n::topic(slug=tag, field="name", fallback=tname, lang=plang, base=config.default_language) }}</a>{% endfor %}</p>
       {%- endif %}
     </div>
     {#- An article opens to show its reading time, its cover (extra.cover, else the hero extra.image) and its chapters,

@@ -53,16 +53,23 @@
   <header class="home-head">
     <h2>{{ i18n::t(text="Latest writing", lang=lang, config=config) }}</h2>
     {%- set stl = sec.title | default(value=main) | lower %}{% set all_label = "All " ~ stl %}
+    {%- set nsec = get_section(path="notes/_index.md", required=false) %}
+    {#- `latest_notes = false` under [extra] in content/_index.md keeps notes out of the latest writing, so a burst
+        of notes does not push the articles off the page; the notes get a link of their own instead. -#}
+    {%- set latest_notes = home_en.extra.latest_notes | default(value=true) %}
+    {%- if nsec and not latest_notes %}
+    <span class="home-head__links"><a href="{{ i18n::url(path="@/notes/_index.md", lang=lang, base=config.default_language) | safe }}">{{ i18n::t(text="All notes", lang=lang, config=config) }} →</a><a href="{{ sec_href | safe }}">{{ i18n::t(text=all_label, lang=lang, config=config) }} →</a></span>
+    {%- else %}
     <a href="{{ sec_href | safe }}">{{ i18n::t(text=all_label, lang=lang, config=config) }} →</a>
+    {%- endif %}
   </header>
   {%- if lang != config.default_language %}
   {#- Most of the writing is in the default language; say so on a translated home page. -#}
   <p class="home-note">{{ i18n::t(text="Most of the writing on this site is in English; some pieces are translated.", lang=lang, config=config) }}</p>
   {%- endif %}
   {%- set_global latest = sec.pages %}
-  {%- set nsec = get_section(path="notes/_index.md", required=false) %}
   {#- Notes first, then the sort and reverse: on the same date an article comes before a note. -#}
-  {%- if nsec %}{% set_global latest = nsec.pages | concat(with=latest) | sort(attribute="date") | reverse %}{% endif %}
+  {%- if nsec and latest_notes %}{% set_global latest = nsec.pages | concat(with=latest) | sort(attribute="date") | reverse %}{% endif %}
   {%- set_global unpicked = [] %}
   {%- for lp in latest %}{% set lp_en = lp.path %}{% if lang != config.default_language %}{% set lp_en = lp.path | trim_start_matches(pat="/" ~ lang) %}{% endif %}{% if lp_en not in selected_paths %}{% set_global unpicked = unpicked | concat(with=lp) %}{% endif %}{% endfor %}
   {%- set_global latest = unpicked %}

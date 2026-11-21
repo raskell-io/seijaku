@@ -49,6 +49,7 @@
 .postlist__tags a { color: var(--muted); text-decoration: none; }
 .postlist__tags a::before { content: "#"; opacity: 0.6; }
 .postlist__tags a:hover { color: var(--ink); text-decoration: underline; }
+.postlist__rt { color: var(--muted); font-variant-numeric: tabular-nums; }
 
 // Language squares (partials/lang_squares.html): every language a page exists in, the same row on each
 // version, each a small square in its own script. The language shown is filled; the others fill on hover
