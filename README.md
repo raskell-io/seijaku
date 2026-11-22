@@ -221,6 +221,20 @@ opens it. Pages that discuss a work without reviewing it name it in `reads = ["<
 map, works are nodes with their kind's icon (book, paper, report, ...) joined to their topics, their reviews and mentions,
 and any page that links to the work's `url`.
 
+### Gallery
+
+A page with `template = "gallery.html"` shows the photographs in `data/gallery.toml` (config
+`extra.seijaku.gallery_data`) as one stream, newest first: `[[photos]]` with `id`, `file` (a path under
+`static/`), `width`, `height`, `alt`, `caption`, `taken` (`"YYYY-MM"` or `"YYYY"`), `topics`, and optionally
+`place`, `page` (the page it illustrates, `"articles/<slug>"`), `work` (a work in the reading log), and
+`graded = true` for a file that already carries the theme's tritone. Other photos get the grade laid over
+them, fading away on hover or focus. Chips filter by topic, place, and year, and a click opens the photo in
+the image overlay.
+
+Set `gallery = "@/gallery.md"` under `[extra.seijaku]` to connect it: topic pages then show a strip of
+their photos (`partials/photo_strip.html`), the map draws photo nodes linked to their topics, page, and work,
+and search lists them under Photos.
+
 ### Resource-type icons
 
 Every label that names a kind of resource carries its icon: the note, talk, and review badges in post

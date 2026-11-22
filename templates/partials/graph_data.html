@@ -8,7 +8,9 @@
     fetch it from there.
     Config (extra.seijaku): graph_sections = ["articles", "notes", "talks", "data"] (pages in "notes"
     become note nodes, pages in "talks" talk nodes, pages in "data" dataset nodes), projects_section / map project_sections, tag_data = "data/tags.toml",
-    reading_data = "data/reading.toml", reading = "@/reading.md" (where work and shelf nodes point). -#}
+    reading_data = "data/reading.toml", reading = "@/reading.md" (where work and shelf nodes point),
+    gallery_data = "data/gallery.toml", gallery = "@/gallery.md" (photo nodes, each pointing at its place on that
+    page; without `gallery` the site has no photo nodes). -#}
 {%- set gsecs = config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")]) %}
 {%- set_global gpages = [] %}
 {%- for gs in gsecs %}{% set s = get_section(path=gs ~ "/_index.md", required=false) %}{% if s %}{% set_global gpages = gpages | concat(with=s.pages) %}{% endif %}{% endfor %}
@@ -28,6 +30,8 @@
 {%- set_global authors = [] %}{% set_global acounts = [] %}
 {%- for n in anames | unique %}{% set_global cnt = 0 %}{% for m in anames %}{% if m == n %}{% set_global cnt = cnt + 1 %}{% endif %}{% endfor %}{% if cnt >= 2 %}{% set_global authors = authors | concat(with=n) %}{% set_global acounts = acounts | concat(with=cnt) %}{% endif %}{% endfor %}
 {%- set search_base = get_url(path="@/search.md") %}
+{%- set galpage = config.extra.seijaku.gallery | default(value="") %}{% set_global photos = [] %}
+{%- if galpage %}{% set galbase = get_url(path=galpage) %}{% set galdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}{% if galdata and galdata.photos %}{% set_global photos = galdata.photos %}{% endif %}{% endif %}
 {%- set psecs = project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}
 {%- set_global projects = [] %}{% set_global pslugs = [] %}{% set_global phubs = [] %}{% set_global hubs = [] %}{% set_global hubnames = [] %}{% set_global huburls = [] %}
 {%- for ps in psecs %}{% set psec = get_section(path=ps ~ "/_index.md", required=false) %}
@@ -73,6 +77,10 @@
 {%- for n in authors %}{% set q = n | urlencode_strict %}{% set aurl = search_base ~ "?q=" ~ q ~ "&type=work" %}{% set ameta = acounts[loop.index0] ~ " works in the reading log" %}
 {"id":"u:{{ n | slugify }}","kind":"author","label":{{ n | json_encode | safe }},"url":{{ aurl | json_encode | safe }},"meta":{{ ameta | json_encode | safe }},"desc":"","works":{{ acounts[loop.index0] }}},
 {%- endfor %}
+{#- A photo from the gallery opens at its place on the gallery page. -#}
+{%- for ph in photos %}{% if ph.taken | length == 4 %}{% set phwhen = ph.taken %}{% else %}{% set phmonth = ph.taken ~ "-01" %}{% set phwhen = phmonth | date(format="%B %Y") %}{% endif %}{% if ph.place %}{% set phmeta = ph.place ~ " · " ~ phwhen %}{% else %}{% set phmeta = phwhen %}{% endif %}{% set phurl = galbase ~ "#" ~ ph.id %}
+{"id":"g:{{ ph.id }}","kind":"photo","label":{{ ph.alt | truncate(length=70) | json_encode | safe }},"url":{{ phurl | json_encode | safe }},"meta":{{ phmeta | json_encode | safe }},"desc":{{ ph.caption | json_encode | safe }},"image":{{ get_url(path=ph.file) | json_encode | safe }},"taken":{{ ph.taken | json_encode | safe }}{% if ph.place %},"place":{{ ph.place | json_encode | safe }}{% endif %}},
+{%- endfor %}
 {%- for h in hubs %}
 {"id":"h:{{ h }}","kind":"hub","label":{{ hubnames[loop.index0] | json_encode | safe }},"url":{{ huburls[loop.index0] | json_encode | safe }},"meta":"Group","desc":""},
 {%- endfor %}
@@ -105,5 +113,11 @@ null],"links":[
 {%- elif a.extra.reads and w.id in a.extra.reads %}["a:{{ a.path | safe }}","w:{{ w.id }}","discusses"],
 {%- elif w.url and a.content is containing(w.url | replace(from="https://", to="") | trim_end_matches(pat="/")) %}["a:{{ a.path | safe }}","w:{{ w.id }}","cites"],
 {%- endif %}{% endfor %}
+{%- endfor %}
+{#- Photo to its topics, to the page it illustrates, and to the work it shows (data: topics, page, work). -#}
+{%- for ph in photos %}
+{%- for t in ph.topics | default(value=[]) %}["g:{{ ph.id }}","t:{{ t }}","about"],{% endfor %}
+{%- if ph.page %}["g:{{ ph.id }}","a:/{{ ph.page | safe }}/","illustrates"],{% endif %}
+{%- if ph.work %}["g:{{ ph.id }}","w:{{ ph.work }}","depicts"],{% endif %}
 {%- endfor %}
 null]}

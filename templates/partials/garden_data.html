@@ -1,13 +1,13 @@
 {#- Everything on the site that search can find, as JSON: pages (articles, notes, talks, datasets, with categories),
-    works from the reading log, projects, topics, and every external link cited in the pages. Rendered by
+    works from the reading log, projects, photos from the gallery, topics, and every external link cited in the pages. Rendered by
     search.html; the search dialog fetches it from there, as the end-of-page maps fetch the graph.
     Keys are short because the list is long: k kind, t title, u url, d description, y date, g topics,
     c categories, m meta line, s extra words to match, r 1 when a link sits in a References section,
     p the page a link is cited on (url) and pt its title; a dataset adds x (its data file's URL),
-    l (its licence) and lu (the licence URL). Links come one row per citing page; the script
+    l (its licence) and lu (the licence URL); a photo adds x (its image file's URL). Links come one row per citing page; the script
     merges them by url.
     Config (extra.seijaku): graph_sections, search_sections (default graph_sections), reading_data,
-    reading, tag_data, projects_section / project_sections. -#}
+    reading, tag_data, projects_section / project_sections, gallery_data, gallery. -#}
 {%- set ssecs = config.extra.seijaku.search_sections | default(value=config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")])) %}
 {%- set_global spages = [] %}
 {%- for gs in ssecs %}{% set s = get_section(path=gs ~ "/_index.md", required=false) %}{% if s %}{% set_global spages = spages | concat(with=s.pages) %}{% endif %}{% endfor %}
@@ -35,6 +35,12 @@
 {%- if psec and psec.extra.tiers %}{% for tier in psec.extra.tiers %}{% for slug in tier.projects %}{% set p = load_data(path="data/projects/" ~ slug ~ ".toml") %}
 {"k":"project","t":{{ p.title | json_encode | safe }},"u":{% if p.links %}{{ p.links[0].url | json_encode | safe }}{% else %}{% set purl = psec.permalink ~ "#tier-" ~ tier.key %}{{ purl | json_encode | safe }}{% endif %},"d":{{ p.description | default(value="") | json_encode | safe }},"y":"","g":{{ p.topics | default(value=[]) | json_encode | safe }},"c":[],"m":{% set pm = tier.title ~ " · " ~ psec.title %}{{ pm | json_encode | safe }},"s":{{ p.status | default(value="") | json_encode | safe }}},
 {%- endfor %}{% endfor %}{% endif %}{% endfor %}
+{#- Photos from the gallery, each at its place on the gallery page. -#}
+{%- set galpage = config.extra.seijaku.gallery | default(value="") %}
+{%- if galpage %}{% set galbase = get_url(path=galpage) %}{% set galdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}
+{%- if galdata and galdata.photos %}{% for ph in galdata.photos %}{% if ph.taken | length == 4 %}{% set phwhen = ph.taken %}{% else %}{% set phmonth = ph.taken ~ "-01" %}{% set phwhen = phmonth | date(format="%B %Y") %}{% endif %}{% if ph.place %}{% set phmeta = ph.place ~ " · " ~ phwhen %}{% else %}{% set phmeta = phwhen %}{% endif %}{% set phurl = galbase ~ "#" ~ ph.id %}
+{"k":"photo","t":{{ ph.alt | json_encode | safe }},"u":{{ phurl | json_encode | safe }},"d":{{ ph.caption | json_encode | safe }},"y":{{ ph.taken | json_encode | safe }},"g":{{ ph.topics | default(value=[]) | json_encode | safe }},"c":[],"m":{{ phmeta | json_encode | safe }},"s":{{ ph.place | default(value="") | json_encode | safe }},"x":{{ get_url(path=ph.file) | json_encode | safe }}},
+{%- endfor %}{% endif %}{% endif %}
 {#- Topics, from the vocabulary. -#}
 {%- if tagdata %}{% for slug, td in tagdata %}
 {"k":"topic","t":{{ td.name | json_encode | safe }},"u":{% if slug in tslugs %}{{ get_taxonomy_url(kind="tags", name=slug) | json_encode | safe }}{% else %}{% set turl = get_url(path="/tags/") ~ "#" ~ slug %}{{ turl | json_encode | safe }}{% endif %},"d":{{ td.description | json_encode | safe }},"y":"","g":[],"c":[],"m":{% set tm = td.kind | capitalize %}{{ tm | json_encode | safe }},"s":{{ slug | json_encode | safe }}},

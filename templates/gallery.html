@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% import "macros/i18n.html" as i18n %}{% import "macros/icons.html" as icons %}
+{#- Gallery: one stream of photographs from the gallery data (config extra.seijaku.gallery_data, default
+    data/gallery.toml: [[photos]] with id, file, width, height, alt, caption, place, taken ("YYYY-MM" or "YYYY"),
+    topics, page, work, graded). Newest first. Each photo shows its caption, where and when it was taken, the
+    page it illustrates, and its topics; a click opens it in the image overlay (seijaku-lightbox.js). A photo
+    without `graded = true` gets the theme's tritone grade laid over it, fading away on hover or focus.
+    Chips filter by topic, place, and year; the choice is kept in the URL (?topic=basel&year=2026), and a
+    link to /gallery/#<id> scrolls to that photo.
+    Front matter: template = "gallery.html". -#}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block content %}
+{%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
+{%- set tags = get_taxonomy(kind="tags", lang=config.default_language, required=false) %}
+{%- set_global tslugs = [] %}{% if tags %}{% for t in tags.items %}{% set_global tslugs = tslugs | concat(with=t.slug) %}{% endfor %}{% endif %}
+{%- set gdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}
+{%- set_global photos = [] %}{% if gdata and gdata.photos %}{% set_global photos = gdata.photos | sort(attribute="taken") | reverse %}{% endif %}
+{%- set_global gtopics = [] %}{% set_global gplaces = [] %}{% set_global gyears = [] %}
+{%- for p in photos %}
+  {%- for t in p.topics | default(value=[]) %}{% if not t in gtopics %}{% set_global gtopics = gtopics | concat(with=t) %}{% endif %}{% endfor %}
+  {%- if p.place and not p.place in gplaces %}{% set_global gplaces = gplaces | concat(with=p.place) %}{% endif %}
+  {%- set y = p.taken | truncate(length=4, end="") %}{% if not y in gyears %}{% set_global gyears = gyears | concat(with=y) %}{% endif %}
+{%- endfor %}
+{%- set mfmt = i18n::t(text="%B %Y", lang=lang, config=config) %}
+<header class="pagehead">
+  <p class="pagehead__eyebrow">{{ photos | length }} {% if photos | length == 1 %}{{ i18n::t(text="photo", lang=lang, config=config) }}{% else %}{{ i18n::t(text="photos", lang=lang, config=config) }}{% endif %}{% if gplaces | length > 0 %} · {{ gplaces | length }} {% if gplaces | length == 1 %}{{ i18n::t(text="place", lang=lang, config=config) }}{% else %}{{ i18n::t(text="places", lang=lang, config=config) }}{% endif %}{% endif %}</p>
+  <h1 class="pagehead__title">{{ page.title }}</h1>
+  {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
+</header>
+{%- if page.content %}
+<div class="gallery__intro prose">{{ page.content | safe }}</div>
+{%- endif %}
+{#- Filters: filled in and counted by the script below; without it the bar stays hidden and every photo shows. -#}
+<div class="facets gallery__facets" data-gallery-facets hidden>
+  {%- if gtopics | length > 1 %}
+  <div class="facets__row">
+    <span class="facets__label" id="gfacet-topic">{{ i18n::t(text="Topic", lang=lang, config=config) }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="gfacet-topic">
+      {%- for t in gtopics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}
+      <button type="button" class="facet" data-facet="topic" data-value="{{ t }}" aria-pressed="false">{{ i18n::topic(slug=t, field="name", fallback=tname, lang=lang, base=config.default_language) }}<span class="facet__n"></span></button>
+      {%- endfor %}
+    </div>
+  </div>
+  {%- endif %}
+  {%- if gplaces | length > 1 %}
+  <div class="facets__row">
+    <span class="facets__label" id="gfacet-place">{{ i18n::t(text="Place", lang=lang, config=config) }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="gfacet-place">
+      {%- for pl in gplaces %}
+      <button type="button" class="facet" data-facet="place" data-value="{{ pl | slugify }}" aria-pressed="false">{{ i18n::t(text=pl, lang=lang, config=config) }}<span class="facet__n"></span></button>
+      {%- endfor %}
+    </div>
+  </div>
+  {%- endif %}
+  {%- if gyears | length > 1 %}
+  <div class="facets__row">
+    <span class="facets__label" id="gfacet-year">{{ i18n::t(text="Year", lang=lang, config=config) }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="gfacet-year">
+      {%- for y in gyears %}
+      <button type="button" class="facet" data-facet="year" data-value="{{ y }}" aria-pressed="false">{{ y }}<span class="facet__n"></span></button>
+      {%- endfor %}
+    </div>
+  </div>
+  {%- endif %}
+  <div class="facets__foot">
+    <p class="facets__status" aria-live="polite"></p>
+    <button type="button" class="facets__clear" hidden>{{ i18n::t(text="Clear filters", lang=lang, config=config) }}</button>
+  </div>
+</div>
+<ol class="gallery" data-gallery>
+  {%- for p in photos %}
+  {%- set src = get_url(path=p.file, cachebust=true) %}
+  {%- set y = p.taken | truncate(length=4, end="") %}
+  {%- if p.taken | length == 4 %}{% set when = p.taken %}{% else %}{% set month = p.taken ~ "-01" %}{% set when = month | date(format=mfmt) %}{% endif %}
+  {%- set_global ppage = false %}{% if p.page %}{% set src_page = get_page(path=p.page ~ ".md") %}{% set_global ppage = src_page %}{% for tr in src_page.translations %}{% if tr.lang == lang %}{% set_global ppage = tr %}{% endif %}{% endfor %}{% endif %}
+  <li class="gallery__item" id="{{ p.id }}" data-topic="{{ p.topics | default(value=[]) | join(sep=" ") }}" data-place="{% if p.place %}{{ p.place | slugify }}{% endif %}" data-year="{{ y }}">
+    <figure class="gallery__photo">
+      <a class="gallery__frame{% if not p.graded %} gallery__frame--graded{% endif %}" href="{{ src | safe }}" data-lightbox="{{ src | safe }}" data-lightbox-alt="{{ p.alt }}" aria-label="{{ i18n::t(text="Open image", lang=lang, config=config) }}: {{ p.alt }}" style="aspect-ratio: {{ p.width }} / {{ p.height }}">
+        <img src="{{ src | safe }}" alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">
+        {%- if not p.graded %}
+        <img class="gallery__grade" src="{{ src | safe }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        {%- endif %}
+      </a>
+      <figcaption class="gallery__text">
+        <p class="gallery__facts">{{ icons::kind(k="photo") }}{% if p.place %}<span>{{ i18n::t(text=p.place, lang=lang, config=config) }}</span>{% endif %}<time datetime="{{ p.taken }}">{{ when }}</time></p>
+        <p class="gallery__caption">{{ p.caption }}</p>
+        {%- if ppage %}
+        <p class="gallery__from">{{ i18n::t(text="From", lang=lang, config=config) }} <a href="{{ ppage.permalink | safe }}">{{ ppage.title }}</a></p>
+        {%- endif %}
+        {%- if p.topics %}
+        <p class="gallery__topics">
+          {%- for t in p.topics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}{% set rused = t in tslugs %}
+          <a href="{{ i18n::topic_url(slug=t, lang=lang, base=config.default_language, used=rused) | safe }}">{{ i18n::topic(slug=t, field="name", fallback=tname, lang=lang, base=config.default_language) }}</a>
+          {%- endfor %}
+        </p>
+        {%- endif %}
+      </figcaption>
+    </figure>
+  </li>
+  {%- endfor %}
+</ol>
+{#- One choice per facet, all combined. Counts show what each choice would leave given the others. -#}
+<script>(function(){
+  var bar = document.querySelector("[data-gallery-facets]"), list = document.querySelector("[data-gallery]");
+  if (!bar || !list) { return; }
+  var T = function (s) { var d = window.SEIJAKU_I18N; return d && d[s] || s; };
+  var items = [].slice.call(list.children), chips = [].slice.call(bar.querySelectorAll(".facet"));
+  if (!chips.length) { return; }
+  var keys = ["topic", "place", "year"], state = {}, q = new URLSearchParams(location.search);
+  items.forEach(function (li) { li._f = {}; keys.forEach(function (k) { li._f[k] = (li.getAttribute("data-" + k) || "").split(/\s+/).filter(Boolean); }); });
+  keys.forEach(function (k) { if (q.get(k)) { state[k] = q.get(k); } });
+  function fits(li, skip) { for (var k in state) { if (k !== skip && li._f[k].indexOf(state[k]) < 0) { return false; } } return true; }
+  function count(k, v) { return items.filter(function (li) { return fits(li, k) && li._f[k].indexOf(v) >= 0; }).length; }
+  var status = bar.querySelector(".facets__status"), clear = bar.querySelector(".facets__clear");
+  function update() {
+    var shown = 0;
+    items.forEach(function (li) { var ok = fits(li); li.hidden = !ok; if (ok) { shown++; } });
+    chips.forEach(function (c) {
+      var k = c.dataset.facet, v = c.dataset.value, on = state[k] === v, n = count(k, v);
+      c.querySelector(".facet__n").textContent = n;
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+      c.disabled = !on && n === 0;
+    });
+    var active = Object.keys(state).length > 0;
+    status.textContent = active ? T("Showing {n} of {total}").replace("{n}", shown).replace("{total}", items.length) : "";
+    clear.hidden = !active;
+    var p = new URLSearchParams(location.search);
+    keys.forEach(function (k) { if (state[k]) { p.set(k, state[k]); } else { p.delete(k); } });
+    var s = p.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash);
+  }
+  bar.addEventListener("click", function (e) {
+    var c = e.target.closest(".facet");
+    if (c) { var k = c.dataset.facet; if (state[k] === c.dataset.value) { delete state[k]; } else { state[k] = c.dataset.value; } update(); }
+    else if (e.target.closest(".facets__clear")) { state = {}; update(); }
+  });
+  bar.hidden = false; update();
+})();</script>
+{% endblock content %}
+{% block crumbs %} → <span aria-current="page">{{ page.title }}</span>{% endblock crumbs %}
