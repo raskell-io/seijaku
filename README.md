@@ -272,7 +272,7 @@ lang=lang, config=config)`, `i18n::url(path="@/about.md", lang=lang, base=config
 Social cards (`og_cards = true`) carry their data in the page's language: labels, dates, and counts go
 through the i18n labels. A translated page shares the default language's card unless
 `og_cards_translated = true`, which points it at its own card, `og/<lang>/<path>.png`.
-The sitemap lists the same hreflang alternates (`xhtml:link`, x-default the default language) for every URL that
+`extra.seijaku.sitemap_files` (paths under the site root) adds files that are not pages, such as llms.txt and JSON data, to the end of the sitemap. The sitemap lists the same hreflang alternates (`xhtml:link`, x-default the default language) for every URL that
 exists in more than one language, and leaves out redirect stubs (`extra.redirect_to`).
 
 Topics can be translated too: `data/tags.<lang>.toml` gives each slug of the vocabulary a `name` and

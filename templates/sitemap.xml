@@ -2,7 +2,8 @@
 {#- Zola's sitemap, plus hreflang alternates (xhtml:link) for every URL that exists in more than one language:
     a translation lives at the same path under its language prefix (/zh/about/ translates /about/), so the
     versions of a page are found by swapping the prefix. Languages come from extra.seijaku.languages;
-    x-default is the default-language version. Redirect stubs (extra.redirect_to) are left out. Zola gives this template no `config`, so it reads config.toml. -#}
+    x-default is the default-language version. Redirect stubs (extra.redirect_to) are left out. extra.seijaku.sitemap_files
+    adds files that are not pages (llms.txt, JSON data) at the end. Zola gives this template no `config`, so it reads config.toml. -#}
 {%- set cfg = load_data(path="config.toml", required=false) %}
 {%- if cfg and cfg.extra.seijaku and cfg.extra.seijaku.languages %}{% set langs = cfg.extra.seijaku.languages %}{% else %}{% set langs = [] %}{% endif %}
 {%- set dlang = cfg.default_language | default(value="en") %}
@@ -32,4 +33,11 @@
         {%- endif %}
     </url>
     {%- endif %}{% endfor %}
+    {#- Files for machines that are not pages (extra.seijaku.sitemap_files, paths under the site root): llms.txt, the
+        graph, data files. Listed so crawlers and answer engines find them from the sitemap too. #}
+    {%- if cfg and cfg.extra.seijaku and cfg.extra.seijaku.sitemap_files %}{% for f in cfg.extra.seijaku.sitemap_files %}
+    <url>
+        <loc>{{ root ~ f | escape_xml | safe }}</loc>
+    </url>
+    {%- endfor %}{% endif %}
 </urlset>
