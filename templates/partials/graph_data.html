@@ -4,7 +4,7 @@
 {%- set g_tr = lang is defined and lang != config.default_language %}
 {#- The site graph as JSON: every page in the graph sections, every tag (with its description and its
     broader tags from the tag vocabulary), every series and category, project, and project group, every work in the
-    reading log with its shelf, and the links between them. Rendered by map.html; the end-of-page maps
+    reading log with its status (a filter on the map, not a node), and the links between them, each as [subject, object, relation]. Rendered by map.html; the end-of-page maps
     fetch it from there.
     Config (extra.seijaku): graph_sections = ["articles", "notes", "talks", "data"] (pages in "notes"
     become note nodes, pages in "talks" talk nodes, pages in "data" dataset nodes), projects_section / map project_sections, tag_data = "data/tags.toml",
@@ -21,7 +21,6 @@
 {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
 {%- set_global works = [] %}{% if rdata and rdata.works %}{% set_global works = rdata.works %}{% endif %}
 {%- set rpage = config.extra.seijaku.reading | default(value="") %}{% if rpage %}{% set rbase = get_url(path=rpage) %}{% else %}{% set rbase = "" %}{% endif %}
-{%- set shelves = ["reading", "on-hold", "next", "backlog", "read", "set-aside"] %}{% set shelfnames = ["Reading now", "On hold", "Up next", "Backlog", "Read", "Set aside"] %}
 {%- set psecs = project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}
 {%- set_global projects = [] %}{% set_global pslugs = [] %}{% set_global phubs = [] %}{% set_global hubs = [] %}{% set_global hubnames = [] %}{% set_global huburls = [] %}
 {%- for ps in psecs %}{% set psec = get_section(path=ps ~ "/_index.md", required=false) %}
@@ -32,21 +31,21 @@
 {%- endfor %}{% endfor %}{% endif %}{% endfor -%}
 {"nodes":[
 {%- for a in gpages %}{% set gsec = a.components | first %}{% if gsec == "notes" %}{% set gkind = "note" %}{% elif gsec == "talks" %}{% set gkind = "talk" %}{% elif gsec == "data" %}{% set gkind = "dataset" %}{% else %}{% set gkind = "article" %}{% endif %}
-{"id":"a:{{ a.path | safe }}","kind":"{{ gkind }}",{% if a.extra.review %}"review":true,{% endif %}"label":{{ a.title | json_encode | safe }},"url":{{ a.permalink | json_encode | safe }},"meta":{% set gdate = a.date | date(format="%Y-%m-%d") %}{% if gkind == "article" %}{% set gmeta = gdate ~ " · " ~ a.reading_time ~ " min" %}{% elif gkind == "talk" and a.extra.event %}{% set gmeta = gdate ~ " · " ~ a.extra.event %}{% elif gkind == "dataset" and a.extra.licence %}{% set gmeta = gdate ~ " · " ~ a.extra.licence %}{% else %}{% set gmeta = gdate %}{% endif %}{{ gmeta | json_encode | safe }},"desc":{{ a.description | default(value="") | json_encode | safe }}},
+{"id":"a:{{ a.path | safe }}","kind":"{{ gkind }}",{% if a.extra.review %}"review":true,{% endif %}"label":{{ a.title | json_encode | safe }},"url":{{ a.permalink | json_encode | safe }},"meta":{% set gdate = a.date | date(format="%Y-%m-%d") %}{% if gkind == "article" %}{% set gmeta = gdate ~ " · " ~ a.reading_time ~ " min" %}{% elif gkind == "talk" and a.extra.event %}{% set gmeta = gdate ~ " · " ~ a.extra.event %}{% elif gkind == "dataset" and a.extra.licence %}{% set gmeta = gdate ~ " · " ~ a.extra.licence %}{% else %}{% set gmeta = gdate %}{% endif %}{{ gmeta | json_encode | safe }},"desc":{{ a.description | default(value="") | json_encode | safe }},"date":"{{ gdate }}"{% if a.updated %},"updated":"{{ a.updated | date(format="%Y-%m-%d") }}"{% endif %}{% if gkind == "article" %},"minutes":{{ a.reading_time }}{% endif %}{% if a.extra.review %},"review_of":"{{ a.extra.review }}"{% endif %}{% if gkind == "talk" and a.extra.event %},"event":{{ a.extra.event | json_encode | safe }}{% endif %}{% if gkind == "dataset" and a.extra.file %},"file":{{ get_url(path=a.extra.file) | json_encode | safe }}{% endif %}},
 {%- endfor %}
 {%- if tags %}{% for t in tags.items %}{% set td = false %}{% if tagdata and t.slug in tagdata %}{% set td = tagdata[t.slug] %}{% endif %}
 {%- if g_tr %}{% set gl = i18n::topic(slug=t.slug, field="name", fallback=td.name | default(value=t.name), lang=lang, base=config.default_language) %}{% set gd = i18n::topic(slug=t.slug, field="description", fallback=td.description | default(value=""), lang=lang, base=config.default_language) %}{% set gu = i18n::topic_url(slug=t.slug, lang=lang, base=config.default_language) %}{% set gk = td.kind | default(value="") | capitalize %}{% set gkt = i18n::t(text=gk, lang=lang, config=config) %}{% set gn = t.pages | length %}{% if gn == 1 %}{% set gnt = i18n::t(text="{n} page", lang=lang, config=config) %}{% else %}{% set gnt = i18n::t(text="{n} pages", lang=lang, config=config) %}{% endif %}{% set gns = gn ~ "" %}{% set gnt = gnt | replace(from="{n}", to=gns) %}
-{"id":"t:{{ t.slug }}","kind":"tag","label":{{ gl | json_encode | safe }},"url":{{ gu | json_encode | safe }},"meta":{% set gm = gkt ~ " · " ~ gnt %}{{ gm | json_encode | safe }},"desc":{{ gd | json_encode | safe }}},
+{"id":"t:{{ t.slug }}","kind":"tag","label":{{ gl | json_encode | safe }},"url":{{ gu | json_encode | safe }},"meta":{% set gm = gkt ~ " · " ~ gnt %}{{ gm | json_encode | safe }},"desc":{{ gd | json_encode | safe }},"topic_kind":{{ td.kind | default(value="") | json_encode | safe }},"pages":{{ t.pages | length }}},
 {%- else %}
-{"id":"t:{{ t.slug }}","kind":"tag","label":{% if td %}{{ td.name | json_encode | safe }}{% else %}{{ t.name | json_encode | safe }}{% endif %},"url":{{ t.permalink | json_encode | safe }},"meta":"{% if td %}{{ td.kind | capitalize }} · {% endif %}{{ t.pages | length }} {% if t.pages | length == 1 %}page{% else %}pages{% endif %}","desc":{% if td %}{{ td.description | json_encode | safe }}{% else %}""{% endif %}},
+{"id":"t:{{ t.slug }}","kind":"tag","label":{% if td %}{{ td.name | json_encode | safe }}{% else %}{{ t.name | json_encode | safe }}{% endif %},"url":{{ t.permalink | json_encode | safe }},"meta":"{% if td %}{{ td.kind | capitalize }} · {% endif %}{{ t.pages | length }} {% if t.pages | length == 1 %}page{% else %}pages{% endif %}","desc":{% if td %}{{ td.description | json_encode | safe }}{% else %}""{% endif %},"topic_kind":{% if td %}{{ td.kind | json_encode | safe }}{% else %}""{% endif %},"pages":{{ t.pages | length }}},
 {%- endif %}
 {%- endfor %}{% endif %}
 {#- Vocabulary tags nothing is filed under yet still belong to the graph, linked through their broader tags. -#}
 {%- if tagdata %}{% for slug, td in tagdata %}{% if slug not in tslugs %}
 {%- if g_tr %}{% set gl = i18n::topic(slug=slug, field="name", fallback=td.name, lang=lang, base=config.default_language) %}{% set gd = i18n::topic(slug=slug, field="description", fallback=td.description, lang=lang, base=config.default_language) %}{% set gu = i18n::topic_url(slug=slug, lang=lang, base=config.default_language) %}{% set gk = td.kind | capitalize %}{% set gkt = i18n::t(text=gk, lang=lang, config=config) %}
-{"id":"t:{{ slug }}","kind":"tag","label":{{ gl | json_encode | safe }},"url":{{ gu | json_encode | safe }},"meta":{{ gkt | json_encode | safe }},"desc":{{ gd | json_encode | safe }}},
+{"id":"t:{{ slug }}","kind":"tag","label":{{ gl | json_encode | safe }},"url":{{ gu | json_encode | safe }},"meta":{{ gkt | json_encode | safe }},"desc":{{ gd | json_encode | safe }},"topic_kind":{{ td.kind | json_encode | safe }},"pages":0},
 {%- else %}
-{"id":"t:{{ slug }}","kind":"tag","label":{{ td.name | json_encode | safe }},"url":{% set turl = get_url(path="/tags/") ~ "#" ~ slug %}{{ turl | json_encode | safe }},"meta":"{{ td.kind | capitalize }} · no pages yet","desc":{{ td.description | json_encode | safe }}},
+{"id":"t:{{ slug }}","kind":"tag","label":{{ td.name | json_encode | safe }},"url":{% set turl = get_url(path="/tags/") ~ "#" ~ slug %}{{ turl | json_encode | safe }},"meta":"{{ td.kind | capitalize }} · no pages yet","desc":{{ td.description | json_encode | safe }},"topic_kind":{{ td.kind | json_encode | safe }},"pages":0},
 {%- endif %}
 {%- endif %}{% endfor %}{% endif %}
 {%- if series %}{% for s in series.items %}
@@ -56,47 +55,44 @@
 {"id":"c:{{ c.slug }}","kind":"category","label":{{ c.name | replace(from="-", to=" ") | title | json_encode | safe }},"url":{{ c.permalink | json_encode | safe }},"meta":"{{ c.pages | length }} {% if c.pages | length == 1 %}entry{% else %}entries{% endif %}","desc":{% if cdescs and c.slug in cdescs %}{{ cdescs[c.slug] | json_encode | safe }}{% else %}""{% endif %}},
 {%- endfor %}{% endif %}
 {%- for p in projects %}{% set pslug = pslugs[loop.index0] %}
-{"id":"p:{{ pslug }}","kind":"project","label":{{ p.title | json_encode | safe }},"url":{% if p.links %}{{ p.links[0].url | json_encode | safe }}{% else %}""{% endif %},"meta":"Project","desc":{{ p.description | default(value="") | truncate(length=180) | json_encode | safe }}},
+{"id":"p:{{ pslug }}","kind":"project","label":{{ p.title | json_encode | safe }},"url":{% if p.links %}{{ p.links[0].url | json_encode | safe }}{% else %}""{% endif %},"meta":"Project","desc":{{ p.description | default(value="") | truncate(length=180) | json_encode | safe }},"slug":"{{ pslug }}"{% if p.status %},"status":{{ p.status | json_encode | safe }}{% endif %}},
 {%- endfor %}
 {#- A work opens its review when there is one, else its row on the reading page. -#}
 {%- for w in works %}{% set_global wurl = "" %}{% if rbase %}{% set_global wurl = rbase ~ "#" ~ w.id %}{% elif w.url %}{% set_global wurl = w.url %}{% endif %}
 {%- for a in gpages %}{% if a.extra.review and a.extra.review == w.id %}{% set_global wurl = a.permalink %}{% endif %}{% endfor %}
 {%- if w.status == "read" %}{% if w.finished | length == 4 %}{% set wlabel = w.finished %}{% else %}{% set wmonth = w.finished ~ "-01" %}{% set wlabel = wmonth | date(format="%B %Y") %}{% endif %}{% set wstate = "read " ~ wlabel %}{% elif w.status == "reading" %}{% set wstate = "reading now" %}{% elif w.status == "next" %}{% set wstate = "up next" %}{% elif w.status == "backlog" %}{% set wstate = "in the backlog" %}{% else %}{% set wstate = "set aside" %}{% endif %}
-{"id":"w:{{ w.id }}","kind":"work","label":{{ w.title | json_encode | safe }},"url":{{ wurl | json_encode | safe }},"meta":{% set wkind = w.kind | capitalize %}{% set wmeta = wkind ~ " · " ~ w.author ~ " · " ~ wstate %}{{ wmeta | json_encode | safe }},"desc":{% if w.take %}{{ w.take | json_encode | safe }}{% elif w.subtitle %}{{ w.subtitle | json_encode | safe }}{% else %}""{% endif %}},
+{"id":"w:{{ w.id }}","kind":"work","label":{{ w.title | json_encode | safe }},"url":{{ wurl | json_encode | safe }},"meta":{% set wkind = w.kind | capitalize %}{% set wmeta = wkind ~ " · " ~ w.author ~ " · " ~ wstate %}{{ wmeta | json_encode | safe }},"desc":{% if w.take %}{{ w.take | json_encode | safe }}{% elif w.subtitle %}{{ w.subtitle | json_encode | safe }}{% else %}""{% endif %},"author":{{ w.author | json_encode | safe }},"work_kind":{{ w.kind | json_encode | safe }},"status":{{ w.status | json_encode | safe }}{% if w.year %},"year":{{ w.year }}{% endif %}{% if w.finished %},"finished":{{ w.finished | json_encode | safe }}{% endif %}{% if w.rating %},"rating":{{ w.rating }}{% endif %}},
 {%- endfor %}
-{%- for sh in shelves %}{% if works | filter(attribute="status", value=sh) | length > 0 %}
-{"id":"h:shelf-{{ sh }}","kind":"hub","of":"work","label":{{ shelfnames[loop.index0] | json_encode | safe }},"url":{% if rbase %}{% set shurl = rbase ~ "#shelf-" ~ sh %}{{ shurl | json_encode | safe }}{% else %}""{% endif %},"meta":"Shelf","desc":""},
-{%- endif %}{% endfor %}
 {%- for h in hubs %}
 {"id":"h:{{ h }}","kind":"hub","label":{{ hubnames[loop.index0] | json_encode | safe }},"url":{{ huburls[loop.index0] | json_encode | safe }},"meta":"Group","desc":""},
 {%- endfor %}
 null],"links":[
-{%- if tags %}{% for t in tags.items %}{% for a in t.pages %}["a:{{ a.path | safe }}","t:{{ t.slug }}"],{% endfor %}
-{%- if tagdata and t.slug in tagdata %}{% for b in tagdata[t.slug].broader | default(value=[]) %}["t:{{ t.slug }}","t:{{ b }}"],{% endfor %}{% endif %}{% endfor %}{% endif %}
-{%- if tagdata %}{% for slug, td in tagdata %}{% if slug not in tslugs %}{% for b in td.broader | default(value=[]) %}["t:{{ slug }}","t:{{ b }}"],{% endfor %}{% endif %}{% endfor %}{% endif %}
-{%- if series %}{% for s in series.items %}{% for a in s.pages %}["a:{{ a.path | safe }}","s:{{ s.slug }}"],{% endfor %}{% endfor %}{% endif %}
-{%- if categories %}{% for c in categories.items %}{% for a in c.pages %}["a:{{ a.path | safe }}","c:{{ c.slug }}"],{% endfor %}{% endfor %}{% endif %}
+{%- if tags %}{% for t in tags.items %}{% for a in t.pages %}["a:{{ a.path | safe }}","t:{{ t.slug }}","about"],{% endfor %}
+{%- if tagdata and t.slug in tagdata %}{% for b in tagdata[t.slug].broader | default(value=[]) %}["t:{{ t.slug }}","t:{{ b }}","broader"],{% endfor %}{% endif %}{% endfor %}{% endif %}
+{%- if tagdata %}{% for slug, td in tagdata %}{% if slug not in tslugs %}{% for b in td.broader | default(value=[]) %}["t:{{ slug }}","t:{{ b }}","broader"],{% endfor %}{% endif %}{% endfor %}{% endif %}
+{%- if series %}{% for s in series.items %}{% for a in s.pages %}["a:{{ a.path | safe }}","s:{{ s.slug }}","part_of"],{% endfor %}{% endfor %}{% endif %}
+{%- if categories %}{% for c in categories.items %}{% for a in c.pages %}["a:{{ a.path | safe }}","c:{{ c.slug }}","in_category"],{% endfor %}{% endfor %}{% endif %}
 {#- Page to page: the body links to the other page (articles and notes alike). -#}
-{%- for a in gpages %}{% for b in gpages %}{% if a.path != b.path and a.content is containing(b.path) %}["a:{{ a.path | safe }}","a:{{ b.path | safe }}"],{% endif %}{% endfor %}{% endfor %}
+{%- for a in gpages %}{% for b in gpages %}{% if a.path != b.path and a.content is containing(b.path) %}["a:{{ a.path | safe }}","a:{{ b.path | safe }}","links_to"],{% endif %}{% endfor %}{% endfor %}
 {#- Page to project: the body links to one of the project's URLs, or names it (names under five letters are too ambiguous). -#}
 {%- for p in projects %}{% set pslug = pslugs[loop.index0] %}{% for a in gpages %}
 {%- set_global hit = p.title | length >= 5 and a.content is containing(p.title) %}
 {%- if not hit and p.links %}{% for l in p.links %}{% set u = l.url | replace(from="https://", to="") | trim_end_matches(pat="/") %}{% if a.content is containing(u) %}{% set_global hit = true %}{% endif %}{% endfor %}{% endif %}
-{%- if hit %}["a:{{ a.path | safe }}","p:{{ pslug }}"],{% endif %}
+{%- if hit %}["a:{{ a.path | safe }}","p:{{ pslug }}","mentions"],{% endif %}
 {%- endfor %}{% endfor %}
 {#- Project to its group, to the topics it is filed under, and to related projects (data: topics, related). -#}
-{%- for p in projects %}{% set pslug = pslugs[loop.index0] %}["p:{{ pslug }}","h:{{ phubs[loop.index0] }}"],
-{%- for t in p.topics | default(value=[]) %}["p:{{ pslug }}","t:{{ t }}"],{% endfor %}
-{%- for r in p.related | default(value=[]) %}["p:{{ pslug }}","p:{{ r }}"],{% endfor %}
+{%- for p in projects %}{% set pslug = pslugs[loop.index0] %}["p:{{ pslug }}","h:{{ phubs[loop.index0] }}","in_group"],
+{%- for t in p.topics | default(value=[]) %}["p:{{ pslug }}","t:{{ t }}","about"],{% endfor %}
+{%- for r in p.related | default(value=[]) %}["p:{{ pslug }}","p:{{ r }}","related"],{% endfor %}
 {%- endfor %}
-{#- Work to its shelf and its topics; page to work when it reviews it (extra.review), names it in
+{#- Work to its topics; page to work when it reviews it (extra.review), names it in
     extra.reads, or links to the work's own URL. -#}
-{%- for w in works %}["w:{{ w.id }}","h:shelf-{{ w.status }}"],
-{%- for t in w.topics | default(value=[]) %}["w:{{ w.id }}","t:{{ t }}"],{% endfor %}
+{%- for w in works %}
+{%- for t in w.topics | default(value=[]) %}["w:{{ w.id }}","t:{{ t }}","about"],{% endfor %}
 {%- for a in gpages %}
-{%- if a.extra.review and a.extra.review == w.id %}["a:{{ a.path | safe }}","w:{{ w.id }}"],
-{%- elif a.extra.reads and w.id in a.extra.reads %}["a:{{ a.path | safe }}","w:{{ w.id }}"],
-{%- elif w.url and a.content is containing(w.url | replace(from="https://", to="") | trim_end_matches(pat="/")) %}["a:{{ a.path | safe }}","w:{{ w.id }}"],
+{%- if a.extra.review and a.extra.review == w.id %}["a:{{ a.path | safe }}","w:{{ w.id }}","reviews"],
+{%- elif a.extra.reads and w.id in a.extra.reads %}["a:{{ a.path | safe }}","w:{{ w.id }}","discusses"],
+{%- elif w.url and a.content is containing(w.url | replace(from="https://", to="") | trim_end_matches(pat="/")) %}["a:{{ a.path | safe }}","w:{{ w.id }}","cites"],
 {%- endif %}{% endfor %}
 {%- endfor %}
 null]}

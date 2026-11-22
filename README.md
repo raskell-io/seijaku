@@ -149,14 +149,23 @@ with form extended to articles, notes and talks.
 
 `template = "map.html"` draws the whole site as one graph (`partials/graph_data.html`,
 `static/seijaku-map.js`): pages from `graph_sections` (a section named `data` gives dataset nodes), topics and their `broader` links, series,
-categories, works from the reading log, and projects. Every node is the same disc, ringed in its kind's colour
+categories, works from the reading log, and projects. Every link is written as `[subject, object, relation]`
+(about, broader, links_to, part_of, in_category, mentions, in_group, related, reviews, discusses, cites), so consumers
+of the graph know what a line means and which way it points. Every node is the same disc, ringed in its kind's colour
 and carrying its kind's icon from `partials/kind_icons.html` (reviews, and the kind of each work, have their own),
 sized by its links; the legend shows the same icons. The kinds legend rests as a stack of chips and fans
 out into labelled pills on hover, keyboard focus, or a first tap; a Full screen button uses the Fullscreen
-API and covers the page where that is missing (iPhone). Under the map, Export saves the graph as a PNG, an AVIF, or
+API and covers the page where that is missing (iPhone). A field finds any node by name; a selected node's card lists
+its neighbours grouped by relation (broader topics, links to, linked from, reviews, ...), each one a step further; the
+selection is kept in the URL (`#<node id>`), so a view can be shared and back and forward move through it. While
+nothing is selected, "Start with" offers the most connected concept topics. Nodes are pulled towards an anchor for
+their root topic, so related fields gather, and the many filing lines stay faint while topic-to-topic and page-to-page
+lines carry the picture. By default the map shows only the works some page reviews, discusses, or links to, and the
+topics the writing or a project is filed under; a "Whole reading log" chip in the legend brings in the rest (a link
+to a hidden work switches it on). Under the map, Export saves the graph as a PNG, an AVIF, or
 an SVG (AVIF uses the browser's encoder or, where there is none, the WebAssembly codec of `@jsquash/avif` in
-`static/vendor/avif/`, loaded only when asked for; the SVG embeds the site's font), and "The map as data" shows the same JSON as `/map.json`, with copy buttons for the
-JSON and its URL. Articles, notes, and topics end with a small
+`static/vendor/avif/`, loaded only when asked for; the SVG embeds the site's font), and "For agents" links `/map.json`, its schema, the site index, and an MCP server
+when `extra.seijaku.mcp_url` is set. Articles, notes, and topics end with a small
 "On the map" view of their own neighbourhood (`partials/local_map.html`).
 
 ### Search
@@ -209,7 +218,7 @@ and get their own social card.
 A review is any article or note with `review = "<id>"` under `[extra]`: it gets a "Review of" row
 (notes: an "On ..." line), a review label in post lists, and the work's title on the reading page
 opens it. Pages that discuss a work without reviewing it name it in `reads = ["<id>", ...]`. On the
-map, works are nodes with their kind's icon (book, paper, report, ...) joined to their shelf, their topics, their reviews and mentions,
+map, works are nodes with their kind's icon (book, paper, report, ...) joined to their topics, their reviews and mentions,
 and any page that links to the work's `url`.
 
 ### Resource-type icons
