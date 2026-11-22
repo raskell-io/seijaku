@@ -9,7 +9,7 @@
       topic_kinds = [{ key, name, desc }]              key: a topic kind in the vocabulary (domain, concept, ...)
       statuses = [{ key, name, desc }]                 key: a reading status (reading, on-hold, next, backlog, read, set-aside)
       headings = { kinds, relations, topics, statuses } and decks = { ... } for the section heads
-    Keys counted: article, review, note, talk, dataset, topic, series, category, project, group, shelf, and each kind of work
+    Keys counted: article, review, note, talk, dataset, topic, series, category, project, group, shelf, author, and each kind of work
     (book, novel, paper, report, essay, journal). `icon` picks another icon than the key's (a shelf: journal). -#}
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
@@ -29,6 +29,9 @@
 {%- for sp in ex.project_sections | default(value=["projects", "apps"]) %}{% set ps = get_section(path=sp ~ "/_index.md", required=false) %}{% if ps %}
   {%- for tier in ps.extra.tiers | default(value=[]) %}{% if tier.projects | length > 0 %}{% set_global n_groups = n_groups + 1 %}{% set tn = tier.projects | length %}{% set_global n_projects = n_projects + tn %}{% endif %}{% endfor %}
 {%- endif %}{% endfor %}
+{#- Authors: as on the map (partials/graph_data.html), everyone with two or more works in the reading log. -#}
+{%- set_global anames = [] %}{% for w in works %}{% for nm in w.author | replace(from=", with ", to=", ") | replace(from=" with ", to=", ") | replace(from=", and ", to=", ") | replace(from=" and ", to=", ") | split(pat=", ") %}{% set nmt = nm | trim %}{% if nmt %}{% set_global anames = anames | concat(with=nmt) %}{% endif %}{% endfor %}{% endfor %}
+{%- set_global n_authors = 0 %}{% for n in anames | unique %}{% set_global cnt = 0 %}{% for m in anames %}{% if m == n %}{% set_global cnt = cnt + 1 %}{% endif %}{% endfor %}{% if cnt >= 2 %}{% set_global n_authors = n_authors + 1 %}{% endif %}{% endfor %}
 {%- set_global n_shelves = 0 %}{% for s in ["reading", "on-hold", "next", "backlog", "read", "set-aside"] %}{% if works | filter(attribute="status", value=s) | length > 0 %}{% set_global n_shelves = n_shelves + 1 %}{% endif %}{% endfor %}
 {%- set_global n_kinds = 0 %}{% for g in ex.groups | default(value=[]) %}{% set gn = g.kinds | length %}{% set_global n_kinds = n_kinds + gn %}{% endfor %}
 
@@ -61,6 +64,7 @@
       {%- elif k.key == "project" %}{% set n = n_projects %}
       {%- elif k.key == "group" %}{% set n = n_groups %}
       {%- elif k.key == "shelf" %}{% set n = n_shelves %}
+      {%- elif k.key == "author" %}{% set n = n_authors %}
       {%- else %}{% set n = works | filter(attribute="kind", value=k.key) | length %}{% endif %}
       <li class="onto-kind"{% if k.color %} style="--c: {{ k.color }}"{% endif %}>
         <span class="onto-node" aria-hidden="true">{{ icons::kind(k=k.icon | default(value=k.key)) }}</span>
