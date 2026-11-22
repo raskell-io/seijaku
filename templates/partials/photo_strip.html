@@ -13,7 +13,7 @@
   <p class="photostrip__head">{{ icons::kind(k="photo") }}<span>{{ sphotos | length }} {% if sphotos | length == 1 %}{{ i18n::t(text="photo", lang=tlang, config=config) }}{% else %}{{ i18n::t(text="photos", lang=tlang, config=config) }}{% endif %}</span><a href="{{ gbase | safe }}?topic={{ strip_topic }}">{{ i18n::t(text="Gallery", lang=tlang, config=config) }}</a></p>
   <ul class="photostrip__row">
     {%- for p in sphotos %}{% set src = get_url(path=p.file, cachebust=true) %}
-    <li><a href="{{ gbase | safe }}#{{ p.id }}" title="{{ p.caption }}"><img src="{{ src | safe }}" alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">{% if not p.graded %}<img class="gallery__grade" src="{{ src | safe }}" alt="" aria-hidden="true" loading="lazy" decoding="async">{% endif %}</a></li>
+    <li><a href="{{ gbase | safe }}#{{ p.id }}" title="{{ p.caption }}"><img src="{{ src | safe }}" alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">{% if not p.graded %}<img class="photowall__grade" src="{{ src | safe }}" alt="" aria-hidden="true" loading="lazy" decoding="async">{% endif %}</a></li>
     {%- endfor %}
   </ul>
 </section>

@@ -29,10 +29,10 @@
   {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
 </header>
 {%- if page.content %}
-<div class="gallery__intro prose">{{ page.content | safe }}</div>
+<div class="photowall__intro prose">{{ page.content | safe }}</div>
 {%- endif %}
 {#- Filters: filled in and counted by the script below; without it the bar stays hidden and every photo shows. -#}
-<div class="facets gallery__facets" data-gallery-facets hidden>
+<div class="facets photowall__facets" data-gallery-facets hidden>
   {%- if gtopics | length > 1 %}
   <div class="facets__row">
     <span class="facets__label" id="gfacet-topic">{{ i18n::t(text="Topic", lang=lang, config=config) }}</span>
@@ -68,28 +68,28 @@
     <button type="button" class="facets__clear" hidden>{{ i18n::t(text="Clear filters", lang=lang, config=config) }}</button>
   </div>
 </div>
-<ol class="gallery" data-gallery>
+<ol class="photowall" data-gallery>
   {%- for p in photos %}
   {%- set src = get_url(path=p.file, cachebust=true) %}
   {%- set y = p.taken | truncate(length=4, end="") %}
   {%- if p.taken | length == 4 %}{% set when = p.taken %}{% else %}{% set month = p.taken ~ "-01" %}{% set when = month | date(format=mfmt) %}{% endif %}
   {%- set_global ppage = false %}{% if p.page %}{% set src_page = get_page(path=p.page ~ ".md") %}{% set_global ppage = src_page %}{% for tr in src_page.translations %}{% if tr.lang == lang %}{% set_global ppage = tr %}{% endif %}{% endfor %}{% endif %}
-  <li class="gallery__item" id="{{ p.id }}" data-topic="{{ p.topics | default(value=[]) | join(sep=" ") }}" data-place="{% if p.place %}{{ p.place | slugify }}{% endif %}" data-year="{{ y }}">
-    <figure class="gallery__photo">
-      <a class="gallery__frame{% if not p.graded %} gallery__frame--graded{% endif %}" href="{{ src | safe }}" data-lightbox="{{ src | safe }}" data-lightbox-alt="{{ p.alt }}" aria-label="{{ i18n::t(text="Open image", lang=lang, config=config) }}: {{ p.alt }}" style="aspect-ratio: {{ p.width }} / {{ p.height }}">
+  <li class="photowall__item" id="{{ p.id }}" data-topic="{{ p.topics | default(value=[]) | join(sep=" ") }}" data-place="{% if p.place %}{{ p.place | slugify }}{% endif %}" data-year="{{ y }}">
+    <figure class="photowall__photo">
+      <a class="photowall__frame{% if not p.graded %} photowall__frame--graded{% endif %}" href="{{ src | safe }}" data-lightbox="{{ src | safe }}" data-lightbox-alt="{{ p.alt }}" aria-label="{{ i18n::t(text="Open image", lang=lang, config=config) }}: {{ p.alt }}" style="aspect-ratio: {{ p.width }} / {{ p.height }}">
         <img src="{{ src | safe }}" alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">
         {%- if not p.graded %}
-        <img class="gallery__grade" src="{{ src | safe }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <img class="photowall__grade" src="{{ src | safe }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
         {%- endif %}
       </a>
-      <figcaption class="gallery__text">
-        <p class="gallery__facts">{{ icons::kind(k="photo") }}{% if p.place %}<span>{{ i18n::t(text=p.place, lang=lang, config=config) }}</span>{% endif %}<time datetime="{{ p.taken }}">{{ when }}</time></p>
-        <p class="gallery__caption">{{ p.caption }}</p>
+      <figcaption class="photowall__text">
+        <p class="photowall__facts">{{ icons::kind(k="photo") }}{% if p.place %}<span>{{ i18n::t(text=p.place, lang=lang, config=config) }}</span>{% endif %}<time datetime="{{ p.taken }}">{{ when }}</time></p>
+        <p class="photowall__caption">{{ p.caption }}</p>
         {%- if ppage %}
-        <p class="gallery__from">{{ i18n::t(text="From", lang=lang, config=config) }} <a href="{{ ppage.permalink | safe }}">{{ ppage.title }}</a></p>
+        <p class="photowall__from">{{ i18n::t(text="From", lang=lang, config=config) }} <a href="{{ ppage.permalink | safe }}">{{ ppage.title }}</a></p>
         {%- endif %}
         {%- if p.topics %}
-        <p class="gallery__topics">
+        <p class="photowall__topics">
           {%- for t in p.topics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}{% set rused = t in tslugs %}
           <a href="{{ i18n::topic_url(slug=t, lang=lang, base=config.default_language, used=rused) | safe }}">{{ i18n::topic(slug=t, field="name", fallback=tname, lang=lang, base=config.default_language) }}</a>
           {%- endfor %}

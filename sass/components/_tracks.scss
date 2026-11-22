@@ -76,9 +76,10 @@
 .quick__items > :nth-child(3n+1) .trackcard__link { background: var(--tint-3); }
 .quick__items > :nth-child(3n+2) .trackcard__link { background: var(--tint-1); }
 .quick__items > :nth-child(3n+3) .trackcard__link { background: var(--tint-5); }
-// A gallery: wide cards showing each page's own artwork (a social card, 1200x630) in full colour.
+// A gallery: wide cards showing each page's own artwork (a social card, 1200x630) in full colour, two to a row.
 .gallery { margin-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
-.gallery__items { list-style: none; margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: clamp(0.75rem, 2vw, 1.25rem); }
+.gallery__items { list-style: none; margin: clamp(1.25rem, 2.5vw, 1.75rem) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.75rem, 2vw, 1.25rem); }
+@media (max-width: 40rem) { .gallery__items { grid-template-columns: minmax(0, 1fr); } }
 .trackcard__cover--art { aspect-ratio: 1200 / 630; }
 .trackcard__cover--art img { object-fit: cover; }
 

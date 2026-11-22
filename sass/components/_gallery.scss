@@ -1,45 +1,45 @@
 // Gallery (templates/gallery.html): a stream of photographs from the gallery data, two across on a wide
 // screen and one on a phone. Each photo keeps its own proportions and carries its caption underneath.
-.gallery__intro { max-width: 46rem; padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
-.gallery__facets { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
+.photowall__intro { max-width: 46rem; padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
+.photowall__facets { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 
-.gallery {
+.photowall {
   list-style: none; margin: 0; padding: 0;
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
   gap: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 3vw, 2.5rem);
   align-items: start;
 }
-.gallery__item { min-width: 0; scroll-margin-top: 6rem; }
-.gallery__item[hidden] { display: none; }
-.gallery__photo { margin: 0; }
+.photowall__item { min-width: 0; scroll-margin-top: 6rem; }
+.photowall__item[hidden] { display: none; }
+.photowall__photo { margin: 0; }
 
 // The frame opens the photo in the image overlay. An ungraded photo carries a copy in the theme's tritone
 // on top, which fades away on hover or keyboard focus to show the photo as shot.
-.gallery__frame {
+.photowall__frame {
   position: relative; display: block; overflow: hidden;
   border-radius: 0.5rem; background: var(--tint-bar); box-shadow: var(--shadow);
 }
-.gallery__frame img { width: 100%; height: 100%; object-fit: cover; }
-.gallery__frame:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.gallery__grade { position: absolute; inset: 0; z-index: 1; filter: url(#seijaku-grade); transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1); }
-.gallery__frame--graded:hover .gallery__grade,
-.gallery__frame--graded:focus-visible .gallery__grade { opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .gallery__grade { transition: none; } }
+.photowall__frame img { width: 100%; height: 100%; object-fit: cover; }
+.photowall__frame:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.photowall__grade { position: absolute; inset: 0; z-index: 1; filter: url(#seijaku-grade); transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1); }
+.photowall__frame--graded:hover .photowall__grade,
+.photowall__frame--graded:focus-visible .photowall__grade { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .photowall__grade { transition: none; } }
 
-.gallery__text { padding-block-start: 0.9rem; }
-.gallery__text p { margin: 0; }
-.gallery__facts {
+.photowall__text { padding-block-start: 0.9rem; }
+.photowall__text p { margin: 0; }
+.photowall__facts {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem;
   color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase;
 }
-.gallery__facts span + time::before { content: "·"; margin-inline-end: 0.6rem; }
-.gallery__caption { margin-block-start: 0.4rem !important; font-size: 0.98rem; line-height: 1.5; text-wrap: pretty; }
-.gallery__from { margin-block-start: 0.4rem !important; color: var(--muted); font-size: 0.88rem; }
-.gallery__from a { color: var(--ink); }
-.gallery__topics { margin-block-start: 0.5rem !important; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-family: var(--font-mono); font-size: 0.8rem; }
-.gallery__topics a { color: var(--muted); text-decoration: none; }
-.gallery__topics a::before { content: "#"; opacity: 0.6; }
-.gallery__topics a:hover { color: var(--ink); text-decoration: underline; }
+.photowall__facts span + time::before { content: "·"; margin-inline-end: 0.6rem; }
+.photowall__caption { margin-block-start: 0.4rem !important; font-size: 0.98rem; line-height: 1.5; text-wrap: pretty; }
+.photowall__from { margin-block-start: 0.4rem !important; color: var(--muted); font-size: 0.88rem; }
+.photowall__from a { color: var(--ink); }
+.photowall__topics { margin-block-start: 0.5rem !important; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-family: var(--font-mono); font-size: 0.8rem; }
+.photowall__topics a { color: var(--muted); text-decoration: none; }
+.photowall__topics a::before { content: "#"; opacity: 0.6; }
+.photowall__topics a:hover { color: var(--ink); text-decoration: underline; }
 
 // The same photos as a strip on a topic page (partials/photo_strip.html): small frames in one row that
 // scrolls sideways, each linking to its place in the gallery.
@@ -51,5 +51,5 @@
 .photostrip__row a { position: relative; display: block; height: 9rem; overflow: hidden; border-radius: 0.4rem; background: var(--tint-bar); }
 .photostrip__row a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .photostrip__row img { height: 100%; width: auto; max-width: none; }
-.photostrip__row .gallery__grade { width: 100%; object-fit: cover; }
-.photostrip__row a:hover .gallery__grade, .photostrip__row a:focus-visible .gallery__grade { opacity: 0; }
+.photostrip__row .photowall__grade { width: 100%; object-fit: cover; }
+.photostrip__row a:hover .photowall__grade, .photostrip__row a:focus-visible .photowall__grade { opacity: 0; }
