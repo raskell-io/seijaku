@@ -27,6 +27,20 @@
     {% set tags_href = i18n::url(path="/tags/", lang=lang, base=config.default_language) %}<a class="button" href="{{ tags_href | safe }}">{{ i18n::t(text="Explore the index", lang=lang, config=config) }}</a>
     {%- endif %}
   </div>
+  {#- One quiet line under the buttons: what the reading log says is being read (status "reading"), linked to
+      its row on the reading page. Shown when the now list below has its `reading = true` block, and left out
+      while nothing is being read. -#}
+  {%- set_global hero_reading = false %}{% for item in section.extra.now | default(value=[]) %}{% if item.reading %}{% set_global hero_reading = true %}{% endif %}{% endfor %}
+  {%- if hero_reading %}
+  {%- set hdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
+  {%- set_global hnow = [] %}{% if hdata and hdata.works %}{% set_global hnow = hdata.works | filter(attribute="status", value="reading") %}{% endif %}
+  {%- if hnow | length > 0 %}
+  {%- set hpage = config.extra.seijaku.reading | default(value="") %}
+  {%- if hpage %}{% set hpage_href = i18n::url(path=hpage, lang=lang, base=config.default_language) %}{% endif %}
+  <p class="hero-home__reading"><span class="hero-home__reading-label">{{ i18n::t(text="Reading now", lang=lang, config=config) }}</span>
+    {%- for w in hnow %} <span class="hero-home__reading-work">{% if hpage %}<a href="{{ hpage_href | safe }}#{{ w.id }}"><cite>{{ w.title }}</cite></a>{% else %}<cite>{{ w.title }}</cite>{% endif %} <span class="hero-home__reading-author">{{ i18n::t(text="by", lang=lang, config=config) }} {{ w.author }}</span></span>{% endfor %}</p>
+  {%- endif %}
+  {%- endif %}
 </section>
 
 {#- Optional selected writing: `selected` under [extra] in the default language's content/_index.md, a list of
@@ -82,29 +96,26 @@
 {#- Optional "now" list: [[extra.now]] blocks (name, text, url) in content/_index.md, under the heading
     extra.seijaku.now_title (default "What I am working on"). A block with
     `reading = true` shows what the reading log says is being read (status "reading"), linked to its row
-    on the reading page; `text` is added after it, `name` defaults to "Reading", it spans the full width,
-    and the block is left out while nothing is being read. -#}
+    on the reading page, in a row of its own above the heading, wherever the block sits in the list; `text` is
+    added after it, `name` defaults to "Reading now", and the block is left out while nothing is being read. -#}
 {%- if section.extra.now %}
 <section class="home-now">
-  <header class="home-head">
-    {%- set now_title = config.extra.seijaku.now_title | default(value="What I am working on") %}
-    <h2>{{ i18n::t(text=now_title, lang=lang, config=config) }}</h2>
-  </header>
-  <ul class="nowlist">
-    {%- for item in section.extra.now %}
+  {#- What is being read comes first, as a row of its own above the heading: the heading names the projects. -#}
+  {%- for item in section.extra.now %}
     {%- if item.reading %}
     {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
     {%- set_global rnow = [] %}{% if rdata and rdata.works %}{% set_global rnow = rdata.works | filter(attribute="status", value="reading") %}{% endif %}
     {%- if rnow | length > 0 %}
     {%- set rpage = config.extra.seijaku.reading | default(value="") %}
     {%- if rpage %}{% set rpage_href = i18n::url(path=rpage, lang=lang, base=config.default_language) %}{% endif %}
+    <ul class="nowlist nowlist--lead">
     <li class="nowlist__wide nowlist__reading">
       {#- The cover of each book being read, in colour, in the reading page's frame; a work without a cover is text only. -#}
       {%- for w in rnow %}{% if w.cover %}{% set wsrc = get_url(path=w.cover, cachebust=true) %}
       <a class="readlog__cover nowlist__cover" href="{% if rpage %}{{ rpage_href | safe }}#{{ w.id }}{% else %}#{% endif %}" aria-label="{{ w.title }}"><img src="{{ wsrc | safe }}" alt="" loading="lazy" decoding="async"></a>
       {%- endif %}{% endfor %}
       <div class="nowlist__body">
-      {%- if item.name %}{% set rname = item.name %}{% else %}{% set rname = i18n::t(text="Reading", lang=lang, config=config) %}{% endif %}
+      {%- if item.name %}{% set rname = item.name %}{% else %}{% set rname = i18n::t(text="Reading now", lang=lang, config=config) %}{% endif %}
       <h3>{% if rpage %}<a href="{{ rpage_href | safe }}">{{ rname }}</a>{% else %}{{ rname }}{% endif %}</h3>
       {#- Each book on its own line, larger than the other items, with its one-line take (English only, so on the
           default language only), then the item's text. -#}
@@ -115,9 +126,17 @@
       {%- if item.text %}<p class="nowlist__more">{{ item.text }}</p>{% endif %}
       </div>
     </li>
+    </ul>
     {%- endif %}
-    {%- continue %}
     {%- endif %}
+  {%- endfor %}
+  <header class="home-head">
+    {%- set now_title = config.extra.seijaku.now_title | default(value="What I am working on") %}
+    <h2>{{ i18n::t(text=now_title, lang=lang, config=config) }}</h2>
+  </header>
+  <ul class="nowlist">
+    {%- for item in section.extra.now %}
+    {%- if item.reading %}{% continue %}{% endif %}
     <li>
       <h3>{% if item.url %}{% set now_href = i18n::url(path=item.url, lang=lang, base=config.default_language) %}<a href="{{ now_href | safe }}">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</h3>
       <p>{{ item.text }}</p>

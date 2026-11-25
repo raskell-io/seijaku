@@ -132,7 +132,7 @@ labelled a review.
 When a page exists in more than one language, a row of small squares after its title in lists and in its page
 eyebrow shows every language it exists in, each in its own script (`mark`, such as EN, 中, 한; the code
 otherwise), in the same order on every version: the language shown is filled, the others link to their
-version and fill on hover (`partials/lang_squares.html`, from `extra.seijaku.languages`). The home page's now list takes its heading from `extra.seijaku.now_title`
+version and fill on hover (`partials/lang_squares.html`, from `extra.seijaku.languages`). A `reading = true` block in the home page's `[[extra.now]]` list shows what the reading log has as being read, in a row of its own above the list's heading ("Reading now", with the cover) and as one quiet line under the hero's buttons; both disappear while nothing is being read. The home page's now list takes its heading from `extra.seijaku.now_title`
 (default "What I am working on"), and the reading item spans the full width.
 
 ### Facet filters on a post list
