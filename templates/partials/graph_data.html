@@ -85,7 +85,7 @@
 {"id":"g:{{ ph.id }}","kind":"photo","label":{{ ph.alt | truncate(length=70) | json_encode | safe }},"url":{{ phurl | json_encode | safe }},"meta":{{ phmeta | json_encode | safe }},"desc":{{ ph.caption | json_encode | safe }},"image":{{ get_url(path=ph.file) | json_encode | safe }},"taken":{{ ph.taken | json_encode | safe }}{% if ph.place %},"place":{{ ph.place | json_encode | safe }}{% endif %}},
 {%- endfor %}
 {#- An entry of the radar opens at its place on the radar page. -#}
-{%- for b in radar_blips %}{% set_global bring = b.ring %}{% for r in radar_rings %}{% if r.id == b.ring %}{% set_global bring = r.name %}{% endif %}{% endfor %}{% set burl = radar_base ~ "#" ~ b.id %}{% if b.take %}{% set bdesc = b.take %}{% else %}{% set bdesc = b.security %}{% endif %}{% set bmeta = bring ~ " · fits " ~ b.fits %}
+{%- for b in radar_blips %}{% set_global bring = b.ring %}{% for r in radar_rings %}{% if r.id == b.ring %}{% set_global bring = r.name %}{% endif %}{% endfor %}{% set burl = radar_base ~ "#" ~ b.id %}{% if b.take %}{% set bdesc = b.take %}{% else %}{% set bdesc = b.security %}{% endif %}{% set bfits = b.fits | join(sep=", ") %}{% set bmeta = bring ~ " · fits " ~ bfits %}
 {"id":"r:{{ b.id }}","kind":"radar","label":{{ b.name | json_encode | safe }},"url":{{ burl | json_encode | safe }},"meta":{{ bmeta | json_encode | safe }},"desc":{{ bdesc | json_encode | safe }},"ring":{{ b.ring | json_encode | safe }}},
 {%- endfor %}
 {%- for h in hubs %}

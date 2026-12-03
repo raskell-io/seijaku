@@ -45,7 +45,7 @@
 {%- set_global radar_blips = [] %}{%- set radarpage = config.extra.seijaku.radar | default(value="") %}
 {%- if radarpage %}{% set radarfile = radarpage | replace(from="@/", to="content/") %}{% set radarsrc = load_data(path=radarfile, format="plain", required=false) %}
 {%- if radarsrc and not radarsrc is containing("draft = true") %}{% set radarbase = get_url(path=radarpage) %}{% set radardata = load_data(path=config.extra.seijaku.radar_data | default(value="data/radar.toml"), required=false) %}{% if radardata and radardata.blips %}{% set_global radar_blips = radardata.blips %}{% set_global radar_base = radarbase %}{% set_global radar_rings = radardata.rings %}{% endif %}{% endif %}{% endif %}
-{%- for b in radar_blips %}{% set_global bring = b.ring %}{% for r in radar_rings %}{% if r.id == b.ring %}{% set_global bring = r.name %}{% endif %}{% endfor %}{% set burl = radar_base ~ "#" ~ b.id %}{% if b.take %}{% set bdesc = b.take %}{% else %}{% set bdesc = b.security %}{% endif %}{% set bmeta = bring ~ " · fits " ~ b.fits %}
+{%- for b in radar_blips %}{% set_global bring = b.ring %}{% for r in radar_rings %}{% if r.id == b.ring %}{% set_global bring = r.name %}{% endif %}{% endfor %}{% set burl = radar_base ~ "#" ~ b.id %}{% if b.take %}{% set bdesc = b.take %}{% else %}{% set bdesc = b.security %}{% endif %}{% set bfits = b.fits | join(sep=", ") %}{% set bmeta = bring ~ " · fits " ~ bfits %}
 {"k":"radar","t":{{ b.name | json_encode | safe }},"u":{{ burl | json_encode | safe }},"d":{{ bdesc | json_encode | safe }},"y":{{ b.reviewed | json_encode | safe }},"g":{{ b.topics | json_encode | safe }},"c":[],"m":{{ bmeta | json_encode | safe }},"s":"technology radar"},
 {%- endfor %}
 {#- Topics, from the vocabulary. -#}
