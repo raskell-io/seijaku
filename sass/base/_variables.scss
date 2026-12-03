@@ -86,11 +86,16 @@
   --shell: 72.875rem;
   --measure: 50rem;
   --gutter: clamp(1.25rem, 4vw, 3rem);
+  // The radar's four sectors (templates/radar.html): told apart with every common colour vision deficiency.
+  --radar-1: #536faf; --radar-2: #7f3a5d; --radar-3: #b38600; --radar-4: #3d936d;
+  --radar-t1: #fff; --radar-t2: #fff; --radar-t3: #000; --radar-t4: #000;
 }
 
 // Dark palette. Applied when the browser prefers dark (unless the visitor forced light)
 // and whenever the visitor forced dark via the optional footer toggle (data-theme).
 @mixin dark-tokens {
+  --radar-1: #708ed0; --radar-2: #9f567a; --radar-3: #c4940f; --radar-4: #5aaf88;
+  --radar-t1: #000; --radar-t2: #fff; --radar-t3: #000; --radar-t4: #000;
   --paper: #111312;
   --paper-deep: #080908;
   --ink: #f6f5f2;

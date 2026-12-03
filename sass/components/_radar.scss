@@ -1,0 +1,79 @@
+// Radar (templates/radar.html): the drawing, the key to its rings, and a list of entries per sector.
+.radar__intro { max-width: 46rem; padding-block-end: 1.5rem; }
+.radar__chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-end: 1.5rem; }
+.radar__chips[hidden] { display: none; }
+.radar__plot { display: block; width: 100%; max-width: 51rem; margin: 0 auto 0.75rem; height: auto; }
+.radar--s1 { --c: var(--radar-1); --t: var(--radar-t1); }
+.radar--s2 { --c: var(--radar-2); --t: var(--radar-t2); }
+.radar--s3 { --c: var(--radar-3); --t: var(--radar-t3); }
+.radar--s4 { --c: var(--radar-4); --t: var(--radar-t4); }
+.radar__tabs { scroll-margin-top: 6rem; }
+.radar__tabs i { display: inline-block; width: 0.6rem; height: 0.6rem; margin-inline-end: 0.5rem; border-radius: 50%; background: var(--c); }
+.radar__wedge { fill: var(--c); opacity: 0.08; }
+.radar__quarter { outline: none; }
+.radar:not(.is-sector) .radar__quarter:hover .radar__wedge, .radar__quarter:focus-visible .radar__wedge { opacity: 0.2; }
+.radar__hit { fill: transparent; }
+.radar__blip.is-out, .radar__quarter.is-out { visibility: hidden; }
+.radar.is-sector .radar__sector, .radar.is-sector .radar__key, .radar.is-sector .radar__rings { display: none; }
+.radar.is-sector .radar__plot { max-width: 40rem; }
+.radar.is-sector .radar__ringname { font-size: 13px; }
+.radar__plot[data-quarter="2"] .radar__ringname--low, .radar__plot[data-quarter="3"] .radar__ringname--low { display: block; }
+.radar__list[hidden], .radar__hint, .radar__picked[hidden] { display: none; }
+.radar__picked { margin: 0 0 0.75rem; text-align: center; }
+.radar.is-sector .radar__lists { grid-template-columns: minmax(0, 1fr); margin-block-start: 1.5rem; }
+@media (min-width: 64rem) {
+  .radar.is-sector .radar__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+  .radar.is-sector .radar__stage { position: sticky; top: 6rem; }
+  .radar.is-sector .radar__plot { max-height: calc(100vh - 12rem); }
+  .radar.is-sector .radar__lists { margin-block-start: 0; }
+}
+.radar__key { fill: var(--c); }
+.radar__ring, .radar__axis { fill: none; stroke: var(--line); }
+.radar__ring--last { stroke: var(--line-strong); stroke-dasharray: 3 6; }
+.radar__ringname { font: 12px var(--font-mono); fill: var(--muted); text-anchor: middle; paint-order: stroke; stroke: var(--paper); stroke-width: 6px; }
+.radar__ringname--low { display: none; }
+.radar__sector { font: 500 19px var(--font-prose); fill: var(--ink); }
+.radar__blip { outline: none; text-decoration: none; }
+.radar__dot { fill: var(--c); stroke: var(--c); stroke-width: 3; }
+.radar__wrote { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
+.radar__blip text { font: 500 14px var(--font-prose); fill: var(--t); text-anchor: middle; }
+.radar__blip:hover .radar__dot, .radar__blip:focus-visible .radar__dot, .radar__blip.is-on .radar__dot { stroke: var(--ink); }
+.radar__blip.is-off { opacity: 0.14; }
+.radar__note { margin: 0; text-align: center; color: var(--muted); font-size: 0.85rem; }
+.radar__rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem 1.5rem; margin: 2rem 0 0; font-size: 0.92rem; }
+.radar__rings dt { font-weight: 500; }
+.radar__rings dd { margin: 0; color: var(--muted); }
+.radar__lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 2.75rem 3.5rem; margin-block: 2.75rem 4rem; }
+.radar__list { scroll-margin-top: 6rem; min-width: 0; }
+.radar__list h2 { margin: 0; padding-block-start: 0.9rem; border-block-start: 3px solid var(--c); font-size: 1.85rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+.radar__list h2 i { display: inline-block; width: 0.9rem; height: 0.9rem; margin-inline-end: 0.75rem; border-radius: 50%; background: var(--c); }
+.radar__gloss { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.95rem; }
+.radar__cell[hidden], .radar__entry[hidden] { display: none; }
+.radar__cell h3 { margin: 1.4rem 0 0.3rem; color: var(--muted); font: 0.8rem var(--font-mono); letter-spacing: 0; }
+.radar__entry { border-block-start: 1px solid var(--line); scroll-margin-top: 6rem; }
+.radar__entry summary { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; padding: 0.6rem 0 0.6rem 2.25rem; list-style: none; cursor: pointer; }
+.radar__entry summary::-webkit-details-marker { display: none; }
+.radar__entry summary b { position: absolute; left: 0; top: 0.8rem; color: var(--muted); font: 0.8rem var(--font-mono); }
+.radar__entry summary em { color: var(--muted); font: normal 0.75rem var(--font-mono); }
+.radar__entry summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.radar__take { margin: 0 0 0.75rem 2.25rem; }
+.radar__entry dl { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.35rem 0.75rem; margin: 0 0 1rem 2.25rem; font-size: 0.92rem; }
+.radar__entry dt { color: var(--muted); }
+.radar__entry dd { margin: 0; }
+.radar__entry dd a { color: var(--ink); }
+@media (max-width: 32rem) {
+  .radar__sector { font-size: 27px; }
+  .radar__ringname { font-size: 18px; }
+  .radar__blip text { font-size: 18px; }
+  .radar__wedge { opacity: 0.12; }
+  .radar__take, .radar__entry dl { margin-inline-start: 0; }
+  .radar__entry dl { grid-template-columns: minmax(0, 1fr); }
+  .radar__entry dd { margin-block-end: 0.4rem; }
+}
+@media (max-width: 40rem) {
+  .radar__chips .facet { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .radar.has-tabs:not(.is-sector) .radar__hint { display: block; }
+  .radar.is-sector .radar__ringname { font-size: 16px; }
+  .radar.is-sector .radar__blip text { font-size: 19px; transform: translateY(1px); }
+  .radar__picked a { display: inline-block; padding-block: 0.6rem; }
+}

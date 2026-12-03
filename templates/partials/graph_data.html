@@ -32,6 +32,9 @@
 {%- set search_base = get_url(path="@/search.md") %}
 {%- set galpage = config.extra.seijaku.gallery | default(value="") %}{% set_global photos = [] %}
 {%- if galpage %}{% set galbase = get_url(path=galpage) %}{% set galdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}{% if galdata and galdata.photos %}{% set_global photos = galdata.photos %}{% endif %}{% endif %}
+{%- set_global radar_blips = [] %}{%- set radarpage = config.extra.seijaku.radar | default(value="") %}
+{%- if radarpage %}{% set radarfile = radarpage | replace(from="@/", to="content/") %}{% set radarsrc = load_data(path=radarfile, format="plain", required=false) %}
+{%- if radarsrc and not radarsrc is containing("draft = true") %}{% set radarbase = get_url(path=radarpage) %}{% set radardata = load_data(path=config.extra.seijaku.radar_data | default(value="data/radar.toml"), required=false) %}{% if radardata and radardata.blips %}{% set_global radar_blips = radardata.blips %}{% set_global radar_base = radarbase %}{% set_global radar_rings = radardata.rings %}{% endif %}{% endif %}{% endif %}
 {%- set psecs = project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}
 {%- set_global projects = [] %}{% set_global pslugs = [] %}{% set_global phubs = [] %}{% set_global hubs = [] %}{% set_global hubnames = [] %}{% set_global huburls = [] %}
 {%- for ps in psecs %}{% set psec = get_section(path=ps ~ "/_index.md", required=false) %}
@@ -81,6 +84,10 @@
 {%- for ph in photos %}{% if ph.taken | length == 4 %}{% set phwhen = ph.taken %}{% else %}{% set phmonth = ph.taken ~ "-01" %}{% set phwhen = phmonth | date(format="%B %Y") %}{% endif %}{% if ph.place %}{% set phmeta = ph.place ~ " · " ~ phwhen %}{% else %}{% set phmeta = phwhen %}{% endif %}{% set phurl = galbase ~ "#" ~ ph.id %}
 {"id":"g:{{ ph.id }}","kind":"photo","label":{{ ph.alt | truncate(length=70) | json_encode | safe }},"url":{{ phurl | json_encode | safe }},"meta":{{ phmeta | json_encode | safe }},"desc":{{ ph.caption | json_encode | safe }},"image":{{ get_url(path=ph.file) | json_encode | safe }},"taken":{{ ph.taken | json_encode | safe }}{% if ph.place %},"place":{{ ph.place | json_encode | safe }}{% endif %}},
 {%- endfor %}
+{#- An entry of the radar opens at its place on the radar page. -#}
+{%- for b in radar_blips %}{% set_global bring = b.ring %}{% for r in radar_rings %}{% if r.id == b.ring %}{% set_global bring = r.name %}{% endif %}{% endfor %}{% set burl = radar_base ~ "#" ~ b.id %}{% if b.take %}{% set bdesc = b.take %}{% else %}{% set bdesc = b.security %}{% endif %}{% set bmeta = bring ~ " · fits " ~ b.fits %}
+{"id":"r:{{ b.id }}","kind":"radar","label":{{ b.name | json_encode | safe }},"url":{{ burl | json_encode | safe }},"meta":{{ bmeta | json_encode | safe }},"desc":{{ bdesc | json_encode | safe }},"ring":{{ b.ring | json_encode | safe }}},
+{%- endfor %}
 {%- for h in hubs %}
 {"id":"h:{{ h }}","kind":"hub","label":{{ hubnames[loop.index0] | json_encode | safe }},"url":{{ huburls[loop.index0] | json_encode | safe }},"meta":"Group","desc":""},
 {%- endfor %}
@@ -119,5 +126,10 @@ null],"links":[
 {%- for t in ph.topics | default(value=[]) %}["g:{{ ph.id }}","t:{{ t }}","about"],{% endfor %}
 {%- if ph.page %}["g:{{ ph.id }}","a:/{{ ph.page | safe }}/","illustrates"],{% endif %}
 {%- if ph.work %}["g:{{ ph.id }}","w:{{ ph.work }}","depicts"],{% endif %}
+{%- endfor %}
+{#- Radar entry to its topics and to the pages that are its evidence. -#}
+{%- for b in radar_blips %}
+{%- for t in b.topics %}["r:{{ b.id }}","t:{{ t }}","about"],{% endfor %}
+{%- for e in b.evidence %}["r:{{ b.id }}","a:/{{ e | safe }}/","evidence"],{% endfor %}
 {%- endfor %}
 null]}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% import "macros/i18n.html" as i18n %}
+{#- Radar: a technology radar drawn from the radar data (config extra.seijaku.radar_data, default data/radar.toml:
+    [[sectors]] (exactly four) and [[rings]] (five, the innermost first) with id, name, description; [[sizes]] (who an entry can fit) with label too; [[blips]] with id,
+    name, sector, ring, fits, take, security, topics, evidence, moves, reviewed, disclosure). The drawing is static SVG;
+    each blip links to its entry below it. A quarter, a sector tab, or #<sector-id> opens
+    one sector: its quarter enlarged with its own list. On a phone the whole circle is an overview, and a tap anywhere on a
+    quarter opens that sector, where the blips are large enough to tap. Chips filter by who it fits, by security topics, and by what was written about.
+    Front matter: template = "radar.html". -#}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block content %}
+{%- set rd = load_data(path=config.extra.seijaku.radar_data | default(value="data/radar.toml")) %}
+{%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
+{%- set tags = get_taxonomy(kind="tags", lang=config.default_language, required=false) %}
+{%- set_global tslugs = [] %}{% if tags %}{% for t in tags.items %}{% set_global tslugs = tslugs | concat(with=t.slug) %}{% endfor %}{% endif %}
+{%- set sectopics = rd.security_topics | default(value=[]) %}
+{%- set edges = [0, 165, 248, 300, 354, 400] %}
+{%- set starts = [180, 270, 90, 0] %}
+{%- set wedges = ["M450 450H50A400 400 0 0 1 450 50Z", "M450 450V50A400 400 0 0 1 850 450Z", "M450 450V850A400 400 0 0 1 50 450Z", "M450 450H850A400 400 0 0 1 450 850Z"] %}
+<header class="pagehead">
+  <p class="pagehead__eyebrow">{{ rd.edition }} · {{ rd.blips | length }} {{ i18n::t(text="entries", lang=lang, config=config) }}</p>
+  <h1 class="pagehead__title">{{ page.title }}</h1>
+  {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
+</header>
+<div class="radar" data-radar>
+{%- if page.content %}<div class="radar__intro prose">{{ page.content | safe }}</div>{%- endif %}
+<div class="radar__chips" role="group" aria-label="{{ i18n::t(text="Filter", lang=lang, config=config) }}" hidden>
+  <button type="button" class="facet" data-filter="all" aria-pressed="true">{{ i18n::t(text="All", lang=lang, config=config) }}</button>
+  {%- for z in rd.sizes %}
+  <button type="button" class="facet" data-filter="{{ z.id }}" aria-pressed="false">{{ i18n::t(text=z.label, lang=lang, config=config) }}</button>
+  {%- endfor %}
+  <button type="button" class="facet" data-filter="security" aria-pressed="false">{{ i18n::t(text="Security", lang=lang, config=config) }}</button>
+  <button type="button" class="facet" data-filter="wrote" aria-pressed="false">{{ i18n::t(text="I wrote about it", lang=lang, config=config) }}</button>
+</div>
+<div class="radar__chips radar__tabs" role="group" aria-label="{{ i18n::t(text="Sector", lang=lang, config=config) }}" hidden>
+  <button type="button" class="facet" data-sector="" aria-pressed="true">{{ i18n::t(text="All sectors", lang=lang, config=config) }}</button>
+  {%- for s in rd.sectors %}
+  <button type="button" class="facet radar--s{{ loop.index }}" data-sector="{{ s.id }}" aria-pressed="false"><i aria-hidden="true"></i>{{ i18n::t(text=s.name, lang=lang, config=config) }}</button>
+  {%- endfor %}
+</div>
+<div class="radar__body">
+<div class="radar__stage">
+<svg class="radar__plot" viewBox="0 0 900 900" role="group" aria-label="{{ page.title }}">
+  {%- for s in rd.sectors %}<a class="radar__quarter radar--s{{ loop.index }}" href="#{{ s.id }}" data-sector="{{ s.id }}" aria-label="{{ i18n::t(text=s.name, lang=lang, config=config) }}"><path class="radar__wedge" d="{{ wedges[loop.index0] }}"/></a>{% endfor %}
+  {%- for r in rd.rings %}<circle class="radar__ring{% if loop.last %} radar__ring--last{% endif %}" cx="450" cy="450" r="{% set er = edges[loop.index] %}{{ er }}"/>{% endfor %}
+  <path class="radar__axis" d="M450 40V860M40 450H860"/>
+  {%- for r in rd.rings %}{% if loop.first %}{% set ly = 454 %}{% else %}{% set ea = edges[loop.index0] %}{% set eb = edges[loop.index] %}{% set ly = 454 - (ea + eb) / 2 %}{% endif %}<text class="radar__ringname" x="450" y="{{ ly }}">{{ i18n::t(text=r.name, lang=lang, config=config) }}</text>{% if not loop.first %}{% set lo = 908 - ly %}<text class="radar__ringname radar__ringname--low" aria-hidden="true" x="450" y="{{ lo }}">{{ i18n::t(text=r.name, lang=lang, config=config) }}</text>{% endif %}{% endfor %}
+  {%- for s in rd.sectors %}
+  {%- if loop.index0 == 0 or loop.index0 == 2 %}{% set dx = 38 %}{% set tx = 54 %}{% set anchor = "start" %}{% else %}{% set dx = 862 %}{% set tx = 846 %}{% set anchor = "end" %}{% endif %}{% if loop.index0 < 2 %}{% set ty = 50 %}{% else %}{% set ty = 866 %}{% endif %}
+  <circle class="radar__key radar--s{{ loop.index }}" cx="{{ dx }}" cy="{{ ty - 6 }}" r="7"/><text class="radar__sector" x="{{ tx }}" y="{{ ty }}" text-anchor="{{ anchor }}">{{ i18n::t(text=s.name, lang=lang, config=config) }}</text>
+  {%- endfor %}
+  {#- Positions: a blip sits in its sector's quarter, in the middle of its ring, spread evenly over the quarter. A crowded
+      innermost cell uses two radii. Rotation places it, the opposite rotation keeps the number upright. -#}
+  {%- for s in rd.sectors %}{% set si = loop.index %}{% set a0 = starts[loop.index0] %}
+  {%- for r in rd.rings %}{% set ri = loop.index0 %}{% set rin = edges[loop.index0] %}{% set rout = edges[loop.index] %}
+  {%- set cell = rd.blips | filter(attribute="sector", value=s.id) | filter(attribute="ring", value=r.id) %}{% set n = cell | length %}{% set_global k = 0 %}
+  {%- for b in rd.blips %}{% if b.sector == s.id and b.ring == r.id %}
+  {%- set_global pos = k %}{% set_global m = n %}{% set_global rad = (rin + rout) / 2 %}
+  {%- if ri == 0 %}{% set_global rad = 112 %}{% if n > 3 %}{% set odd = k % 2 %}{% set_global pos = (k - odd) / 2 %}{% if odd == 0 %}{% set nodd = n % 2 %}{% set_global m = (n + nodd) / 2 %}{% set_global rad = 132 %}{% else %}{% set nodd = n % 2 %}{% set_global m = (n - nodd) / 2 %}{% set_global rad = 84 %}{% endif %}{% endif %}{% endif %}
+  {%- set ang = a0 + 16 + 58 * (pos + 0.5) / m %}
+  <a class="radar__blip radar--s{{ si }}" href="#{{ b.id }}" data-id="{{ b.id }}" data-sector="{{ s.id }}" aria-label="{{ b.name }}, {{ r.name }}"><title>{{ b.name }} ({{ r.name }})</title><g transform="translate(450 450) rotate({{ ang }}) translate({{ rad }} 0) rotate({{ 0 - ang }})"><circle class="radar__hit" r="20.5"/><circle class="radar__dot" r="17"/>{% if b.evidence | length >= 3 %}<circle class="radar__wrote" cx="14" cy="-14" r="6"/>{% endif %}<text y="5">{{ loop.index }}</text></g></a>
+  {%- set_global k = k + 1 %}{% endif %}{% endfor %}
+  {%- endfor %}{% endfor %}
+</svg>
+<p class="radar__picked" aria-live="polite" hidden></p>
+<p class="radar__note radar__hint">{{ i18n::t(text="Tap a quarter to open its sector.", lang=lang, config=config) }}</p>
+<p class="radar__note">{{ i18n::t(text="Colour: sector. Small dot: I have written about it at length.", lang=lang, config=config) }}</p>
+</div>
+<dl class="radar__rings">{% for r in rd.rings %}<div><dt>{{ i18n::t(text=r.name, lang=lang, config=config) }}</dt><dd>{{ i18n::t(text=r.description, lang=lang, config=config) }}</dd></div>{% endfor %}</dl>
+<div class="radar__lists">
+  {%- for s in rd.sectors %}
+  <section class="radar__list radar--s{{ loop.index }}" id="{{ s.id }}">
+    <h2><i aria-hidden="true"></i>{{ i18n::t(text=s.name, lang=lang, config=config) }}</h2>
+    <p class="radar__gloss">{{ i18n::t(text=s.description, lang=lang, config=config) }}</p>
+    {%- for r in rd.rings %}{% set cell = rd.blips | filter(attribute="sector", value=s.id) | filter(attribute="ring", value=r.id) %}
+    {%- if cell | length > 0 %}<div class="radar__cell"><h3>{{ i18n::t(text=r.name, lang=lang, config=config) }}</h3>
+    {%- for b in rd.blips %}{% if b.sector == s.id and b.ring == r.id %}
+    {%- set wrote = b.evidence | length >= 3 %}{% set_global issec = false %}{% for t in b.topics %}{% if t in sectopics %}{% set_global issec = true %}{% endif %}{% endfor %}
+    <details class="radar__entry" id="{{ b.id }}" data-fits="{{ b.fits | join(sep=" ") }}" data-wrote="{{ wrote }}" data-security="{{ issec }}">
+      <summary><b>{{ loop.index }}</b><span>{{ b.name }}</span>{% if wrote %}<em>{{ i18n::t(text="written about", lang=lang, config=config) }}</em>{% endif %}{% if b.confirm and page.draft %}<em>{{ b.confirm }}</em>{% endif %}</summary>
+      {%- if b.take %}<p class="radar__take">{{ b.take }}</p>{% endif %}
+      <dl>
+        <dt>{{ i18n::t(text="Fits", lang=lang, config=config) }}</dt><dd>{% set_global sep = "" %}{% for z in rd.sizes %}{% if z.id in b.fits %}{{ sep }}{{ i18n::t(text=z.name, lang=lang, config=config) }}{% set_global sep = ", " %}{% endif %}{% endfor %}</dd>
+        <dt>{{ i18n::t(text="Security", lang=lang, config=config) }}</dt><dd>{{ b.security }}</dd>
+        {%- if b.evidence | length > 0 %}<dt>{{ i18n::t(text="Evidence", lang=lang, config=config) }}</dt><dd>{% for e in b.evidence %}{% set ep = get_page(path=e ~ ".md") %}<a href="{{ ep.permalink | safe }}">{{ ep.title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
+        <dt>{{ i18n::t(text="Topics", lang=lang, config=config) }}</dt><dd>{% for t in b.topics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}{% set rused = t in tslugs %}<a href="{{ i18n::topic_url(slug=t, lang=lang, base=config.default_language, used=rused) | safe }}">{{ i18n::topic(slug=t, field="name", fallback=tname, lang=lang, base=config.default_language) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+        {%- if b.disclosure %}<dt>{{ i18n::t(text="Disclosure", lang=lang, config=config) }}</dt><dd>{{ b.disclosure }}</dd>{% endif %}
+        <dt>{{ i18n::t(text="Reviewed", lang=lang, config=config) }}</dt><dd>{{ b.reviewed }}</dd>
+      </dl>
+    </details>
+    {%- endif %}{% endfor %}</div>{% endif %}
+    {%- endfor %}
+  </section>
+  {%- endfor %}
+</div>
+</div>
+</div>
+<script>(function(){
+  var root = document.querySelector("[data-radar]"); if (!root) { return; }
+  function all(q) { return [].slice.call(root.querySelectorAll(q)); }
+  var bar = root.querySelector(".radar__chips:not(.radar__tabs)"), chips = all("[data-filter]"), tabBar = root.querySelector(".radar__tabs"), tabs = all(".radar__tabs button");
+  var entries = all(".radar__entry"), blips = all(".radar__blip"), lists = all(".radar__list"), svg = root.querySelector(".radar__plot"), picked = root.querySelector(".radar__picked");
+  var views = ["30 30 475 475", "395 30 475 475", "30 395 475 475", "395 395 475 475"];
+  var narrow = window.matchMedia("(max-width: 40rem)"), beside = window.matchMedia("(min-width: 64rem)"), sector = "";
+  function byId(list, id) { return list.filter(function (e) { return e.id === id; })[0]; }
+  function toSector(id) {
+    sector = id; root.classList.toggle("is-sector", !!id);
+    var i = lists.map(function (l) { return l.id; }).indexOf(id);
+    svg.setAttribute("viewBox", id ? views[i] : "0 0 900 900");
+    svg.setAttribute("data-quarter", id ? i : "");
+    tabs.forEach(function (t) { t.setAttribute("aria-pressed", t.dataset.sector === id ? "true" : "false"); });
+    lists.forEach(function (l) { l.hidden = !!id && l.id !== id; });
+    all(".radar__blip, .radar__quarter").forEach(function (b) { b.classList.toggle("is-out", !!id && b.dataset.sector !== id); });
+    pick("");
+  }
+  function pick(id) {
+    var e = byId(entries, id), b = blips.filter(function (x) { return x.dataset.id === id; })[0];
+    blips.forEach(function (x) { x.classList.toggle("is-on", x === b); });
+    picked.hidden = !e; picked.textContent = "";
+    if (!e) { return; }
+    e.open = true;
+    var a = document.createElement("a"); a.href = "#" + id;
+    a.textContent = e.querySelector("summary b").textContent + "  " + e.querySelector("summary span").textContent;
+    picked.appendChild(a);
+    picked.appendChild(document.createTextNode(" · " + e.closest(".radar__cell").querySelector("h3").textContent));
+  }
+  function apply(f) {
+    chips.forEach(function (c) { c.setAttribute("aria-pressed", c.dataset.filter === f ? "true" : "false"); });
+    entries.forEach(function (e) {
+      var x = e.dataset, ok = f === "all" || (f === "wrote" ? x.wrote === "true" : f === "security" ? x.security === "true" : x.fits.split(" ").indexOf(f) >= 0);
+      e.hidden = !ok;
+      blips.forEach(function (b) { if (b.dataset.id === e.id) { b.classList.toggle("is-off", !ok); } });
+    });
+    all(".radar__cell").forEach(function (c) { c.hidden = !c.querySelector(".radar__entry:not([hidden])"); });
+  }
+  function go(hash) { history.pushState(null, "", hash || location.pathname + location.search); }
+  // Keep the drawing in view when the page above or below it changes height.
+  function toPlot() { var r = tabBar.getBoundingClientRect(); if (r.top < 0 || r.top > window.innerHeight / 2) { tabBar.scrollIntoView(); } }
+  function openSector(id) { if (id !== sector) { go(id ? "#" + id : ""); toSector(id); } toPlot(); }
+  function reveal(id) {
+    var e = byId(entries, id); if (!e) { return; }
+    if (e.hidden) { apply("all"); }
+    var s = e.closest(".radar__list").id;
+    if ((sector && sector !== s) || (!sector && narrow.matches)) { toSector(s); }
+    pick(id); e.scrollIntoView();
+  }
+  function fromHash() {
+    var id = location.hash.slice(1);
+    if (byId(lists, id)) { toSector(id); setTimeout(toPlot, 0); } else if (byId(entries, id)) { reveal(id); } else if (!id) { toSector(""); }
+  }
+  bar.addEventListener("click", function (e) { var c = e.target.closest("button"); if (c) { apply(c.dataset.filter); } });
+  tabBar.addEventListener("click", function (e) { var t = e.target.closest("button"); if (t) { openSector(t.dataset.sector); } });
+  svg.addEventListener("click", function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) { return; }
+    var b = e.target.closest(".radar__blip"), q = e.target.closest(".radar__quarter");
+    if (!b && !q) { return; }
+    e.preventDefault();
+    if (!b) { openSector(q.dataset.sector); return; }
+    // On a phone the overview's dots are too small to tell apart: a tap opens the sector instead.
+    if (!sector && narrow.matches && e.detail > 0) { openSector(b.dataset.sector); return; }
+    go("#" + b.dataset.id);
+    if (sector) { pick(b.dataset.id); if (beside.matches) { byId(entries, b.dataset.id).scrollIntoView({ block: "nearest" }); } }
+    else { reveal(b.dataset.id); }
+  });
+  picked.addEventListener("click", function (e) { var a = e.target.closest("a"); if (a) { e.preventDefault(); reveal(a.hash.slice(1)); } });
+  window.addEventListener("popstate", fromHash);
+  // The browser scrolls to the hash itself once the page has loaded; the drawing comes first.
+  window.addEventListener("load", function () { if (sector && location.hash.slice(1) === sector) { setTimeout(toPlot, 0); } });
+  bar.hidden = false; tabBar.hidden = false; root.classList.add("has-tabs"); fromHash();
+})();</script>
+{% endblock content %}
+{% block crumbs %} → <span aria-current="page">{{ page.title }}</span>{% endblock crumbs %}
