@@ -47,6 +47,8 @@ $np: ":where(:not(.not-prose, .not-prose *))";
   // A quotation from a source (shortcode quote): the words in italics, the source under them after a dash.
   figure.quote { margin-block: 2em; }
   figure.quote blockquote { margin: 0; font-style: italic; font-weight: 400; }
+  // Chinese, Japanese, and Korean have no italic; a slanted face is a fake one, so their quotes stand upright.
+  figure.quote blockquote:is(:lang(zh), :lang(ja), :lang(ko)) { font-style: normal; }
   figure.quote figcaption {
     margin-top: 0.75em;
     padding-inline-start: calc(1.5rem + 3px);
