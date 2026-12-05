@@ -308,6 +308,7 @@ Shortcodes that set parts of a page apart from the running text:
 - `{% card(title, url, eyebrow, meta, links=["Name|url"]) %} markdown {% end %}`: a card around a block of prose
 - `{% panel(eyebrow, title, links=["Name|url"], contact=true) %} markdown {% end %}`: a call to action in a gradient frame
 - `{{ contact() }}`: the `extra.seijaku.social` profiles as buttons
+- `{% quote(source, url) %} markdown {% end %}`: a quotation set apart, in italics, with its source under it after a dash (drawn by the stylesheet); Markdown copies turn it into a block quote
 
 `zola serve` does not watch `data/`, so restart it after editing project files.
 

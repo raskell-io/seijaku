@@ -44,6 +44,17 @@ $np: ":where(:not(.not-prose, .not-prose *))";
 
   blockquote p:last-child { margin: 0; }
 
+  // A quotation from a source (shortcode quote): the words in italics, the source under them after a dash.
+  figure.quote { margin-block: 2em; }
+  figure.quote blockquote { margin: 0; font-style: italic; font-weight: 400; }
+  figure.quote figcaption {
+    margin-top: 0.75em;
+    padding-inline-start: calc(1.5rem + 3px);
+    color: var(--muted);
+    font-size: 0.95em;
+  }
+  figure.quote figcaption::before { content: "\2014\00a0"; }
+
   code { padding: 0.12em 0.4em; border-radius: 0.4em; background: var(--tint-bar); font-family: var(--font-mono); font-size: 0.86em; }
 
   pre {
