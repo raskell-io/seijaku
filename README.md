@@ -298,6 +298,13 @@ and `extra.term`; generate them rather than writing them by hand. Pages named
 `content/taxonomy-<taxonomy>[-<term>].<lang>.md` are also how the language switch and hreflang find the same
 taxonomy page in another language (`i18n::tax_url`).
 
+### Search consoles
+
+`extra.seijaku.site_verification = { google = "...", bing = "...", yandex = "..." }` puts the ownership tags of
+Google Search Console, Bing Webmaster Tools, and Yandex Webmaster in every page head; leave it out when the site is
+verified through DNS. Feeds in `feed_filenames` are announced with their own type (Atom or RSS), and a social card's
+alt text is the title and the description, or `extra.og_image_alt` on a page with a hand-made card.
+
 ### Building blocks for pages
 
 Shortcodes that set parts of a page apart from the running text:

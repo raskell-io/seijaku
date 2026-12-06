@@ -55,6 +55,12 @@
   <meta property="og:description" content="{{ og_desc }}">
   <meta property="og:url" content="{{ current_url | default(value=config.base_url) | safe }}">
   <link rel="canonical" href="{{ current_url | default(value=config.base_url) | safe }}">
+  {#- Ownership tags for search consoles: extra.seijaku.site_verification = { google = "...", bing = "...", yandex = "..." }.
+      Leave it out when the site is verified through DNS. #}
+  {%- set sv = config.extra.seijaku.site_verification | default(value=false) %}
+  {%- if sv and sv.google %}<meta name="google-site-verification" content="{{ sv.google }}">{% endif %}
+  {%- if sv and sv.bing %}<meta name="msvalidate.01" content="{{ sv.bing }}">{% endif %}
+  {%- if sv and sv.yandex %}<meta name="yandex-verification" content="{{ sv.yandex }}">{% endif %}
   {#- hreflang: every language this page exists in, plus x-default for the default language. #}
   {%- if tx_name and langs | length > 1 %}
   {%- for l in langs %}{% set tx_href = i18n::tax_url(tax=tx_name, term=tx_term, lang=l.code, base=config.default_language, config_base=config.base_url) %}{% if tx_href %}
@@ -71,7 +77,8 @@
   {%- endif %}
   {%- if og_image != "" %}
   <meta property="og:image" content="{{ og_image | safe }}">
-  <meta property="og:image:alt" content="{{ og_title }}">
+  {#- The card shows the title and the description; extra.og_image_alt describes a hand-made card in its own words. #}
+  <meta property="og:image:alt" content="{% if page is defined and page.extra.og_image_alt %}{{ page.extra.og_image_alt }}{% elif og_desc %}{{ og_title }}. {{ og_desc }}{% else %}{{ og_title }}{% endif %}">
   {%- if page is defined and page.extra.og_image %}
   {#- extra.og_image is the dedicated social card; declare its size so LinkedIn renders it. #}
   <meta property="og:image:width" content="{{ page.extra.og_image_width | default(value=1200) }}">
@@ -96,7 +103,7 @@
   {%- endif %}
   {%- if config.generate_feeds %}
   {%- for feed in config.feed_filenames %}
-  <link rel="alternate" type="application/rss+xml" title="{{ config.title }}" href="{{ get_url(path=feed) | safe }}">
+  <link rel="alternate" type="{% if feed is ending_with("atom.xml") %}application/atom+xml{% else %}application/rss+xml{% endif %}" title="{{ config.title }}{% if feed is ending_with("atom.xml") %} (Atom){% endif %}" href="{{ get_url(path=feed) | safe }}">
   {%- endfor %}
   {%- endif %}
   {%- if config.extra.seijaku.scheme_toggle %}
