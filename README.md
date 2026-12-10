@@ -135,6 +135,17 @@ otherwise), in the same order on every version: the language shown is filled, th
 version and fill on hover (`partials/lang_squares.html`, from `extra.seijaku.languages`). A `reading = true` block in the home page's `[[extra.now]]` list shows what the reading log has as being read, in a row of its own above the list's heading ("Reading now", with the cover) and as one quiet line under the hero's buttons; both disappear while nothing is being read. The home page's now list takes its heading from `extra.seijaku.now_title`
 (default "What I am working on"), and the reading item spans the full width.
 
+### Covers in post lists
+
+Set `postlist_covers = true` under `[extra.seijaku]` to show pictures in the lists (`partials/post_list.html`):
+each article row gets a small 3:1 thumbnail between its text and its toggle, toned with the site grade until the
+row is hovered, and leaves its opened panel to the reading time and the chapters. The picture is `extra.cover`,
+else `extra.image`; a review without either uses its review card as an AVIF beside `extra.og_image`
+(`review-x.png` becomes `review-x.avif`, when that file exists), else the work's cover from the reading log,
+upright. Phones leave the thumbnails out. With the same setting the home page's selected writing
+(`selected` under `[extra]` in `content/_index.md`) becomes a row of cards with the picture on top
+(`partials/post_cards.html`). Off by default.
+
 ### Facet filters on a post list
 
 Set `facets = ["topic", "technology", "form", "length", "series"]` under `[extra]` in a section's `_index.md`

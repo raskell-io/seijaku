@@ -8,7 +8,12 @@
 {%- set grouped = group_years | default(value=false) %}
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
 {%- set_global current_year = "" %}
-<ol class="postlist">
+{#- `postlist_covers = true` under [extra.seijaku]: each article row shows its cover (extra.cover, else extra.image) as a
+    small graded thumbnail beside the text, a review without one shows its review card (the AVIF beside extra.og_image), else the book's cover from the reading log, and the
+    cover leaves the opened row, which keeps the chapters. -#}
+{%- set pcovers = config.extra.seijaku.postlist_covers | default(value=false) %}
+{%- if pcovers %}{% set rlog = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}{% endif %}
+<ol class="postlist{% if pcovers %} postlist--covers{% endif %}">
   {%- for post in pages %}
   {#- A translation has no taxonomies of its own (translated languages carry none): its topics are the original's.
       Chinese has no spaces between words, so its reading time is counted in characters (about 450 a minute). -#}
@@ -45,17 +50,24 @@
           A row whose reading time sits behind the contents toggle shows it here instead, so it is visible without
           opening the row. -#}
       {%- set shown_tags = ptags | slice(end=config.extra.seijaku.postlist_max_tags | default(value=4)) %}
-      {%- set phero0 = post.extra.cover | default(value=post.extra.image | default(value="")) %}
+      {%- set phero0 = post.extra.cover | default(value=post.extra.image | default(value="")) %}{% if pcovers %}{% set phero0 = "" %}{% endif %}
       {%- set peek0 = post.components | first == "articles" and (post.toc | length > 0 or phero0) %}
       {%- set inline_time = prt and not isnote and peek0 %}
       {%- if shown_tags | length > 0 or inline_time %}
       <p class="postlist__tags">{% if inline_time %}<span class="postlist__rt">{{ prt }} {{ i18n::t(text="min read", lang=plang, config=config) }}</span>{% endif %}{% for tag in shown_tags %}<a href="{{ i18n::topic_url(slug=tag, lang=plang, base=config.default_language, used=true) | safe }}">{% if tagdata and tag in tagdata %}{% set tname = tagdata[tag].name %}{% else %}{% set tname = tag %}{% endif %}{{ i18n::topic(slug=tag, field="name", fallback=tname, lang=plang, base=config.default_language) }}</a>{% endfor %}</p>
       {%- endif %}
     </div>
+    {%- if pcovers %}
+    {%- set_global pthumb = post.extra.cover | default(value=post.extra.image | default(value="")) %}{% set_global pbook = false %}
+    {#- A review without a hero uses its review card (extra.og_image) as an AVIF beside the PNG, when there is one. -#}
+    {%- if not pthumb and post.extra.review and post.extra.og_image %}{% set ravif = post.extra.og_image | replace(from=".png", to=".avif") %}{% set rmeta = get_image_metadata(path=ravif, allow_missing=true) %}{% if rmeta %}{% set_global pthumb = ravif %}{% endif %}{% endif %}
+    {%- if not pthumb and post.extra.review and rlog %}{% for w in rlog.works %}{% if w.id == post.extra.review and w.cover %}{% set_global pthumb = w.cover %}{% set_global pbook = true %}{% endif %}{% endfor %}{% endif %}
+    {%- if pthumb %}<a class="postlist__thumb{% if pbook %} postlist__thumb--book{% endif %}" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true"><img src="{{ get_url(path=pthumb) | safe }}" alt="" loading="lazy" decoding="async"><img class="postlist__grade" src="{{ get_url(path=pthumb) | safe }}" alt="" loading="lazy" decoding="async"></a>{% endif %}
+    {%- endif %}
     {#- An article opens to show its reading time, its cover (extra.cover, else the hero extra.image) and its chapters,
         each linking to its heading; the toggle takes the reading time's place in the margin. The image loads only
         when the row is opened. -#}
-    {%- set phero = post.extra.cover | default(value=post.extra.image | default(value="")) %}
+    {%- set phero = post.extra.cover | default(value=post.extra.image | default(value="")) %}{% if pcovers %}{% set phero = "" %}{% endif %}
     {%- set peek = post.components | first == "articles" and (post.toc | length > 0 or phero) %}
     {%- if prt and not isnote and not peek %}<span class="postlist__time">{{ prt }} {{ i18n::t(text="min", lang=plang, config=config) }}</span>{%- endif %}
     {%- if peek %}

@@ -59,7 +59,11 @@
     <h2>{{ i18n::t(text="Selected writing", lang=lang, config=config) }}</h2>
   </header>
   {%- set pages = selected %}{% set show_kinds = true %}
+  {%- if config.extra.seijaku.postlist_covers | default(value=false) %}
+  {% include "partials/post_cards.html" %}
+  {%- else %}
   {% include "partials/post_list.html" %}
+  {%- endif %}
 </section>
 {%- endif %}
 
