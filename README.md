@@ -314,7 +314,9 @@ Shortcodes that set parts of a page apart from the running text:
 - `{% tiles(cols=3) %} - **Title**: text {% end %}`: a list set as a grid of tiles; numbered lists count up
 - `{% card(title, url, eyebrow, meta, links=["Name|url"]) %} markdown {% end %}`: a card around a block of prose
 - `{% panel(eyebrow, title, links=["Name|url"], contact=true) %} markdown {% end %}`: a call to action in a gradient frame
-- `{{ contact() }}`: the `extra.seijaku.social` profiles as buttons
+- `{{ copy(text="name [at] example.org") }}`: inline text with a small raised copy button; `value` is what it copies,
+  " [at] " and " [dot] " turn into "@" and "." only in the browser, `code = true` sets the text as inline code
+- `{{ contact() }}`: the `extra.seijaku.social` profiles as buttons (per item: `icon` (github, x, linkedin, mastodon, bluesky, email, rss, key), `handle`, `rel` in place of "me noopener", `wide = true` for a row of its own, and `contact`, `footer`, `panel = false` to leave it out of the contact buttons, the footer, or the panels)
 - `{% quote(source, url) %} markdown {% end %}`: a quotation set apart, in italics, with its source under it after a dash (drawn by the stylesheet); Markdown copies turn it into a block quote
 
 `zola serve` does not watch `data/`, so restart it after editing project files.

@@ -1,6 +1,9 @@
-{#- The extra.seijaku.social profiles as buttons with icons and handles: {{ contact() }}. -#}
+{%- import "macros/i18n.html" as i18n -%}
+{#- The extra.seijaku.social profiles as buttons with icons and handles: {{ contact() }}. An item with
+    `contact = false` is left out; `rel` replaces the default "me noopener" (a key file takes rel="pgpkey");
+    `wide = true` gives it a row of its own, with room for a long handle such as a key fingerprint. -#}
 <ul class="contact not-prose">
-  {%- for item in config.extra.seijaku.social | default(value=[]) %}
-  <li><a class="contact__item" href="{{ item.url | safe }}" rel="me noopener">{% include "partials/social_icon.html" %}<span class="contact__name">{{ item.name }}</span><span class="contact__handle">{{ item.handle | default(value=item.url | trim_end_matches(pat="/") | split(pat="/") | last) }}</span></a></li>
-  {%- endfor %}
+  {%- for item in config.extra.seijaku.social | default(value=[]) %}{% if item.contact | default(value=true) %}
+  <li{% if item.wide | default(value=false) %} class="contact__wide"{% endif %}><a class="contact__item" href="{{ item.url | safe }}" rel="{{ item.rel | default(value='me noopener') }}">{% include "partials/social_icon.html" %}<span class="contact__name">{{ i18n::t(text=item.name, lang=lang, config=config) }}</span><span class="contact__handle">{{ item.handle | default(value=item.url | trim_end_matches(pat="/") | split(pat="/") | last) }}</span></a></li>
+  {%- endif %}{% endfor %}
 </ul>

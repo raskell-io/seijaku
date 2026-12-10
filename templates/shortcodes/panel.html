@@ -12,9 +12,9 @@
     {%- for l in links | default(value=[]) %}{% set parts = l | split(pat="|") %}{% set href = parts | last %}{% if href is starting_with("@/") %}{% set href = get_url(path=href) %}{% endif %}
     <a class="cardcta{% if loop.first %} cardcta--main{% endif %}" href="{{ href | safe }}">{{ parts | first }}{% if loop.first %}<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4"/></svg>{% endif %}</a>
     {%- endfor %}
-    {%- if contact %}{% for item in config.extra.seijaku.social | default(value=[]) %}
+    {%- if contact %}{% for item in config.extra.seijaku.social | default(value=[]) %}{% if item.panel | default(value=true) %}
     <a class="cardcta" href="{{ item.url | safe }}" rel="me noopener">{% include "partials/social_icon.html" %}{{ item.name }}</a>
-    {%- endfor %}{% endif %}
+    {%- endif %}{% endfor %}{% endif %}
   </div>
   {%- endif %}
 </aside>
