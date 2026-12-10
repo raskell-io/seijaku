@@ -46,6 +46,20 @@
 .garden__bar { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
 .garden__bar input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.2rem; outline: none; }
 .garden__bar input::-webkit-search-cancel-button { cursor: pointer; }
+// Before anything is typed (the dialog only): doors into the site, three to a row, and the latest writing under a
+// small label. Typing hides them.
+.garden__quick { padding: 0.9rem 0.75rem 0.25rem; border-bottom: 1px solid var(--line); }
+.garden__quick[hidden] { display: none; }
+.garden__quick ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.1rem 0.25rem; margin: 0; padding: 0 0 0.6rem; list-style: none; }
+.garden__quick a { display: flex; align-items: center; gap: 0.55rem; padding: 0.5rem 0.6rem; border-radius: 0.6rem; color: var(--ink); font-size: 0.95rem; font-weight: 500; text-decoration: none; }
+.garden__quick a:visited { color: var(--ink); }
+.garden__quick a:hover, .garden__quick a:focus-visible { background: var(--tint-bar); outline: none; }
+.garden__quick .kicon { width: 1.15rem; height: 1.15rem; flex: none; color: var(--muted); }
+.garden__quick a:hover .kicon, .garden__quick a:focus-visible .kicon { color: var(--ink); }
+.garden__label { padding-inline: 0.6rem; margin-block-end: 0.35rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.garden__status.garden__label { padding: 0.9rem 1.35rem 0; margin: 0; }
+@media (max-width: 34rem) { .garden__quick ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 .garden__chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.85rem 1.25rem 0; }
 .garden__chips[hidden] { display: none; }
 .garden__chips .facet { padding: 0.3rem 0.7rem; font-size: 0.82rem; }

@@ -47,7 +47,9 @@ technical publication rather than a product company.
 - **Now list** — optional `[[extra.now]]` blocks (`name`, `text`, `url`) in
   `content/_index.md` render a "What I am working on" section on the homepage
 - **Search** — with `build_search_index = true`, a nav button (and the `/` key) opens a
-  search dialog; the index and the elasticlunr library load on first open
+  search dialog; the index and the elasticlunr library load on first open. Before anything is typed it shows
+  doors into the site (`search_links = [{ name, url, icon }]`, default the navigation and explore lists) and the
+  latest writing; typing replaces them with results
 - **Code blocks** — language label (or diagram title) as a quiet first line;
   `code_copy = true` adds a copy button (a few lines of inline JS)
 - **Site hooks** — create `templates/partials/head_extra.html` or
@@ -77,7 +79,7 @@ footer_note = "made with care"   # optional footer sign-off
 footer_about = "What this site is."  # optional introduction under the footer brand (markdown)
 scheme_toggle = true             # optional System / Light / Dark control in the footer
 mark = "images/mark.svg"         # optional monochrome SVG mark, inlined (nav + cards)
-mark_play = true                 # optional: the mark blinks, glances, and reacts to clicks
+mark_play = true                 # optional: the mark blinks, follows the pointer, reacts to pokes and to the page (static/seijaku-mark.js); the eighth quick poke sends seijaku:mark-egg
 portrait = "images/me.webp"      # optional circular portrait above the hero deck
 hero_motion = "images/hero.avif"   # optional animated AVIF loop behind the hero
 hero_poster = "images/hero.webp" # optional poster / reduced-motion fallback (defaults to images/raskell-hero.webp)

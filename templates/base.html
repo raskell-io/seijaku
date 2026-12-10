@@ -271,6 +271,20 @@
         <input type="search" name="q" placeholder="{% if search_page %}{{ i18n::t(text="Search articles, books, projects, links…", lang=here_lang, config=config) }}{% else %}{{ i18n::t(text="Search the writing", lang=here_lang, config=config) }}{% endif %}" autocomplete="off" spellcheck="false" aria-label="{{ i18n::t(text="Search the site", lang=here_lang, config=config) }}">
         <button type="submit" class="search__close" aria-label="{{ i18n::t(text="Close search", lang=here_lang, config=config) }}">esc</button>
       </form>
+      {#- Before anything is typed: a few doors into the site (extra.seijaku.search_links = [{ name, url, icon }],
+          icon a kind icon such as "article" or "book"; default the navigation and the explore list), and the latest
+          writing below them, from the index. Typing replaces both with results. -#}
+      {%- set qlinks = config.extra.seijaku.search_links | default(value=config.extra.seijaku.nav | default(value=[]) | concat(with=config.extra.seijaku.explore | default(value=[]))) %}
+      {%- if qlinks | length > 0 %}
+      <nav class="garden__quick" aria-label="{{ i18n::t(text="Go to", lang=here_lang, config=config) }}">
+        <p class="garden__label">{{ i18n::t(text="Go to", lang=here_lang, config=config) }}</p>
+        <ul>
+          {%- for item in qlinks %}{% set qhref = i18n::url(path=item.url, lang=here_lang, base=config.default_language) %}
+          <li><a href="{{ qhref | safe }}">{% if item.icon %}<svg class="kicon" aria-hidden="true" focusable="false"><use href="#kicon-{{ item.icon }}"/></svg>{% endif %}{{ i18n::t(text=item.name, lang=here_lang, config=config) }}</a></li>
+          {%- endfor %}
+        </ul>
+      </nav>
+      {%- endif %}
       <div class="garden__chips" role="group" aria-label="{{ i18n::t(text="Show only", lang=here_lang, config=config) }}" hidden></div>
       <p class="garden__status" role="status"></p>
       <ol class="garden__results"></ol>
@@ -290,7 +304,8 @@
   {#- Site hook: small scripts that belong to the site, not the theme. #}
   {% include "partials/body_end.html" ignore missing %}
   {%- if config.extra.seijaku.mark and config.extra.seijaku.mark_play %}
-  <script>(function(){var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;var idle=["blink","blink","blink","left","right","happy","sleepy"],react=["wink","squint","dizzy"];document.querySelectorAll(".mark--play").forEach(function(el){var svg=el.querySelector("svg");if(!svg){return}var t;function face(f,ms){svg.setAttribute("data-face",f);clearTimeout(t);if(ms){t=setTimeout(function(){svg.setAttribute("data-face","oo")},ms)}}function tick(){setTimeout(function(){var f=idle[Math.floor(Math.random()*idle.length)];face(f,f==="blink"?150:1300);tick()},2600+Math.random()*4400)}if(!reduce){tick()}el.addEventListener("click",function(e){e.preventDefault();face(react[Math.floor(Math.random()*react.length)],1500);el.classList.remove("is-poked");void el.offsetWidth;el.classList.add("is-poked")})})})();</script>
+  {#- The mark lives a little: static/seijaku-mark.js. -#}
+  <script src="{{ get_url(path="seijaku-mark.js", cachebust=true) | safe }}" defer></script>
   {%- endif %}
   {#- Collapsing nav: scrolling down tucks the links, search and call to action away so the page has the room;
       scrolling up brings them back after a short pause; the brand always stays. Open at the top of the page and
