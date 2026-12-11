@@ -1,0 +1,31 @@
+{%- import "macros/i18n.html" as i18n -%}
+{#- A post on X, quoted as X shows it, without loading anything from X:
+    {% x_post(name="Display name", handle="handle", url="https://x.com/handle/status/1", date="2026-12-11T02:51:00",
+              views="1.5M", avatar="", more=false) %} markdown {% end %}
+    The text is the body, copied exactly. date is the post's own time as X showed it (ISO, no zone). avatar is a
+    picture under static/ (square, small); without one the circle carries the first letter of the name. more = true
+    ends the text with "Show more", for a post quoted in part. Markdown copies turn it into a block quote with the
+    author, the date, and the link on its last line. -#}
+{%- set avatar = avatar | default(value="") %}{%- set views = views | default(value="") %}
+{%- set more = more | default(value=false) %}{%- set lang = lang | default(value=config.default_language) %}
+<figure class="x-post">
+  <blockquote cite="{{ url | safe }}">
+    <header class="x-post__head">
+      {%- if avatar %}
+      <img class="x-post__avatar" src="{{ get_url(path=avatar) }}" alt="" width="40" height="40" loading="lazy">
+      {%- else %}
+      <span class="x-post__avatar" aria-hidden="true">{{ name | truncate(length=1, end="") | upper }}</span>
+      {%- endif %}
+      <span class="x-post__who">
+        <span class="x-post__name">{{ name }}</span>
+        <span class="x-post__handle">@{{ handle }}</span>
+      </span>
+      <a class="x-post__logo" href="{{ url | safe }}" aria-label="{{ i18n::t(text='View on X', lang=lang, config=config) }}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    </header>
+    <div class="x-post__text">{{ body | markdown | safe }}{% if more %}<p><a class="x-post__more" href="{{ url | safe }}">{{ i18n::t(text='Show more', lang=lang, config=config) }}</a></p>{% endif %}</div>
+    <footer class="x-post__meta">
+      <a href="{{ url | safe }}"><time datetime="{{ date }}">{{ date | date(format="%-I:%M %p") }} · {{ date | date(format="%b %-d, %Y") }}</time></a>
+      {%- if views %}<span aria-hidden="true">·</span><span><strong>{{ views }}</strong> {{ i18n::t(text='Views', lang=lang, config=config) }}</span>{% endif %}
+    </footer>
+  </blockquote>
+</figure>

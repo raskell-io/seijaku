@@ -331,6 +331,7 @@ Shortcodes that set parts of a page apart from the running text:
   " [at] " and " [dot] " turn into "@" and "." only in the browser, `code = true` sets the text as inline code
 - `{{ contact() }}`: the `extra.seijaku.social` profiles as buttons (per item: `icon` (github, x, linkedin, mastodon, bluesky, email, rss, key), `handle`, `rel` in place of "me noopener", `wide = true` for a row of its own, and `contact`, `footer`, `panel = false` to leave it out of the contact buttons, the footer, or the panels)
 - `{% quote(source, url) %} markdown {% end %}`: a quotation set apart, in italics, with its source under it after a dash (drawn by the stylesheet); Markdown copies turn it into a block quote
+- `{% x_post(name, handle, url, date, views, avatar, more) %} markdown {% end %}`: a post on X, laid out as X shows one, with nothing loaded from X; `date` is ISO, `avatar` a picture under `static/` (else the first letter), `more = true` adds "Show more" for a post quoted in part; Markdown copies turn it into a block quote with the author, date, and link
 
 `zola serve` does not watch `data/`, so restart it after editing project files.
 
