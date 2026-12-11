@@ -12,6 +12,10 @@ history has the detail.
   looked up before they are read, and the "On the map" box appears only when `map` is set.
 - The citation box falls back to the site title when no author is configured.
 - Interface labels reach the scripts (`window.SEIJAKU_I18N`) on translated pages even when the scheme toggle is off.
+- The home hero no longer falls back to raskell.io's picture: `hero_poster` sets the still, and without one the
+  hero shows a quiet glow in the theme's palette.
+- The map's "For agents" list links `map.json`, its schema, and `llms.txt` only when `sitemap_files` lists them, and
+  the search page's text for readers without JavaScript links the map only when `map` is set.
 - The footer line reads "No third-party requests" in place of "No JavaScript", which was no longer true.
 
 ## December 2026

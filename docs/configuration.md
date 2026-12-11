@@ -87,11 +87,9 @@ The home page body (`content/_index.md`) is the hero text; its front matter keys
 | Key | Type | Default | What it does |
 |---|---|---|---|
 | `hero_motion` | path to an animated AVIF | unset | A looping picture over the hero's background, hidden for visitors who prefer reduced motion. |
-| `hero_poster` | path | `"images/raskell-hero.webp"` | The `<img>` fallback inside the `hero_motion` picture, for browsers without AVIF. Used only when `hero_motion` is set. |
+| `hero_poster` | path | unset | A still picture behind the hero. It shows before the loop decodes, for visitors who prefer reduced motion, and in browsers without AVIF; it is also the hero's background when there is no `hero_motion`. |
 
-The hero's background itself is set in the stylesheet (`sass/components/_landing.scss`) to
-`images/raskell-hero.webp`, which the theme ships in `static/images/`. A site replaces it by putting its own file at
-`static/images/raskell-hero.webp`, or by overriding the `.hero-home` background in its own CSS.
+Without either, the hero is dark with a quiet glow in the theme's palette.
 | `map` | internal link | unset | On the home page, adds an "Explore the map" button (otherwise an "Explore the index" button links `/tags/`). See also [Map and graph](#map-and-graph). |
 | `now_title` | string | `"What I am working on"` | The heading of the home page's now list. |
 | `projects_section` | string | unset | Enables the home page strip of up to four `featured` projects from that section's tiers. Also the default project section for the map and search (`"projects"` when unset there). |
@@ -179,7 +177,7 @@ Scripts (search, map, facets, gallery and reading filters, image overlay) read t
 | `og_home_title` | string | `config.title` | The home page card's title. |
 | `og_home_meta` | string | `""` | The home page card's meta line. |
 | `site_verification` | table | unset | `{ google, bing, yandex }`: the ownership meta tags of Google Search Console, Bing Webmaster Tools, and Yandex Webmaster. |
-| `sitemap_files` | list of paths from the site root | unset | Files that are not pages (llms.txt, JSON data) listed at the end of `sitemap.xml`. |
+| `sitemap_files` | list of paths from the site root | unset | Files that are not pages (llms.txt, JSON data) listed at the end of `sitemap.xml`. The map's "For agents" list links `map.json`, `map.schema.json`, and `llms.txt` when they are in it. |
 
 The order in which a page's `og:image` is chosen: the page's `extra.og_image`; else the generated card when
 `og_cards` is on; else the page's `extra.image`; else `og_image`.
@@ -230,9 +228,9 @@ taxonomies = []                # topic, series, and category pages come from tax
 - **`sitemap.xml`** reads the site's `config.toml` from disk (Zola does not pass `config` to it), so the file must
   be named `config.toml` and sit at the site root.
 - **Pages the templates link to.** `index.html` needs the `main_section` section. The search page's text for readers
-  without JavaScript links `@/articles/_index.md` and, unless `map` is set, `@/map.md`, so a site with a search page
-  needs those. The map's "For agents" list links `/map.json`, `/map.schema.json`, and `/llms.txt`, which the site
-  has to produce.
+  without JavaScript links the `main_section`, and the reading log and the map only when `reading` and `map` are
+  set. The map's "For agents" list links `/map.json`, `/map.schema.json`, and `/llms.txt` only when they are listed
+  in `sitemap_files`, since the theme does not write them; a build step of the site has to.
 
 ## Site hooks
 

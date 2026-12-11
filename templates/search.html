@@ -26,12 +26,20 @@
   <ol class="garden__results"></ol>
   <button type="button" class="garden__more" hidden>{{ i18n::t(text="Show more", lang=lang, config=config) }}</button>
   <noscript>
-    {%- set u_articles = i18n::url(path="@/articles/_index.md", lang=lang, base=config.default_language) %}{% set u_tags = i18n::url(path="/tags/", lang=lang, base=config.default_language) %}{% set u_map = i18n::url(path=config.extra.seijaku.map | default(value="@/map.md"), lang=lang, base=config.default_language) %}
+    {#- What a reader without JavaScript can browse instead: the main section, the reading log and the map when the
+        site has them, and the topics. -#}
+    {%- set main = config.extra.seijaku.main_section | default(value="articles") %}
+    {%- set u_main = i18n::url(path="@/" ~ main ~ "/_index.md", lang=lang, base=config.default_language) %}{% set u_tags = i18n::url(path="/tags/", lang=lang, base=config.default_language) %}
+    {%- set has_map = config.extra.seijaku.map | default(value="") %}
     <p class="garden__noscript">{{ i18n::t(text="Search needs JavaScript. Everything it covers is also browsable:", lang=lang, config=config) }}
-      <a href="{{ u_articles | safe }}">{{ i18n::t(text="articles", lang=lang, config=config) }}</a>,
-      {%- if config.extra.seijaku.reading %}{% set u_reading = i18n::url(path=config.extra.seijaku.reading, lang=lang, base=config.default_language) %} <a href="{{ u_reading | safe }}">{{ i18n::t(text="the reading log", lang=lang, config=config) }}</a>,{% endif %}
-      <a href="{{ u_tags | safe }}">{{ i18n::t(text="topics", lang=lang, config=config) }}</a>, {{ i18n::t(text="and", lang=lang, config=config) }}
-      <a href="{{ u_map | safe }}">{{ i18n::t(text="the map", lang=lang, config=config) }}</a>.</p>
+      {%- set t_and = i18n::t(text="and", lang=lang, config=config) %}{% set t_articles = i18n::t(text="articles", lang=lang, config=config) %}{% set t_topics = i18n::t(text="topics", lang=lang, config=config) %}{% set t_reading = i18n::t(text="the reading log", lang=lang, config=config) %}{% set t_map = i18n::t(text="the map", lang=lang, config=config) %}
+      {%- set l_main = '<a href="' ~ u_main ~ '">' ~ t_articles ~ '</a>' %}
+      {%- set l_tags = '<a href="' ~ u_tags ~ '">' ~ t_topics ~ '</a>' %}
+      {%- set items = [l_main] %}
+      {%- if config.extra.seijaku.reading %}{% set u_reading = i18n::url(path=config.extra.seijaku.reading, lang=lang, base=config.default_language) %}{% set items = items | concat(with='<a href="' ~ u_reading ~ '">' ~ t_reading ~ '</a>') %}{% endif %}
+      {%- set items = items | concat(with=l_tags) %}
+      {%- if has_map %}{% set u_map = i18n::url(path=config.extra.seijaku.map, lang=lang, base=config.default_language) %}{% set items = items | concat(with='<a href="' ~ u_map ~ '">' ~ t_map ~ '</a>') %}{% endif %}
+      {% if items | length == 2 %}{{ items | first | safe }} {{ t_and }} {{ items | last | safe }}{% else %}{{ items | slice(end=-1) | join(sep=", ") | safe }}, {{ t_and }} {{ items | last | safe }}{% endif %}.</p>
   </noscript>
 </div>
 <script type="application/json" id="garden-data">{% set project_sections = page.extra.project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}{% include "partials/garden_data.html" %}</script>

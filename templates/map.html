@@ -103,22 +103,33 @@
     </div>
   </details>
 </div>
+{#- For agents: where the same graph lives as data, its schema, the site index, and the MCP server. Each line
+    appears only when the site publishes it: the files when they are listed in extra.seijaku.sitemap_files (a build
+    step writes them; the theme does not), the server when extra.seijaku.mcp_url is set. -#}
+{%- set mapfiles = config.extra.seijaku.sitemap_files | default(value=[]) %}
+{%- set has_mapjson = "map.json" in mapfiles %}{% set has_schema = "map.schema.json" in mapfiles %}{% set has_llms = "llms.txt" in mapfiles %}
+{%- if has_mapjson or has_llms or config.extra.seijaku.mcp_url %}
 {%- set mapjson = get_url(path="map.json") %}
-{#- For agents: where the same graph lives as data, its schema, the site index, and the MCP server
-    (config extra.seijaku.mcp_url, when there is one). -#}
 <section class="mapdata" aria-labelledby="mapdata-title">
   <h2 class="mapdata__title" id="mapdata-title">{{ i18n::t(text="For agents", lang=lang, config=config) }}</h2>
   <p class="mapdata__deck">{{ i18n::t(text="The same graph as data, with typed, directed links between every node. Give an agent the URL, or connect it to the MCP server.", lang=lang, config=config) }}</p>
   {%- set copied = i18n::t(text="Copied", lang=lang, config=config) %}
   <ul class="mapdata__list">
+    {%- if has_mapjson %}
     <li><span class="mapdata__what">{{ i18n::t(text="The graph", lang=lang, config=config) }}</span><a href="{{ mapjson | safe }}">{{ mapjson }}</a><button type="button" class="mapdata__copy mapdata__copy--url" data-copy="url" data-url="{{ mapjson | safe }}" data-done="{{ copied }}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.9c0-.8-.6-1.4-1.4-1.4H3.9c-.8 0-1.4.6-1.4 1.4v5.2c0 .8.6 1.4 1.4 1.4h1.6"/></svg><span>{{ i18n::t(text="Copy URL", lang=lang, config=config) }}</span></button></li>
+    {%- endif %}
+    {%- if has_mapjson and has_schema %}
     <li><span class="mapdata__what">{{ i18n::t(text="Its schema", lang=lang, config=config) }}</span>{% set schema = get_url(path="map.schema.json") %}<a href="{{ schema | safe }}">{{ schema }}</a></li>
+    {%- endif %}
     {%- if config.extra.seijaku.mcp_url %}
     <li><span class="mapdata__what">{{ i18n::t(text="MCP server", lang=lang, config=config) }}</span><a href="{{ config.extra.seijaku.mcp_url | safe }}">{{ config.extra.seijaku.mcp_url }}</a><button type="button" class="mapdata__copy mapdata__copy--url" data-copy="url" data-url="{{ config.extra.seijaku.mcp_url | safe }}" data-done="{{ copied }}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.9c0-.8-.6-1.4-1.4-1.4H3.9c-.8 0-1.4.6-1.4 1.4v5.2c0 .8.6 1.4 1.4 1.4h1.6"/></svg><span>{{ i18n::t(text="Copy URL", lang=lang, config=config) }}</span></button></li>
     {%- endif %}
+    {%- if has_llms %}
     <li><span class="mapdata__what">{{ i18n::t(text="The site index", lang=lang, config=config) }}</span>{% set llms = get_url(path="llms.txt") %}<a href="{{ llms | safe }}">{{ llms }}</a></li>
+    {%- endif %}
   </ul>
 </section>
+{%- endif %}
 {#- The key to the map (config extra.seijaku.ontology): a card under the map, with one node in
     each of the map's three colours. -#}
 {%- if config.extra.seijaku.ontology %}{% set onto_href = i18n::url(path=config.extra.seijaku.ontology, lang=lang, base=config.default_language) %}

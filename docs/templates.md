@@ -195,8 +195,8 @@ photos (with `gallery` set), and radar entries (with `radar` set and its page pu
 screen buttons, a field that finds a node by name, "Start with" (the busiest concept topics), and a card for the
 selected node listing its neighbours by relation. The selection is kept in the URL (`#<node id>`). By default the
 map shows only the works some page reviews, discusses, or links to; a "Whole reading log" chip brings in the rest.
-Under the map: export as PNG, AVIF, or SVG; a "For agents" list linking `/map.json`, `/map.schema.json`, the MCP
-server (`mcp_url`), and `/llms.txt`; and, with `ontology` set, a card linking the key to the map.
+Under the map: export as PNG, AVIF, or SVG; a "For agents" list linking `/map.json`, `/map.schema.json`, and
+`/llms.txt` when `sitemap_files` lists them, and the MCP server when `mcp_url` is set; and, with `ontology` set, a card linking the key to the map.
 
 **Front matter:** `extra.project_sections` (default `[projects_section]`, else `["projects"]`). Set
 `map = "@/map.md"` to point the rest of the site at the page: articles, notes, datasets, and topic pages then end
