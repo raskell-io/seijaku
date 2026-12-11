@@ -22,10 +22,14 @@
     <tr><th scope="row">{{ i18n::t(text="Series", lang=mlang, config=config) }}</th><td>{% for sr in mseries %}{% set sr_href = "" %}{% if mlang != config.default_language %}{% set sr_href = i18n::tax_url(tax="series", term=sr, lang=mlang, base=config.default_language, config_base=config.base_url) %}{% endif %}{% if not sr_href %}{% set sr_href = get_taxonomy_url(kind="series", name=sr, lang=config.default_language) %}{% endif %}<a href="{{ sr_href | safe }}">{{ sr | replace(from="-", to=" ") | title }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
     {%- endif %}
     {%- if page.extra.review %}
-    <tr><th scope="row">{{ i18n::t(text="Review of", lang=mlang, config=config) }}</th><td>{% set wid = page.extra.review %}{% include "partials/work_ref.html" %}</td></tr>
-    {#- The rating is looked up here rather than passed back from the include: a set_global inside an
-        included template does not reach the including one. -#}
+    {#- The rating and the cover are looked up here rather than passed back from the include: a set_global inside an
+        included template does not reach the including one. The book's cover sits in the row unless the header
+        already shows it (a review without a cover of its own and without a review card). -#}
     {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
+    {%- set_global mbook = "" %}
+    {%- if rdata and rdata.works %}{% for w in rdata.works %}{% if w.id == page.extra.review and w.cover %}{% set_global mbook = w.cover %}{% endif %}{% endfor %}{% endif %}
+    {%- if mbook and not page.extra.cover %}{% set_global mbook_card = false %}{% if page.extra.og_image %}{% set mb_meta = get_image_metadata(path=page.extra.og_image | replace(from=".png", to=".avif"), allow_missing=true) %}{% if mb_meta %}{% set_global mbook_card = true %}{% endif %}{% endif %}{% if not mbook_card %}{% set_global mbook = "" %}{% endif %}{% endif %}
+    <tr><th scope="row">{{ i18n::t(text="Review of", lang=mlang, config=config) }}</th><td{% if mbook %} class="meta__work"{% endif %}>{% if mbook %}<img class="meta__book" src="{{ get_url(path=mbook, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% endif %}<span>{% set wid = page.extra.review %}{% include "partials/work_ref.html" %}</span></td></tr>
     {%- if rdata and rdata.works %}{% for w in rdata.works %}{% if w.id == page.extra.review and w.rating %}
     <tr><th scope="row">{{ i18n::t(text="Rating", lang=mlang, config=config) }}</th><td>{{ w.rating }} / 10</td></tr>
     {%- endif %}{% endfor %}{% endif %}

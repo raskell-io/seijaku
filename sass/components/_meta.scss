@@ -15,3 +15,7 @@
 @media (max-width: 30rem) {
   .meta th { width: 7rem; }
 }
+
+// A review's book, beside its title in the "Review of" row, when the header shows the review card instead.
+.meta td.meta__work { display: flex; align-items: center; gap: 0.85rem; }
+.meta__book { flex: none; width: 2.6rem; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 0.2rem; box-shadow: 0 0 0 1px var(--line), 0 4px 12px rgba(0, 0, 0, 0.14); }

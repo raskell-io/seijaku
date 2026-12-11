@@ -16,10 +16,10 @@
   {%- set prt = post.reading_time | default(value=0) %}
   {%- if post.extra.review %}{% set ck = "review" %}{% elif post.components | first == "notes" %}{% set ck = "note" %}{% elif post.components | first == "talks" %}{% set ck = "talk" %}{% else %}{% set ck = "article" %}{% endif %}
   <li class="postcard">
-    {%- if crating %}<div class="postcard__media">{% endif %}
-    <a class="postcard__img{% if cbook %} postcard__img--book{% elif not cimg %} postcard__img--none{% endif %}" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true">
-      {%- if cimg %}<img src="{{ get_url(path=cimg) | safe }}" alt="" loading="lazy" decoding="async"><img class="postcard__grade" src="{{ get_url(path=cimg) | safe }}" alt="" loading="lazy" decoding="async">{% endif %}</a>
-    {%- if crating %}<span class="postcard__rating" title="{{ i18n::t(text="Rating", lang=plang, config=config) }}: {{ crating }} / 10">{{ crating }}</span></div>{% endif %}
+    {%- if crating %}<div class="postcard__media notch-host">{% endif %}
+    <a class="postcard__img{% if cbook %} postcard__img--book{% elif not cimg %} postcard__img--none{% endif %}{% if crating %} notched{% endif %}" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true">
+      {%- if cimg %}<img src="{{ get_url(path=cimg) | safe }}" alt="" loading="lazy" decoding="async"><img class="postcard__grade" src="{{ get_url(path=cimg) | safe }}" alt="" loading="lazy" decoding="async">{% endif %}{% if crating %}<span class="notch__line"></span>{% endif %}</a>
+    {%- if crating %}<span class="notch__badge" role="img" aria-label="{{ i18n::t(text="Rating", lang=plang, config=config) }}: {{ crating }} / 10" title="{{ i18n::t(text="Rating", lang=plang, config=config) }}: {{ crating }} / 10">{{ crating }}</span></div>{% endif %}
     <p class="postcard__kind">{{ icons::kind(k=ck) }}{{ i18n::t(text=ck, lang=plang, config=config) }}</p>
     <h3 class="postcard__title"><a href="{{ post.permalink | safe }}">{{ post.title }}</a></h3>
     {%- if post.description %}<p class="postcard__desc">{{ post.description }}</p>{% endif %}

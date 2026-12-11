@@ -9,10 +9,11 @@
       { url = "...", title = "..." }    any other link
     `note` replaces the description in every case. Set before including: `rdata` (the reading log), `month_fmt`,
     `step` ("1 of 4", or empty), `compact = true` for a card without a cover, and `wide = true` for a card that
-    shows a page's own artwork (`item.image`, else the page's `og_image`) in full colour, with a review's rating.
+    shows a page's own artwork (`item.image`, else the page's `og_image`) in full colour, with a review's rating in a
+    notch at the artwork's bottom-right corner (components/_notch.scss).
     Any page item may also set `image` to show that artwork instead of its cover. -#}
 {%- set c_kind = "" %}{% set c_href = "" %}{% set c_title = "" %}{% set c_note = item.note | default(value="") %}{% set c_meta = "" %}
-{%- set c_cover = "" %}{% set c_book = "" %}{% set c_logo = "" %}{% set c_accent = "" %}{% set c_ext = false %}
+{%- set c_rating = "" %}{% set c_cover = "" %}{% set c_book = "" %}{% set c_logo = "" %}{% set c_accent = "" %}{% set c_ext = false %}
 {%- if item.path %}
   {%- set p = get_page(path=item.path) %}
   {%- set c_top = p.components | first %}
@@ -22,7 +23,7 @@
   {%- set c_meta = p.date | date(format=month_fmt) %}{% if p.reading_time %}{% set c_min = i18n::t(text="min read", lang=lang, config=config) %}{% set c_meta = c_meta ~ " · " ~ p.reading_time ~ " " ~ c_min %}{% endif %}
   {%- set c_art = item.image | default(value="") %}
   {%- if wide | default(value=false) %}{% if not c_art %}{% set c_art = p.extra.og_image | default(value="") %}{% endif %}
-  {%- if p.extra.review and rdata %}{% set c_rw = rdata.works | filter(attribute="id", value=p.extra.review) %}{% if c_rw | length > 0 and c_rw[0].rating %}{% set c_meta = c_meta ~ " · " ~ c_rw[0].rating ~ " / 10" %}{% endif %}{% endif %}{% endif %}
+  {%- if p.extra.review and rdata %}{% set c_rw = rdata.works | filter(attribute="id", value=p.extra.review) %}{% if c_rw | length > 0 and c_rw[0].rating %}{% set c_rating = c_rw[0].rating %}{% endif %}{% endif %}{% endif %}
   {%- if c_art | default(value="") %}
   {%- elif p.extra.cover %}{% set c_cover = p.extra.cover %}
   {%- elif p.extra.review and rdata %}{% set c_rw = rdata.works | filter(attribute="id", value=p.extra.review) %}{% if c_rw | length > 0 %}{% set c_book = c_rw[0].cover | default(value="") %}{% endif %}{% endif %}
@@ -45,7 +46,9 @@
 <a class="trackcard__link" href="{{ c_href | safe }}"{% if c_ext %} rel="noopener" target="_blank"{% endif %}>
   {%- if not compact | default(value=false) %}
   {%- if c_art | default(value="") %}
-  <span class="trackcard__cover trackcard__cover--art"><img src="{{ get_url(path=c_art, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async"></span>
+  {%- if c_rating %}<span class="trackcard__media notch-host">{% endif %}
+  <span class="trackcard__cover trackcard__cover--art{% if c_rating %} notched{% endif %}"><img src="{{ get_url(path=c_art, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% if c_rating %}<span class="notch__line"></span>{% endif %}</span>
+  {%- if c_rating %}{% set c_rlabel = i18n::t(text="Rating", lang=lang, config=config) %}<span class="notch__badge" role="img" aria-label="{{ c_rlabel }}: {{ c_rating }} / 10" title="{{ c_rlabel }}: {{ c_rating }} / 10">{{ c_rating }}</span></span>{% endif %}
   {%- elif c_cover %}
   <span class="trackcard__cover">
     <img src="{{ get_url(path=c_cover, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">

@@ -82,6 +82,7 @@
 @media (max-width: 40rem) { .gallery__items { grid-template-columns: minmax(0, 1fr); } }
 .trackcard__cover--art { aspect-ratio: 1200 / 630; }
 .trackcard__cover--art img { object-fit: cover; }
+.trackcard__media { display: block; }
 
 .trackcard--compact .trackcard__body { padding: 1.1rem 1.2rem 1.2rem; gap: 0.45rem; }
 .trackcard--compact .trackcard__title { font-size: clamp(1.1rem, 1.4vw, 1.25rem); }

@@ -40,12 +40,18 @@
   {%- else %}
   {#- A review without a cover of its own shows the reviewed work's cover from the reading log, in a narrower
       portrait column (pagehead--book). -#}
-  {%- set_global bookcover = "" %}{% set_global bookalt = "" %}
-  {%- if page.extra.review and not page.extra.cover and not page.extra.portrait %}
-  {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
-  {%- if rdata and rdata.works %}{% for w in rdata.works %}{% if w.id == page.extra.review and w.cover %}{% set_global bookcover = w.cover %}{% set_global bookalt = "Cover of " ~ w.title ~ " by " ~ w.author %}{% endif %}{% endfor %}{% endif %}
+  {#- A review with a hand-made review card (extra.og_image, with an AVIF beside the PNG) shows that card as its wide
+      cover, like an article; the book's own cover then moves into the "Review of" row of the meta table. -#}
+  {%- set_global bookcover = "" %}{% set_global bookalt = "" %}{% set_global prating = "" %}{% set_global reviewcard = "" %}
+  {%- if page.extra.review and not page.extra.cover and not page.extra.portrait and page.extra.og_image %}
+  {%- set rc_avif = page.extra.og_image | replace(from=".png", to=".avif") %}{% set rc_meta = get_image_metadata(path=rc_avif, allow_missing=true) %}
+  {%- if rc_meta %}{% set_global reviewcard = rc_avif %}{% endif %}
   {%- endif %}
-  <header class="pagehead pagehead--post{% if page.extra.portrait %} pagehead--portrait{% elif page.extra.cover %} pagehead--cover{% elif bookcover %} pagehead--cover pagehead--book{% endif %}">
+  {%- if page.extra.review and not page.extra.portrait %}
+  {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
+  {%- if rdata and rdata.works %}{% for w in rdata.works %}{% if w.id == page.extra.review %}{% if w.rating %}{% set_global prating = w.rating %}{% endif %}{% if w.cover and not page.extra.cover and not reviewcard %}{% set_global bookcover = w.cover %}{% set_global bookalt = "Cover of " ~ w.title ~ " by " ~ w.author %}{% endif %}{% endif %}{% endfor %}{% endif %}
+  {%- endif %}
+  <header class="pagehead pagehead--post{% if page.extra.portrait %} pagehead--portrait{% elif page.extra.cover or reviewcard %} pagehead--cover{% elif bookcover %} pagehead--cover pagehead--book{% endif %}">
     {%- if page.extra.portrait %}
     <img class="pagehead__portrait" src="{{ get_url(path=page.extra.portrait) | safe }}" alt="{{ page.extra.portrait_alt | default(value="") }}">
     {%- endif %}
@@ -62,24 +68,30 @@
     {%- endif %}
     <h1 class="pagehead__title{% if page.extra.headline %} pagehead__title--headline{% endif %}">{% if page.extra.headline %}{{ page.extra.headline | safe }}{% else %}{{ page.title }}{% endif %}</h1>
     {%- if page.description %}<p class="pagehead__deck" data-ai-summary>{{ page.description }}</p>{%- endif %}
-    {%- if page.date or page.updated or page.taxonomies.tags %}
-    {% include "partials/meta_table.html" %}
-    {%- endif %}
-    {%- if (page.extra.cover or bookcover) and not page.extra.portrait %}
-    {#- Optional cover beside the header (front matter: extra.cover, extra.cover_alt), or the reviewed book's. -#}
+    {%- if (page.extra.cover or reviewcard or bookcover) and not page.extra.portrait %}
+    {#- Optional cover (front matter: extra.cover, extra.cover_alt), a review's card, or the reviewed book's cover. A wide
+        cover runs the full width under the deck, before the meta table; a book's cover stands beside the header. -#}
     {%- if page.extra.cover %}{% set cover_src = get_url(path=page.extra.cover, cachebust=true) %}{% set cover_alt = page.extra.cover_alt | default(value="") %}
+    {%- elif reviewcard %}{% set cover_src = get_url(path=reviewcard, cachebust=true) %}{% set cover_alt = "" %}
     {%- else %}{% set cover_src = get_url(path=bookcover, cachebust=true) %}{% set cover_alt = bookalt %}{% endif %}
     {%- set graded = page.extra.cover_grade | default(value=config.extra.seijaku.cover_grade | default(value=true)) %}
     {#- A click opens the whole image in an overlay: the uncropped hero (extra.image) for an article, the
         cover itself for a book. -#}
     {%- if page.extra.image and not bookcover %}{% set lb_src = get_url(path=page.extra.image) %}{% else %}{% set lb_src = cover_src %}{% endif %}
-    <figure class="pagehead__cover{% if graded %} pagehead__cover--graded{% endif %}{% if bookcover %} pagehead__cover--book{% endif %}"{% if graded %} tabindex="0"{% endif %} data-lightbox="{{ lb_src | safe }}" data-lightbox-alt="{% if cover_alt %}{{ cover_alt }}{% else %}{{ page.title }}{% endif %}">
+    {#- A review's rating sits in a notch at the cover's bottom-right corner (components/_notch.scss). -#}
+    {%- if prating %}<div class="pagehead__rated notch-host{% if bookcover %} pagehead__rated--book{% elif reviewcard %} pagehead__rated--card{% endif %}">{% endif %}
+    <figure class="pagehead__cover{% if graded %} pagehead__cover--graded{% endif %}{% if bookcover %} pagehead__cover--book{% elif reviewcard %} pagehead__cover--card{% endif %}{% if prating %} notched{% endif %}"{% if graded %} tabindex="0"{% endif %} data-lightbox="{{ lb_src | safe }}" data-lightbox-alt="{% if cover_alt %}{{ cover_alt }}{% else %}{{ page.title }}{% endif %}">
       <img src="{{ cover_src | safe }}" alt="{{ cover_alt }}" decoding="async">
       {%- if graded %}
       {#- Tritone grade in the theme palette (green-black, sea teal, champagne, pearl); hover or focus fades back to the original. -#}
       <img class="pagehead__cover-grade" src="{{ cover_src | safe }}" alt="" aria-hidden="true" decoding="async">
       {%- endif %}
+      {%- if prating %}<span class="notch__line{% if graded %} notch__line--ring{% endif %}"></span>{% endif %}
     </figure>
+    {%- if prating %}{% set prlabel = i18n::t(text="Rating", lang=lang, config=config) %}<span class="notch__badge" role="img" aria-label="{{ prlabel }}: {{ prating }} / 10" title="{{ prlabel }}: {{ prating }} / 10">{{ prating }}</span></div>{% endif %}
+    {%- endif %}
+    {%- if page.date or page.updated or page.taxonomies.tags %}
+    {% include "partials/meta_table.html" %}
     {%- endif %}
   </header>
   {%- endif %}

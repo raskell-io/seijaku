@@ -1,0 +1,30 @@
+// The notch: a review's rating in a round badge that sits in a bite out of the bottom-right corner of its picture,
+// with rounded joins. Used on the home page's cards, the Start here gallery, and a review's own cover.
+//   .notch-host     the wrapper, positioned; holds the picture and the badge
+//   .notched        the picture, cut by the mask; position: relative
+//   .notch__line    a child of .notched that draws its outline again along the bite (--ring for a gradient outline)
+//   .notch__badge   the badge, a sibling of .notched inside .notch-host
+// The corner is a 4.5rem SVG tile (72 units, one unit a sixteenth of a rem): a bite of radius 26 around the badge
+// (radius 20, centred 24 from each edge), joined to the edges by arcs of radius 7. Two solid strips plus that tile
+// make the mask, which works in every browser (CSS border-shape is Chromium only so far).
+$notch-fill: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cpath d='M0 0H72V19.72A7 7 0 0 1 61.39 25.72A26 26 0 0 0 25.72 61.39A7 7 0 0 1 19.72 72H0Z'/%3E%3C/svg%3E");
+$notch-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Cpath d='M72 0V19.72A7 7 0 0 1 61.39 25.72A26 26 0 0 0 25.72 61.39A7 7 0 0 1 19.72 72H0' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+.notch-host { position: relative; }
+.notched {
+  -webkit-mask: linear-gradient(#000, #000) left top / 100% calc(100% - 4.5rem + 1px) no-repeat, linear-gradient(#000, #000) left bottom / calc(100% - 4.5rem + 1px) 4.5rem no-repeat, $notch-fill right bottom / 4.5rem 4.5rem no-repeat;
+  mask: linear-gradient(#000, #000) left top / 100% calc(100% - 4.5rem + 1px) no-repeat, linear-gradient(#000, #000) left bottom / calc(100% - 4.5rem + 1px) 4.5rem no-repeat, $notch-fill right bottom / 4.5rem 4.5rem no-repeat;
+}
+.notch__line {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none; background: var(--line);
+  -webkit-mask: $notch-stroke right bottom / 4.5rem 4.5rem no-repeat;
+  mask: $notch-stroke right bottom / 4.5rem 4.5rem no-repeat;
+}
+.notch__line--ring { background: var(--ring-gradient); opacity: 0.85; }
+.notch__badge {
+  position: absolute; z-index: 5; right: 0.25rem; bottom: 0.25rem; width: 2.5rem; height: 2.5rem;
+  display: grid; place-items: center; border-radius: 50%; border: 1px solid transparent;
+  background: linear-gradient(#111514, #111514) padding-box, var(--ring-gradient) border-box;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+  color: #fff; font-family: var(--font-mono); font-size: 0.8rem; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

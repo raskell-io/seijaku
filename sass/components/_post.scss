@@ -38,11 +38,14 @@
 
 .prose :is(h2, h3, h4)[id] { scroll-margin-top: 7rem; }
 
-@media (min-width: 80rem) {
-  .post__body--toc { display: grid; grid-template-columns: minmax(0, var(--measure)) 13rem; justify-content: space-between; gap: 3rem; }
+// Desktop: the contents list leaves the top of the text for a sticky column on the right, so it stays in view while
+// reading. Between 64rem and 80rem the text narrows a little to make room; from 80rem it keeps its full measure.
+@media (min-width: 64rem) {
+  .post__body--toc { display: grid; grid-template-columns: minmax(0, var(--measure)) 12rem; justify-content: space-between; gap: 2.5rem; }
   .post__body--toc .prose { grid-row: 1; grid-column: 1; }
   .post__body--toc .toc { grid-row: 1; grid-column: 2; position: sticky; top: 7.5rem; align-self: start; max-height: calc(100svh - 9rem); overflow-y: auto; margin: 0; }
 }
+@media (min-width: 80rem) { .post__body--toc { grid-template-columns: minmax(0, var(--measure)) 13rem; gap: 3rem; } }
 
 // Optional cover beside the article header: the left column carries title, deck, and metadata,
 // the cover sits beside the title and deck on wide screens and under the metadata on narrow ones.
@@ -73,12 +76,25 @@
 // A book cover (reviews): portrait, smaller, with the corners of a book rather than a card.
 .pagehead__cover--book { width: min(11rem, 42%); border-radius: 0.35rem; }
 
+// A review's cover in a notch host: the mask would cut the cover's shadow, so the host casts it instead.
+.pagehead__rated { filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.16)); }
+.pagehead__rated .pagehead__cover { box-shadow: none; }
+.pagehead__rated .pagehead__cover--graded:focus-visible { box-shadow: none; }
+.pagehead__rated:has(.pagehead__cover:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 1rem; }
+.pagehead__rated--book { width: min(11rem, 42%); }
+.pagehead__rated--book .pagehead__cover--book { width: 100%; }
+
+// A wide cover (an article's 3:1 cover, a review card) is no wider than the meta table under it (components/_meta.scss).
+.pagehead--cover .pagehead__cover:not(.pagehead__cover--book), .pagehead--cover .pagehead__rated:not(.pagehead__rated--book) { max-width: 40rem; }
+.pagehead--cover .pagehead__rated .pagehead__cover { max-width: none; }
+
+// Desktop: a wide cover sits under the deck, as on phones (the default flow); only a book's upright cover stands
+// beside the header, in a column of its own.
 @media (min-width: 64rem) {
-  .pagehead--cover { display: grid; grid-template-columns: minmax(0, 1fr) min(36rem, 46%); column-gap: clamp(2rem, 4vw, 4rem); }
-  .pagehead--cover > * { grid-column: 1; }
-  .pagehead--cover .pagehead__cover { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
-  .pagehead--book { grid-template-columns: minmax(0, 1fr) 14rem; }
-  .pagehead--book .pagehead__cover--book { width: 100%; grid-row: 1 / span 4; align-self: start; margin-top: 0.4rem; }
+  .pagehead--book { display: grid; grid-template-columns: minmax(0, 1fr) 14rem; column-gap: clamp(2rem, 4vw, 4rem); }
+  .pagehead--book > * { grid-column: 1; }
+  .pagehead--book .pagehead__cover--book, .pagehead--book .pagehead__rated--book { grid-column: 2; width: 100%; grid-row: 1 / span 4; align-self: start; margin-top: 0.4rem; }
+  .pagehead--book .pagehead__rated--book .pagehead__cover--book { margin-top: 0; }
 }
 
 @media (prefers-color-scheme: dark) {
