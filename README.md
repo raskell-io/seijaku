@@ -162,7 +162,7 @@ with form extended to articles, notes and talks.
 
 `template = "map.html"` draws the whole site as one graph (`partials/graph_data.html`,
 `static/seijaku-map.js`): pages from `graph_sections` (a section named `data` gives dataset nodes), topics and their `broader` links, series,
-categories, works from the reading log, their authors (anyone with two or more works in the log), and projects. Every link is written as `[subject, object, relation]`
+categories, works from the reading log, their authors (anyone with two or more works in the log, and anyone a page names in `extra.people`, joined to it with "names"), and projects. Every link is written as `[subject, object, relation]`
 (about, broader, links_to, part_of, in_category, mentions, in_group, related, reviews, discusses, cites, by), so consumers
 of the graph know what a line means and which way it points. Every node is the same disc, ringed in its kind's colour
 and carrying its kind's icon from `partials/kind_icons.html` (reviews, and the kind of each work, have their own),

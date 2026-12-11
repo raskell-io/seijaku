@@ -29,6 +29,10 @@
 {%- for w in works %}{% set alist = w.author | replace(from=", with ", to=", ") | replace(from=" with ", to=", ") | replace(from=", and ", to=", ") | replace(from=" and ", to=", ") | split(pat=", ") %}{% for nm in alist %}{% set nmt = nm | trim %}{% if nmt %}{% set_global anames = anames | concat(with=nmt) %}{% endif %}{% endfor %}{% endfor %}
 {%- set_global authors = [] %}{% set_global acounts = [] %}
 {%- for n in anames | unique %}{% set_global cnt = 0 %}{% for m in anames %}{% if m == n %}{% set_global cnt = cnt + 1 %}{% endif %}{% endfor %}{% if cnt >= 2 %}{% set_global authors = authors | concat(with=n) %}{% set_global acounts = acounts | concat(with=cnt) %}{% endif %}{% endfor %}
+{#- People a page names in extra.people = ["Name", ...] get a node too, whatever their count of works, joined to the
+    page with "names" (and to their works with "by", when the name matches the log's author string). -#}
+{%- set_global named = [] %}{% for a in gpages %}{% for n in a.extra.people | default(value=[]) %}{% set_global named = named | concat(with=n) %}{% endfor %}{% endfor %}
+{%- for n in named | unique %}{% if n not in authors %}{% set_global cnt = 0 %}{% for m in anames %}{% if m == n %}{% set_global cnt = cnt + 1 %}{% endif %}{% endfor %}{% set_global authors = authors | concat(with=n) %}{% set_global acounts = acounts | concat(with=cnt) %}{% endif %}{% endfor %}
 {%- set search_base = get_url(path="@/search.md") %}
 {%- set galpage = config.extra.seijaku.gallery | default(value="") %}{% set_global photos = [] %}
 {%- if galpage %}{% set galbase = get_url(path=galpage) %}{% set galdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}{% if galdata and galdata.photos %}{% set_global photos = galdata.photos %}{% endif %}{% endif %}
@@ -77,7 +81,7 @@
 {%- if w.status == "read" %}{% if w.finished | length == 4 %}{% set wlabel = w.finished %}{% else %}{% set wmonth = w.finished ~ "-01" %}{% set wlabel = wmonth | date(format="%B %Y") %}{% endif %}{% set wstate = "read " ~ wlabel %}{% elif w.status == "reading" %}{% set wstate = "reading now" %}{% elif w.status == "next" %}{% set wstate = "up next" %}{% elif w.status == "backlog" %}{% set wstate = "in the backlog" %}{% else %}{% set wstate = "set aside" %}{% endif %}
 {"id":"w:{{ w.id }}","kind":"work","label":{{ w.title | json_encode | safe }},"url":{{ wurl | json_encode | safe }},"meta":{% set wkind = w.kind | capitalize %}{% set wmeta = wkind ~ " · " ~ w.author ~ " · " ~ wstate %}{{ wmeta | json_encode | safe }},"desc":{% if w.take %}{{ w.take | json_encode | safe }}{% elif w.subtitle %}{{ w.subtitle | json_encode | safe }}{% else %}""{% endif %},"author":{{ w.author | json_encode | safe }},"work_kind":{{ w.kind | json_encode | safe }},"status":{{ w.status | json_encode | safe }}{% if w.year %},"year":{{ w.year }}{% endif %}{% if w.finished %},"finished":{{ w.finished | json_encode | safe }}{% endif %}{% if w.rating %},"rating":{{ w.rating }}{% endif %}},
 {%- endfor %}
-{%- for n in authors %}{% set q = n | urlencode_strict %}{% set aurl = search_base ~ "?q=" ~ q ~ "&type=work" %}{% set ameta = acounts[loop.index0] ~ " works in the reading log" %}
+{%- for n in authors %}{% set q = n | urlencode_strict %}{% set ac = acounts[loop.index0] %}{% if ac > 0 %}{% set aurl = search_base ~ "?q=" ~ q ~ "&type=work" %}{% else %}{% set aurl = search_base ~ "?q=" ~ q %}{% endif %}{% if ac == 0 %}{% set ameta = "Person" %}{% elif ac == 1 %}{% set ameta = "1 work in the reading log" %}{% else %}{% set ameta = ac ~ " works in the reading log" %}{% endif %}
 {"id":"u:{{ n | slugify }}","kind":"author","label":{{ n | json_encode | safe }},"url":{{ aurl | json_encode | safe }},"meta":{{ ameta | json_encode | safe }},"desc":"","works":{{ acounts[loop.index0] }}},
 {%- endfor %}
 {#- A photo from the gallery opens at its place on the gallery page. -#}
@@ -110,6 +114,8 @@ null],"links":[
 {%- for t in p.topics | default(value=[]) %}["p:{{ pslug }}","t:{{ t }}","about"],{% endfor %}
 {%- for r in p.related | default(value=[]) %}["p:{{ pslug }}","p:{{ r }}","related"],{% endfor %}
 {%- endfor %}
+{#- Page to the people it names (extra.people). -#}
+{%- for a in gpages %}{% for n in a.extra.people | default(value=[]) %}["a:{{ a.path | safe }}","u:{{ n | slugify }}","names"],{% endfor %}{% endfor %}
 {#- Work to its topics; page to work when it reviews it (extra.review), names it in
     extra.reads, or links to the work's own URL. -#}
 {%- for w in works %}
