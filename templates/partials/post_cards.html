@@ -3,7 +3,8 @@
 {%- set plang = lang | default(value=config.default_language) %}
 {#- A few hand-picked pages as cards (the home page's selected writing, with `postlist_covers = true`): the cover on top
     (extra.cover, else extra.image; for a review without one, its review card as AVIF, else the book's cover from the reading log on a dark band),
-    graded until the card is hovered, then kind, title, description, date and reading time. -#}
+    graded until the card is hovered, then kind, title, description, date and reading time. A review carries its rating
+    in a round badge that sits in a bite taken out of the cover's bottom-right corner. -#}
 {%- set rlog = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
 <ol class="postcards">
   {%- for post in pages %}
@@ -11,11 +12,14 @@
   {#- A review without a hero uses its review card (extra.og_image) as an AVIF beside the PNG, when there is one. -#}
     {%- if not cimg and post.extra.review and post.extra.og_image %}{% set ravif = post.extra.og_image | replace(from=".png", to=".avif") %}{% set rmeta = get_image_metadata(path=ravif, allow_missing=true) %}{% if rmeta %}{% set_global cimg = ravif %}{% endif %}{% endif %}
     {%- if not cimg and post.extra.review and rlog %}{% for w in rlog.works %}{% if w.id == post.extra.review and w.cover %}{% set_global cimg = w.cover %}{% set_global cbook = true %}{% endif %}{% endfor %}{% endif %}
+  {%- set_global crating = "" %}{% if post.extra.review and rlog %}{% for w in rlog.works %}{% if w.id == post.extra.review and w.rating %}{% set_global crating = w.rating %}{% endif %}{% endfor %}{% endif %}
   {%- set prt = post.reading_time | default(value=0) %}
   {%- if post.extra.review %}{% set ck = "review" %}{% elif post.components | first == "notes" %}{% set ck = "note" %}{% elif post.components | first == "talks" %}{% set ck = "talk" %}{% else %}{% set ck = "article" %}{% endif %}
   <li class="postcard">
+    {%- if crating %}<div class="postcard__media">{% endif %}
     <a class="postcard__img{% if cbook %} postcard__img--book{% elif not cimg %} postcard__img--none{% endif %}" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true">
       {%- if cimg %}<img src="{{ get_url(path=cimg) | safe }}" alt="" loading="lazy" decoding="async"><img class="postcard__grade" src="{{ get_url(path=cimg) | safe }}" alt="" loading="lazy" decoding="async">{% endif %}</a>
+    {%- if crating %}<span class="postcard__rating" title="{{ i18n::t(text="Rating", lang=plang, config=config) }}: {{ crating }} / 10">{{ crating }}</span></div>{% endif %}
     <p class="postcard__kind">{{ icons::kind(k=ck) }}{{ i18n::t(text=ck, lang=plang, config=config) }}</p>
     <h3 class="postcard__title"><a href="{{ post.permalink | safe }}">{{ post.title }}</a></h3>
     {%- if post.description %}<p class="postcard__desc">{{ post.description }}</p>{% endif %}

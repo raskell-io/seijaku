@@ -158,8 +158,22 @@ html:has(.topnav__menu[open]) { overflow: hidden; }
 
 .topnav__sheet a:visited { color: inherit; }
 .topnav__sheet a:not(.button):hover { color: var(--muted); }
-.topnav__sheet a.is-active { padding-inline-start: 1.1rem; }
-.topnav__sheet a.is-active::before { content: ""; position: absolute; inset: 1.15rem auto 1.15rem 0; width: 3px; border-radius: 3px; background: currentColor; }
+// The section you are in: its row, between the separator lines, filled with the ring gradient. Light mode lays the
+// full gradient under dark ink; dark mode keeps the paper dark and lets the gradient glow through at low strength.
+.topnav__sheet a.is-active {
+  padding-inline: 1.1rem;
+  background: var(--ring-gradient);
+  color: #111514;
+}
+.topnav__sheet a.is-active:hover { color: #111514; opacity: 0.85; }
+.topnav__sheet a.is-active::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: currentColor; }
+@mixin sheet-active-dark {
+  background: linear-gradient(118deg, rgba(233, 189, 112, 0.32) 0%, rgba(244, 240, 223, 0.12) 46%, rgba(200, 240, 239, 0.16) 73%, rgba(98, 208, 213, 0.34) 100%);
+  color: var(--ink);
+  &:hover { color: var(--ink); }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .topnav__sheet a.is-active { @include sheet-active-dark; } }
+:root[data-theme="dark"] .topnav__sheet a.is-active { @include sheet-active-dark; }
 .topnav__sheet .button { margin-block-start: auto; padding-block: 1rem; justify-content: center; font-size: 1rem; }
 .topnav__sheet a:has(+ .button) { margin-block-end: 2.5rem; }
 .topnav__sheet .button--dark, .topnav__sheet .button--dark:visited { color: #fff; }
@@ -198,5 +212,6 @@ html:has(.topnav__menu[open]) { overflow: hidden; }
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
   box-shadow: 0 0 0 1px var(--line), 0 10px 26px -14px rgba(0, 0, 0, 0.35);
   color: var(--ink);
+  &:hover { color: var(--ink); }
 }
 @media (prefers-reduced-motion: reduce) { .topnav__links, .topnav__end, .topnav__menu, .topnav__brand { transition: none; } }
