@@ -29,6 +29,8 @@
 {%- for w in works %}{% set alist = w.author | replace(from=", with ", to=", ") | replace(from=" with ", to=", ") | replace(from=", and ", to=", ") | replace(from=" and ", to=", ") | split(pat=", ") %}{% for nm in alist %}{% set nmt = nm | trim %}{% if nmt %}{% set_global anames = anames | concat(with=nmt) %}{% endif %}{% endfor %}{% endfor %}
 {%- set_global authors = [] %}{% set_global acounts = [] %}
 {%- for n in anames | unique %}{% set_global cnt = 0 %}{% for m in anames %}{% if m == n %}{% set_global cnt = cnt + 1 %}{% endif %}{% endfor %}{% if cnt >= 2 %}{% set_global authors = authors | concat(with=n) %}{% set_global acounts = acounts | concat(with=cnt) %}{% endif %}{% endfor %}
+{#- A person's portrait, when config.extra.seijaku.portraits names a folder under static/ holding <slug>.avif, goes on
+    their node as "image"; the map draws it in the tritone. -#}
 {#- People a page names in extra.people = ["Name", ...] get a node too, whatever their count of works, joined to the
     page with "names" (and to their works with "by", when the name matches the log's author string). -#}
 {%- set_global named = [] %}{% for a in gpages %}{% for n in a.extra.people | default(value=[]) %}{% set_global named = named | concat(with=n) %}{% endfor %}{% endfor %}
@@ -82,7 +84,8 @@
 {"id":"w:{{ w.id }}","kind":"work","label":{{ w.title | json_encode | safe }},"url":{{ wurl | json_encode | safe }},"meta":{% set wkind = w.kind | capitalize %}{% set wmeta = wkind ~ " · " ~ w.author ~ " · " ~ wstate %}{{ wmeta | json_encode | safe }},"desc":{% if w.take %}{{ w.take | json_encode | safe }}{% elif w.subtitle %}{{ w.subtitle | json_encode | safe }}{% else %}""{% endif %},"author":{{ w.author | json_encode | safe }},"work_kind":{{ w.kind | json_encode | safe }},"status":{{ w.status | json_encode | safe }}{% if w.year %},"year":{{ w.year }}{% endif %}{% if w.finished %},"finished":{{ w.finished | json_encode | safe }}{% endif %}{% if w.rating %},"rating":{{ w.rating }}{% endif %}},
 {%- endfor %}
 {%- for n in authors %}{% set q = n | urlencode_strict %}{% set ac = acounts[loop.index0] %}{% if ac > 0 %}{% set aurl = search_base ~ "?q=" ~ q ~ "&type=work" %}{% else %}{% set aurl = search_base ~ "?q=" ~ q %}{% endif %}{% if ac == 0 %}{% set ameta = "Person" %}{% elif ac == 1 %}{% set ameta = "1 work in the reading log" %}{% else %}{% set ameta = ac ~ " works in the reading log" %}{% endif %}
-{"id":"u:{{ n | slugify }}","kind":"author","label":{{ n | json_encode | safe }},"url":{{ aurl | json_encode | safe }},"meta":{{ ameta | json_encode | safe }},"desc":"","works":{{ acounts[loop.index0] }}},
+{%- set pimg = "" %}{% if config.extra.seijaku.portraits %}{% set pslug = n | slugify %}{% set psrc = config.extra.seijaku.portraits ~ "/" ~ pslug ~ ".avif" %}{% set pmeta = get_image_metadata(path="static/" ~ psrc, allow_missing=true) %}{% if pmeta %}{% set pimg = get_url(path=psrc) %}{% endif %}{% endif %}
+{"id":"u:{{ n | slugify }}","kind":"author","label":{{ n | json_encode | safe }},"url":{{ aurl | json_encode | safe }},"meta":{{ ameta | json_encode | safe }},"desc":"","works":{{ acounts[loop.index0] }}{% if pimg %},"image":{{ pimg | json_encode | safe }}{% endif %}},
 {%- endfor %}
 {#- A photo from the gallery opens at its place on the gallery page. -#}
 {%- for ph in photos %}{% if ph.taken | length == 4 %}{% set phwhen = ph.taken %}{% else %}{% set phmonth = ph.taken ~ "-01" %}{% set phwhen = phmonth | date(format="%B %Y") %}{% endif %}{% if ph.place %}{% set phmeta = ph.place ~ " · " ~ phwhen %}{% else %}{% set phmeta = phwhen %}{% endif %}{% set phurl = galbase ~ "#" ~ ph.id %}
