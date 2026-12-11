@@ -1,6 +1,6 @@
 {#- "Cite this": APA, MLA, BibTeX and a plain line, for readers and for agents (data-ai-cite).
-    Author from config.extra.author_full (or author), site from config.title. -#}
-{%- set who = config.extra.author_full | default(value=config.extra.author) %}
+    Author from config.extra.author_full (or author, else the site title), site from config.title. -#}
+{%- if config.extra.author_full %}{% set who = config.extra.author_full %}{% elif config.extra.author %}{% set who = config.extra.author %}{% else %}{% set who = config.title %}{% endif %}
 {%- set parts = who | split(pat=" ") %}{% set last = parts | last %}{% set first = parts | first %}
 {%- set initial = first | truncate(length=1, end="") %}
 {%- set d = page.date %}{% set y = d | date(format="%Y") %}

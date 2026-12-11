@@ -10,7 +10,7 @@
     reading, tag_data, projects_section / project_sections, gallery_data, gallery. -#}
 {%- set ssecs = config.extra.seijaku.search_sections | default(value=config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")])) %}
 {%- set_global spages = [] %}
-{%- for gs in ssecs %}{% set s = get_section(path=gs ~ "/_index.md", required=false) %}{% if s %}{% set_global spages = spages | concat(with=s.pages) %}{% endif %}{% endfor %}
+{%- for gs in ssecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md") %}{% endif %}{% if s %}{% set_global spages = spages | concat(with=s.pages) %}{% endif %}{% endfor %}
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
 {%- set tags = get_taxonomy(kind="tags", required=false) %}
 {%- set_global tslugs = [] %}{% if tags %}{% for t in tags.items %}{% set_global tslugs = tslugs | concat(with=t.slug) %}{% endfor %}{% endif %}
@@ -31,7 +31,7 @@
 {"k":"work","t":{{ w.title | json_encode | safe }},"u":{{ wurl | json_encode | safe }},"d":{% if w.take %}{{ w.take | json_encode | safe }}{% elif w.subtitle %}{{ w.subtitle | json_encode | safe }}{% else %}""{% endif %},"y":"{% if w.finished %}{{ w.finished }}{% elif w.started %}{{ w.started }}{% endif %}","g":{{ w.topics | default(value=[]) | json_encode | safe }},"c":[],"m":{% set wm = wkind ~ " · " ~ w.author ~ " · " ~ wstate %}{{ wm | json_encode | safe }},"s":{% if w.subtitle %}{% set wsub = w.subtitle %}{% else %}{% set wsub = "" %}{% endif %}{% set ws = w.author ~ " " ~ wsub ~ " " ~ w.kind ~ " " ~ wstate %}{{ ws | json_encode | safe }}},
 {%- endfor %}{% endif %}
 {#- Projects and apps, from the tiers of each project section. -#}
-{%- for ps in psecs %}{% set psec = get_section(path=ps ~ "/_index.md", required=false) %}
+{%- for ps in psecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set psec = false %}{% if ps ~ "/_index.md" in seijaku_root.subsections %}{% set psec = get_section(path=ps ~ "/_index.md") %}{% endif %}
 {%- if psec and psec.extra.tiers %}{% for tier in psec.extra.tiers %}{% for slug in tier.projects %}{% set p = load_data(path="data/projects/" ~ slug ~ ".toml") %}
 {"k":"project","t":{{ p.title | json_encode | safe }},"u":{% if p.links %}{{ p.links[0].url | json_encode | safe }}{% else %}{% set purl = psec.permalink ~ "#tier-" ~ tier.key %}{{ purl | json_encode | safe }}{% endif %},"d":{{ p.description | default(value="") | json_encode | safe }},"y":"","g":{{ p.topics | default(value=[]) | json_encode | safe }},"c":[],"m":{% set pm = tier.title ~ " · " ~ psec.title %}{{ pm | json_encode | safe }},"s":{{ p.status | default(value="") | json_encode | safe }}},
 {%- endfor %}{% endfor %}{% endif %}{% endfor %}

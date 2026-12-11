@@ -1,17 +1,18 @@
 name = "seijaku"
-description = "静寂 — a cinematic, hand-made theme: oversized grotesk type, a cinematic hero, dense dated post indexes, and pill navigation. No JavaScript unless you enable the colour-scheme toggle."
+description = "A quiet theme for personal sites that grow into digital gardens: oversized type, a knowledge map, one search over everything, a reading log, a gallery, datasets, and translations. No third-party requests."
 license = "MIT"
 homepage = "https://github.com/raskell-io/seijaku"
-min_version = "0.19.0"
-demo = ""
+min_version = "0.22.1"
+demo = "https://raskell.io"
 
 [extra]
+# The full reference is docs/configuration.md; this is a summary.
 # All options live under [extra.seijaku] in your site's config.toml:
 #
 #   [extra.seijaku]
 #   version = "aw26"                        # seasonal version label in the brand (optional)
 #   banner = "A quiet announcement."        # site notice above the nav (optional)
-#   tagline = "(a quiet corner of the web)" # small text next to the brand (optional)
+#   tagline = "(a quiet corner of the web)" # footer introduction when footer_about is unset (optional)
 #   footer_note = "made with care"          # footer sign-off (optional)
 #   footer_about = """A short introduction shown under the brand in the footer. Markdown, paragraphs allowed."""   # optional; falls back to tagline
 #   scheme_toggle = true                    # System / Light / Dark control in the footer, inline JS, no requests (optional)
@@ -37,7 +38,6 @@ demo = ""
 # each naming project slugs in display order:
 #
 #   [extra]
-#   headline = "Built to survive production."   # homepage strip heading (optional)
 #   tiers = [
 #     { key = "venture", title = "Ventures", deck = "…", projects = ["raskell-01"] },
 #   ]
@@ -46,14 +46,14 @@ demo = ""
 #
 #   title = "RASKELL-01"
 #   description = "One sentence."
-#   status = "live"            # live | stable | dev | early | progress (or set status_label)
+#   status = "live"            # live | shipping | stable | dev | early | progress (or set status_label)
 #   logo = "brands/x.png"      # small mark (optional; falls back to a monogram)
 #   image = "images/x.webp"    # large product visual above the card body (optional)
 #   featured = true            # include in the homepage strip (max 4)
 #   stack = ["Rust"]
 #   links = [ { name = "Website", url = "https://…" }, { name = "GitHub", url = "https://…" } ]
 #
-# Pages without a date (about, start-here, speaking) render without the metadata table.
+# Pages without a date, an updated date, or tags (about, start-here, speaking) render without the metadata table.
 # A page can set `extra.portrait` (and `extra.portrait_alt`) to show a circular portrait beside its header.
 # Article pages set `extra.og_image` (or `extra.image`) for social previews.
 

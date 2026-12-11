@@ -106,11 +106,11 @@
   <link rel="alternate" type="{% if feed is ending_with("atom.xml") %}application/atom+xml{% else %}application/rss+xml{% endif %}" title="{{ config.title }}{% if feed is ending_with("atom.xml") %} (Atom){% endif %}" href="{{ get_url(path=feed) | safe }}">
   {%- endfor %}
   {%- endif %}
-  {%- if config.extra.seijaku.scheme_toggle %}
   {#- Interface labels for scripts (search, map, filters) on pages in a translated language. -#}
   {%- if here_lang != config.default_language and config.extra.seijaku.i18n and here_lang in config.extra.seijaku.i18n %}
   <script>window.SEIJAKU_I18N = {{ config.extra.seijaku.i18n[here_lang].labels | json_encode | safe }};</script>
   {%- endif %}
+  {%- if config.extra.seijaku.scheme_toggle %}
   <script>(function(){try{var s=localStorage.getItem("seijaku-scheme");if(s==="light"||s==="dark"){document.documentElement.setAttribute("data-theme",s)}}catch(e){}})();</script>
   {%- endif %}
   <link rel="stylesheet" href="{{ get_url(path="seijaku.css", cachebust=true) | safe }}">
@@ -252,7 +252,7 @@
       </div>
       <script>(function(){var g=document.querySelector(".scheme");if(!g){return}var k="seijaku-scheme",r=document.documentElement;function cur(){try{var s=localStorage.getItem(k);return s==="light"||s==="dark"?s:"system"}catch(e){return"system"}}function paint(){var c=cur();g.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-scheme")===c))})}g.addEventListener("click",function(e){var b=e.target.closest("button");if(!b){return}var v=b.getAttribute("data-scheme");try{if(v==="system"){localStorage.removeItem(k)}else{localStorage.setItem(k,v)}}catch(e){}if(v==="system"){r.removeAttribute("data-theme")}else{r.setAttribute("data-theme",v)}paint()});g.hidden=false;paint()})();</script>
       {%- else %}
-      <span class="footer__meta-end">No JavaScript · local type · open web</span>
+      <span class="footer__meta-end">No third-party requests · local type · open web</span>
       {%- endif %}
     </div>
   </footer>

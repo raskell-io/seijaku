@@ -71,7 +71,7 @@
   <header class="home-head">
     <h2>{{ i18n::t(text="Latest writing", lang=lang, config=config) }}</h2>
     {%- set stl = sec.title | default(value=main) | lower %}{% set all_label = "All " ~ stl %}
-    {%- set nsec = get_section(path="notes/_index.md", required=false) %}
+    {%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set nsec = false %}{% if "notes/_index.md" in seijaku_root.subsections %}{% set nsec = get_section(path="notes/_index.md") %}{% endif %}
     {#- `latest_notes = false` under [extra] in content/_index.md keeps notes out of the latest writing, so a burst
         of notes does not push the articles off the page; the notes get a link of their own instead. -#}
     {%- set latest_notes = home_en.extra.latest_notes | default(value=true) %}

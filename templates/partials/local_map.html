@@ -1,5 +1,6 @@
 {%- import "macros/i18n.html" as i18n -%}{% import "macros/icons.html" as icons %}
 {%- set lml = lang | default(value=config.default_language) %}
+{%- if config.extra.seijaku.map %}{#- only on sites with a map page (extra.seijaku.map) -#}
 {#- "On the map": where this page (or tag) sits in the site graph. A closed <details> with a one-line
     summary; opening it loads seijaku-map.js and draws the node's neighbourhood from the map page's
     graph data. The links-to / linked-from lists are plain HTML, so they work without JavaScript.
@@ -8,7 +9,7 @@
 {%- set mapurl_full = i18n::url(path=config.extra.seijaku.map | default(value="@/map.md"), lang=lml, base=config.default_language) %}
 {%- set gsecs = config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")]) %}
 {%- set_global lpages = [] %}
-{%- for gs in gsecs %}{% set s = get_section(path=gs ~ "/_index.md", required=false) %}{% if s %}{% set_global lpages = lpages | concat(with=s.pages) %}{% endif %}{% endfor %}
+{%- for gs in gsecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md") %}{% endif %}{% if s %}{% set_global lpages = lpages | concat(with=s.pages) %}{% endif %}{% endfor %}
 {%- set_global outlinks = [] %}{% set_global backlinks = [] %}
 {%- if focus_tag is defined and focus_tag %}
   {%- set focus_id = "t:" ~ focus_tag.slug %}
@@ -58,3 +59,4 @@
   </div>
 </details>
 <script>(function(){var src={{ get_url(path="seijaku-map.js", cachebust=true) | json_encode | safe }};document.querySelectorAll("[data-localmap]").forEach(function(d){d.addEventListener("toggle",function(){if(d.open&&!window.SeijakuMap&&!document.getElementById("seijaku-map-js")){var s=document.createElement("script");s.id="seijaku-map-js";s.src=src;document.head.appendChild(s)}})})})();</script>
+{%- endif %}

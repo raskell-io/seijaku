@@ -1,0 +1,24 @@
+name: Feature request
+description: Something the theme could do for your site.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: site
+    attributes:
+      label: What you are building
+      description: The site, and the page or part of it where you miss something.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What the theme would do. Sketches and links to examples are welcome.
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principles
+      options:
+        - label: It needs no request to another domain, and the page still reads without JavaScript.

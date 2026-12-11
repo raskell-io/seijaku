@@ -13,7 +13,7 @@
     page; without `gallery` the site has no photo nodes). -#}
 {%- set gsecs = config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")]) %}
 {%- set_global gpages = [] %}
-{%- for gs in gsecs %}{% set s = get_section(path=gs ~ "/_index.md", required=false) %}{% if s %}{% set_global gpages = gpages | concat(with=s.pages) %}{% endif %}{% endfor %}
+{%- for gs in gsecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md") %}{% endif %}{% if s %}{% set_global gpages = gpages | concat(with=s.pages) %}{% endif %}{% endfor %}
 {%- set tags = get_taxonomy(kind="tags", required=false) %}
 {%- set series = get_taxonomy(kind="series", required=false) %}
 {%- set categories = get_taxonomy(kind="categories", required=false) %}
@@ -35,7 +35,7 @@
     page with "names" (and to their works with "by", when the name matches the log's author string). -#}
 {%- set_global named = [] %}{% for a in gpages %}{% for n in a.extra.people | default(value=[]) %}{% set_global named = named | concat(with=n) %}{% endfor %}{% endfor %}
 {%- for n in named | unique %}{% if n not in authors %}{% set_global cnt = 0 %}{% for m in anames %}{% if m == n %}{% set_global cnt = cnt + 1 %}{% endif %}{% endfor %}{% set_global authors = authors | concat(with=n) %}{% set_global acounts = acounts | concat(with=cnt) %}{% endif %}{% endfor %}
-{%- set search_base = get_url(path="@/search.md") %}
+{%- if config.extra.seijaku.search %}{% set search_base = get_url(path=config.extra.seijaku.search) %}{% else %}{% set search_base = "" %}{% endif %}
 {%- set galpage = config.extra.seijaku.gallery | default(value="") %}{% set_global photos = [] %}
 {%- if galpage %}{% set galbase = get_url(path=galpage) %}{% set galdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}{% if galdata and galdata.photos %}{% set_global photos = galdata.photos %}{% endif %}{% endif %}
 {%- set_global radar_blips = [] %}{%- set radarpage = config.extra.seijaku.radar | default(value="") %}
@@ -43,7 +43,7 @@
 {%- if radarsrc and not radarsrc is containing("draft = true") %}{% set radarbase = get_url(path=radarpage) %}{% set radardata = load_data(path=config.extra.seijaku.radar_data | default(value="data/radar.toml"), required=false) %}{% if radardata and radardata.blips %}{% set_global radar_blips = radardata.blips %}{% set_global radar_base = radarbase %}{% set_global radar_rings = radardata.rings %}{% endif %}{% endif %}{% endif %}
 {%- set psecs = project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}
 {%- set_global projects = [] %}{% set_global pslugs = [] %}{% set_global phubs = [] %}{% set_global hubs = [] %}{% set_global hubnames = [] %}{% set_global huburls = [] %}
-{%- for ps in psecs %}{% set psec = get_section(path=ps ~ "/_index.md", required=false) %}
+{%- for ps in psecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set psec = false %}{% if ps ~ "/_index.md" in seijaku_root.subsections %}{% set psec = get_section(path=ps ~ "/_index.md") %}{% endif %}
 {%- if psec and psec.extra.tiers %}{% for tier in psec.extra.tiers %}{% set hub = ps ~ "-" ~ tier.key %}
 {%- if tier.projects | length > 0 %}{% set_global hubs = hubs | concat(with=hub) %}{% set_global hubnames = hubnames | concat(with=tier.title) %}{% set_global huburls = huburls | concat(with=psec.permalink ~ "#tier-" ~ tier.key) %}{% endif %}{% for slug in tier.projects %}
 {%- set p = load_data(path="data/projects/" ~ slug ~ ".toml") %}

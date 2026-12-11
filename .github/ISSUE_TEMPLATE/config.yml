@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/raskell-io/seijaku/tree/main/docs
+    about: Guides for setup, configuration, templates, shortcodes, and translations.
+  - name: Security report
+    url: https://github.com/raskell-io/seijaku/security/advisories/new
+    about: Report a vulnerability privately.

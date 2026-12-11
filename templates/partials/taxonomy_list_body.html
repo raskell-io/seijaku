@@ -10,9 +10,8 @@
 <header class="pagehead">
   <p class="pagehead__eyebrow">{{ i18n::t(text="Index", lang=tlang, config=config) }} · {{ tagdata | length }} {{ i18n::t(text="topics", lang=tlang, config=config) }}</p>
   <h1 class="pagehead__title">{{ i18n::t(text="Topics", lang=tlang, config=config) }}</h1>
-  {%- set map_href = i18n::url(path=config.extra.seijaku.map | default(value="@/map.md"), lang=tlang, base=config.default_language) %}
   {%- set map_word = i18n::t(text="map", lang=tlang, config=config) %}
-  {%- set map_link = '<a href="' ~ map_href ~ '">' ~ map_word ~ '</a>' %}
+  {%- if config.extra.seijaku.map %}{% set map_href = i18n::url(path=config.extra.seijaku.map, lang=tlang, base=config.default_language) %}{% set map_link = '<a href="' ~ map_href ~ '">' ~ map_word ~ '</a>' %}{% else %}{% set map_link = map_word %}{% endif %}
   {%- set deck = i18n::t(text="Everything on the site, filed by subject. Each topic has a definition and its broader topics, so together they form the vocabulary of the {map}.", lang=tlang, config=config) %}
   <p class="pagehead__deck">{{ deck | replace(from="{map}", to=map_link) | safe }}</p>
 </header>

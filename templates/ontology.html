@@ -18,15 +18,15 @@
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
 {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
 {%- set works = [] %}{% if rdata %}{% set works = rdata.works %}{% endif %}
-{%- set asec = get_section(path="articles/_index.md", required=false) %}
-{%- set nsec = get_section(path="notes/_index.md", required=false) %}
-{%- set tsec = get_section(path="talks/_index.md", required=false) %}
-{%- set dsec = get_section(path="data/_index.md", required=false) %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set asec = false %}{% if "articles/_index.md" in seijaku_root.subsections %}{% set asec = get_section(path="articles/_index.md") %}{% endif %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set nsec = false %}{% if "notes/_index.md" in seijaku_root.subsections %}{% set nsec = get_section(path="notes/_index.md") %}{% endif %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set tsec = false %}{% if "talks/_index.md" in seijaku_root.subsections %}{% set tsec = get_section(path="talks/_index.md") %}{% endif %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set dsec = false %}{% if "data/_index.md" in seijaku_root.subsections %}{% set dsec = get_section(path="data/_index.md") %}{% endif %}
 {%- set series = get_taxonomy(kind="series", required=false) %}
 {%- set categories = get_taxonomy(kind="categories", required=false) %}
 {%- set_global n_reviews = 0 %}{% if categories %}{% for c in categories.items %}{% if c.slug == "reviews" %}{% set_global n_reviews = c.pages | length %}{% endif %}{% endfor %}{% endif %}
 {%- set_global n_projects = 0 %}{% set_global n_groups = 0 %}
-{%- for sp in ex.project_sections | default(value=["projects", "apps"]) %}{% set ps = get_section(path=sp ~ "/_index.md", required=false) %}{% if ps %}
+{%- for sp in ex.project_sections | default(value=["projects", "apps"]) %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set ps = false %}{% if sp ~ "/_index.md" in seijaku_root.subsections %}{% set ps = get_section(path=sp ~ "/_index.md") %}{% endif %}{% if ps %}
   {%- for tier in ps.extra.tiers | default(value=[]) %}{% if tier.projects | length > 0 %}{% set_global n_groups = n_groups + 1 %}{% set tn = tier.projects | length %}{% set_global n_projects = n_projects + tn %}{% endif %}{% endfor %}
 {%- endif %}{% endfor %}
 {#- Authors: as on the map (partials/graph_data.html), everyone with two or more works in the reading log. -#}
