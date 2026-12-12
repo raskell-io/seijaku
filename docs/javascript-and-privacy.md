@@ -41,6 +41,7 @@ On a page in a translated language, the interface labels are added as `window.SE
 | `mark` and `mark_play = true` | `seijaku-mark.js`: the brand mark blinks, follows the pointer, and reacts to pokes. |
 | `footer_fx = "aurora"` | Pauses the footer's slow colour blooms while they are off screen (inline). |
 | `build_search_index = true` in Zola | `seijaku-search.js` and the search dialog behind the `/` key. The index and `elasticlunr.min.js` load the first time the dialog opens. |
+| `offline = true` | `seijaku-offline.js` registers the service worker `seijaku-sw.js` after the page has loaded, and once the page is idle asks for the search page's index so the dialog opens at once (not on a connection marked Save-Data or 2G). The worker only ever talks to your own site. |
 
 ## Scripts on particular pages
 
@@ -57,6 +58,12 @@ On a page in a translated language, the interface labels are added as `window.SE
 
 One value, and only when the reader picks a colour scheme: `seijaku-scheme` in `localStorage`, holding `light` or
 `dark`. Choosing System removes it.
+
+With `offline = true`, the service worker also keeps copies of your own site's files in the browser's Cache Storage,
+in caches whose names start with `seijaku-`: the last 50 pages read, the pages and files that scripts fetched (the
+search index, the map's graph), styles, scripts and fonts, and up to 250 pictures. Nothing in them leaves the reader's
+device, and the browser may clear them at any time. Readers remove them like any site data; turning the option off
+removes the worker.
 
 ## Without JavaScript
 

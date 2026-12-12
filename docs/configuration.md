@@ -112,6 +112,7 @@ described in [templates.md](templates.md#searchhtml).
 | `search` | internal link | `""` | The page that uses `search.html`. With it, the dialog searches the same index as that page (fetched on first open) and links "Open the full search"; without it, the dialog searches the writing through Zola's full-text index only. On a translated page it also switches the dialog on. Person nodes on the map link a search for the name on this page. |
 | `search_sections` | list of section names | `graph_sections` | The sections whose pages the search index lists. |
 | `search_links` | list of `{ name, url, icon }` | `nav` followed by `explore` | The "Go to" links shown in the dialog before anything is typed. `icon` is a kind icon name such as `"article"` or `"book"`. |
+| `offline` | bool | `false` | A service worker at the site root (`seijaku-sw.js`, registered by `seijaku-offline.js`). The search index and the map's graph come from the device at once and are refreshed in the background, so the dialog opens instantly and searches offline; the last 50 pages read stay readable without a connection, and any other page shows a short list of them. Pages always load from the network when there is one. Its four labels ("You are offline", "Try again", and two sentences) translate like the others. Setting it back to `false` removes the worker from readers' browsers on their next visit. See [javascript-and-privacy.md](javascript-and-privacy.md#what-is-stored-in-the-browser). |
 
 ## Map and graph
 
