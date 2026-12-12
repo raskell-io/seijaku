@@ -137,6 +137,9 @@ described in [templates.md](templates.md#searchhtml).
 | `gallery` | internal link | `""` | The page that uses `gallery.html`. Required for photo strips on topic pages, photo nodes on the map, and photos in search. |
 | `radar_data` | path from the site root | `"data/radar.toml"` | The technology radar (see [templates.md](templates.md#dataradartoml)). |
 | `radar` | internal link | `""` | The page that uses `radar.html`. While that page's file contains `draft = true`, the map and search leave the radar out. |
+| `peers_data` | path from the site root | `"data/peers.toml"` | People with a site of their own (see [templates.md](templates.md#peershtml)). |
+| `peers` | internal link | `""` | The page that uses `peers.html`. Brings the peers onto the map as person nodes; while the page's file contains `draft = true`, they stay off the map except under `zola serve`. |
+| `peers_opml` | path from the site root | `""` | An OPML file of the peers' feeds, linked from the page's eyebrow when set (the site writes it). |
 
 Datasets need no key of their own: a section named `data` in `graph_sections` is enough (see
 [templates.md](templates.md#datasetshtml-and-datasethtml)).

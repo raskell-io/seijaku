@@ -23,6 +23,7 @@ Configuration keys are in [configuration.md](configuration.md); every `extra` ke
 - [venture.html](#venturehtml)
 - [tracks.html](#trackshtml)
 - [radar.html](#radarhtml)
+- [peers.html](#peershtml)
 - [ontology.html](#ontologyhtml)
 - [taxonomy_list.html, taxonomy_single.html, taxonomy_index.html](#taxonomy_listhtml-taxonomy_singlehtml-taxonomy_indexhtml)
 - [404.html](#404html)
@@ -38,7 +39,7 @@ templates for taxonomies, `404.html`, and `sitemap.xml` on its own. Every other 
 | Template | Set in | How |
 |---|---|---|
 | `note.html` | `content/notes/_index.md` | `page_template = "note.html"` |
-| `map.html`, `search.html`, `reading.html`, `gallery.html`, `tracks.html`, `radar.html`, `ontology.html`, `venture.html`, `taxonomy_index.html` | a page | `template = "..."` |
+| `map.html`, `search.html`, `reading.html`, `gallery.html`, `tracks.html`, `radar.html`, `peers.html`, `ontology.html`, `venture.html`, `taxonomy_index.html` | a page | `template = "..."` |
 | `projects.html` | a section `_index.md` | `template = "projects.html"` |
 | `datasets.html` and `dataset.html` | a section `_index.md` | `template = "datasets.html"` and `page_template = "dataset.html"` |
 
@@ -392,6 +393,17 @@ sector enlarged with its own list. Chips filter by who an entry fits (`sizes`), 
 Each entry opens for its `take`, who it fits, `security`, evidence (links to the pages), topics, `disclosure`, and
 `reviewed`. `confirm` is shown only while the page is a draft. The page body is an introduction. Set
 `radar = "@/radar.md"` to bring the entries into the map and search once the page is published.
+
+## peers.html
+
+`template = "peers.html"` lists people with a site of their own from `peers_data`, one `[[peers]]` block each: `id`,
+`name`, `url`, `feed`, `kind` (`garden`, `blog`, or `site`), `topics`, `note` (one line, inline Markdown), `xfn`
+(the [XFN](https://gmpg.org/xfn/11) relation, written into the link's `rel`), `since` (a year), and `draft`. Each card
+has a portrait from `portraits` (else initials, in the grade filter), the name linked to the site, what kind of site
+it is, the host, the feed, the note, and the topics. An entry with `draft = true` appears only under `zola serve`,
+marked as a draft. The eyebrow counts the peers and links `peers_opml` when it is set. The page body is an
+introduction. With `peers` set, each peer is also a person node on the map (`kind` "author", `"peer": true`, opening
+their site) joined to their topics with `about`.
 
 ## ontology.html
 

@@ -41,6 +41,13 @@
 {%- set_global radar_blips = [] %}{%- set radarpage = config.extra.seijaku.radar | default(value="") %}
 {%- if radarpage %}{% set radarfile = radarpage | replace(from="@/", to="content/") %}{% set radarsrc = load_data(path=radarfile, format="plain", required=false) %}
 {%- if radarsrc and not radarsrc is containing("draft = true") %}{% set radarbase = get_url(path=radarpage) %}{% set radardata = load_data(path=config.extra.seijaku.radar_data | default(value="data/radar.toml"), required=false) %}{% if radardata and radardata.blips %}{% set_global radar_blips = radardata.blips %}{% set_global radar_base = radarbase %}{% set_global radar_rings = radardata.rings %}{% endif %}{% endif %}{% endif %}
+{#- Peers (config extra.seijaku.peers, the page, and peers_data, default data/peers.toml): a person node each, kind
+    "author" with "peer": true, opening their site, joined to their topics with "about". Left out while the page or the
+    entry is a draft, except under `zola serve`. -#}
+{%- set_global peers = [] %}{%- set peerspage = config.extra.seijaku.peers | default(value="") %}
+{%- if peerspage %}{% set peerpreview = config.mode | default(value="build") == "serve" %}{% set peerfile = peerspage | replace(from="@/", to="content/") %}{% set peersrc = load_data(path=peerfile, format="plain", required=false) %}
+{%- if peersrc and (peerpreview or not peersrc is containing("draft = true")) %}{% set peerdata = load_data(path=config.extra.seijaku.peers_data | default(value="data/peers.toml"), required=false) %}
+{%- if peerdata and peerdata.peers %}{% for pr in peerdata.peers %}{% if peerpreview or not pr.draft %}{% set_global peers = peers | concat(with=pr) %}{% endif %}{% endfor %}{% endif %}{% endif %}{% endif %}
 {%- set psecs = project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}
 {%- set_global projects = [] %}{% set_global pslugs = [] %}{% set_global phubs = [] %}{% set_global hubs = [] %}{% set_global hubnames = [] %}{% set_global huburls = [] %}
 {%- for ps in psecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set psec = false %}{% if ps ~ "/_index.md" in seijaku_root.subsections %}{% set psec = get_section(path=ps ~ "/_index.md") %}{% endif %}
@@ -87,6 +94,10 @@
 {%- set pimg = "" %}{% if config.extra.seijaku.portraits %}{% set pslug = n | slugify %}{% set psrc = config.extra.seijaku.portraits ~ "/" ~ pslug ~ ".avif" %}{% set pmeta = get_image_metadata(path="static/" ~ psrc, allow_missing=true) %}{% if pmeta %}{% set pimg = get_url(path=psrc) %}{% endif %}{% endif %}
 {"id":"u:{{ n | slugify }}","kind":"author","label":{{ n | json_encode | safe }},"url":{{ aurl | json_encode | safe }},"meta":{{ ameta | json_encode | safe }},"desc":"","works":{{ acounts[loop.index0] }}{% if pimg %},"image":{{ pimg | json_encode | safe }}{% endif %}},
 {%- endfor %}
+{%- for pr in peers %}{% if pr.name not in authors %}{% set pimg = "" %}{% if config.extra.seijaku.portraits %}{% set prslug = pr.name | slugify %}{% set psrc = config.extra.seijaku.portraits ~ "/" ~ prslug ~ ".avif" %}{% set pmeta = get_image_metadata(path="static/" ~ psrc, allow_missing=true) %}{% if pmeta %}{% set pimg = get_url(path=psrc) %}{% endif %}{% endif %}
+{%- set phost = pr.url | replace(from="https://", to="") | replace(from="http://", to="") | replace(from="www.", to="") | trim_end_matches(pat="/") %}{% set pkind = pr.kind | default(value="site") | capitalize %}{% if g_tr %}{% set pkind = i18n::t(text=pkind, lang=lang, config=config) %}{% endif %}{% set pmeta2 = pkind ~ " · " ~ phost %}
+{"id":"u:{{ pr.name | slugify }}","kind":"author","peer":true,"label":{{ pr.name | json_encode | safe }},"url":{{ pr.url | json_encode | safe }},"meta":{{ pmeta2 | json_encode | safe }},"desc":{{ pr.note | default(value="") | json_encode | safe }},"works":0{% if pr.feed %},"feed":{{ pr.feed | json_encode | safe }}{% endif %}{% if pimg %},"image":{{ pimg | json_encode | safe }}{% endif %}},
+{%- endif %}{% endfor %}
 {#- A photo from the gallery opens at its place on the gallery page. -#}
 {%- for ph in photos %}{% if ph.taken | length == 4 %}{% set phwhen = ph.taken %}{% else %}{% set phmonth = ph.taken ~ "-01" %}{% set phwhen = phmonth | date(format="%B %Y") %}{% endif %}{% if ph.place %}{% set phmeta = ph.place ~ " · " ~ phwhen %}{% else %}{% set phmeta = phwhen %}{% endif %}{% set phurl = galbase ~ "#" ~ ph.id %}
 {"id":"g:{{ ph.id }}","kind":"photo","label":{{ ph.alt | truncate(length=70) | json_encode | safe }},"url":{{ phurl | json_encode | safe }},"meta":{{ phmeta | json_encode | safe }},"desc":{{ ph.caption | json_encode | safe }},"image":{{ get_url(path=ph.file) | json_encode | safe }},"taken":{{ ph.taken | json_encode | safe }}{% if ph.place %},"place":{{ ph.place | json_encode | safe }}{% endif %}},
@@ -125,6 +136,8 @@ null],"links":[
 {%- endfor %}
 {#- Page to the people it names (extra.people). -#}
 {%- for a in gpages %}{% for n in a.extra.people | default(value=[]) %}["a:{{ a.path | safe }}","u:{{ n | slugify }}","names"],{% endfor %}{% endfor %}
+{#- Peer to their topics. -#}
+{%- for pr in peers %}{% for t in pr.topics | default(value=[]) %}{% if t in tslugs %}["u:{{ pr.name | slugify }}","t:{{ t }}","about"],{% endif %}{% endfor %}{% endfor %}
 {#- Work to its topics; page to work when it reviews it (extra.review), names it in
     extra.reads, or links to the work's own URL. -#}
 {%- for w in works %}

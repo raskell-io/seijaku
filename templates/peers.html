@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "macros/i18n.html" as i18n %}
+{#- Peers: people with a site of their own, read from the peers data (config extra.seijaku.peers_data, default
+    data/peers.toml; [[peers]] with id, name, url, feed, kind, topics, note, xfn, since, draft). One card per person:
+    portrait (extra.seijaku.portraits/<slug of the name>.avif, else initials), name linked to their site with the XFN
+    relation in rel, what kind of site it is, the author's one line, their topics, and their feed. An entry with
+    draft = true shows only under `zola serve`, marked as a draft. The page body goes above the cards.
+    Front matter: template = "peers.html". -#}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block content %}
+{%- set pd = load_data(path=config.extra.seijaku.peers_data | default(value="data/peers.toml"), required=false) %}
+{%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
+{%- set preview = config.mode | default(value="build") == "serve" %}
+{%- set_global shown = [] %}
+{%- if pd and pd.peers %}{% for p in pd.peers %}{% if not p.draft or preview %}{% set_global shown = shown | concat(with=p) %}{% endif %}{% endfor %}{% endif %}
+{%- set taxo = get_taxonomy(kind="tags", lang=config.default_language, required=false) %}
+{%- set_global tslugs = [] %}{% if taxo %}{% for t in taxo.items %}{% set_global tslugs = tslugs | concat(with=t.slug) %}{% endfor %}{% endif %}
+{%- set dir = config.extra.seijaku.portraits | default(value="images/people") %}
+{%- set opml = config.extra.seijaku.peers_opml | default(value="") %}
+<header class="pagehead">
+  <p class="pagehead__eyebrow">{% if shown | length == 1 %}{{ i18n::t(text="1 peer", lang=lang, config=config) }}{% else %}{% set npeers = shown | length %}{{ i18n::t(text="{n} peers", lang=lang, config=config) | replace(from="{n}", to=npeers ~ "") }}{% endif %}{% if opml %} · <a href="{{ get_url(path=opml) | safe }}" type="text/x-opml">{{ i18n::t(text="Subscribe to all (OPML)", lang=lang, config=config) }}</a>{% endif %}</p>
+  <h1 class="pagehead__title">{{ page.title }}</h1>
+  {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
+</header>
+<div class="peers">
+  {%- if page.content %}<div class="peers__intro prose">{{ page.content | safe }}</div>{%- endif %}
+  <ul class="peers__list">
+  {%- for p in shown %}
+    {%- set pslug = p.name | slugify %}{% set src = dir ~ "/" ~ pslug ~ ".avif" %}{% set meta = get_image_metadata(path="static/" ~ src, allow_missing=true) %}
+    {%- set host = p.url | replace(from="https://", to="") | replace(from="http://", to="") | replace(from="www.", to="") | trim_end_matches(pat="/") %}
+    <li class="peer{% if p.draft %} peer--draft{% endif %}" id="{{ p.id }}">
+      <span class="peer__face" aria-hidden="true">{% if meta %}<img src="{{ get_url(path=src) | safe }}" alt="" width="80" height="80" loading="lazy" decoding="async">{% else %}{% set words = p.name | split(pat=" ") %}{{ words | first | truncate(length=1, end="") | upper }}{{ words | last | truncate(length=1, end="") | upper }}{% endif %}</span>
+      <div class="peer__body">
+        <h2 class="peer__name"><a href="{{ p.url | safe }}"{% if p.xfn %} rel="{{ p.xfn }}"{% endif %}>{{ p.name }}</a>{% if p.draft %} <span class="peer__draft">{{ i18n::t(text="Draft", lang=lang, config=config) }}</span>{% endif %}</h2>
+        <p class="peer__meta"><span>{% set pk = p.kind | default(value="site") | capitalize %}{{ i18n::t(text=pk, lang=lang, config=config) }}</span> · <span>{{ host }}</span>{% if p.since %} · <span>{{ i18n::t(text="read since {year}", lang=lang, config=config) | replace(from="{year}", to=p.since ~ "") }}</span>{% endif %}{% if p.feed %} · <a href="{{ p.feed | safe }}" type="application/rss+xml">{{ i18n::t(text="Feed", lang=lang, config=config) }}</a>{% endif %}</p>
+        {%- if p.note %}<p class="peer__note">{{ p.note | markdown(inline=true) | safe }}</p>{% endif %}
+        {%- if p.topics %}
+        <p class="peer__topics">{% for t in p.topics %}{% if tagdata and t in tagdata %}{% set tname = i18n::topic(slug=t, field="name", fallback=tagdata[t].name, lang=lang, base=config.default_language) | trim %}{% else %}{% set tname = t %}{% endif %}{% if t in tslugs %}<a href="{{ i18n::topic_url(slug=t, lang=lang, base=config.default_language) | trim }}">{{ tname }}</a>{% else %}<span>{{ tname }}</span>{% endif %}{% endfor %}</p>
+        {%- endif %}
+      </div>
+    </li>
+  {%- endfor %}
+  </ul>
+</div>
+{% endblock content %}

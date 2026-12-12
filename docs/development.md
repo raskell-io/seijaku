@@ -35,7 +35,7 @@ seijaku/
 │   ├── page.html, note.html   articles and notes
 │   ├── section.html           post lists
 │   ├── map.html, search.html, reading.html, gallery.html, datasets.html, dataset.html,
-│   │   projects.html, venture.html, tracks.html, radar.html, ontology.html
+│   │   projects.html, venture.html, tracks.html, radar.html, peers.html, ontology.html
 │   ├── taxonomy_*.html        topics, series, categories, and their translated pages
 │   ├── macros/                i18n (labels, links, topics) and icons
 │   ├── partials/              nav, footer pieces, post lists, cards, graph and search data, social card data
