@@ -155,6 +155,20 @@ Open Collective, and Ko-fi get their icons.
 {{ support_cards(slugs=["zentinel"]) }}
 ```
 
+## Photos with a caption
+
+Not a shortcode, but plain HTML in Markdown: a `<figure>` with an image and a caption. Captioned figures in a post
+are numbered ("Fig. 1", "Fig. 2") and open in the image overlay.
+
+```html
+<figure>
+<img src="/photo.avif" alt="What the photo shows" width="1600" height="800" loading="lazy">
+<figcaption>One line on what it shows.</figcaption>
+</figure>
+```
+
+Give a photo taller than wide `class="tall"`, so it keeps to a narrower column instead of standing a screen high.
+
 ## Your own shortcodes
 
 A file in your site's `templates/shortcodes/` adds a shortcode or replaces one of the theme's with the same name.

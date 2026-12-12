@@ -16,6 +16,7 @@ history has the detail.
   hero shows a quiet glow in the theme's palette.
 - The map's "For agents" list links `map.json`, its schema, and `llms.txt` only when `sitemap_files` lists them, and
   the search page's text for readers without JavaScript links the map only when `map` is set.
+- Photos taller than wide: `<figure class="tall">` keeps them to a narrower column in a post.
 - The footer line reads "No third-party requests" in place of "No JavaScript", which was no longer true.
 
 ## December 2026
