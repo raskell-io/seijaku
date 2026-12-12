@@ -13,6 +13,8 @@ Those with a body use `{% name(...) %} ... {% end %}`; those without use `{{ nam
 - [Contact](#contact)
 - [Project cards](#project-cards)
 - [Support cards](#support-cards)
+- [Tier list](#tier-list)
+- [Chart on two axes](#chart-on-two-axes)
 
 ## Quotation
 
@@ -154,6 +156,81 @@ Open Collective, and Ko-fi get their icons.
 ```markdown
 {{ support_cards(slugs=["zentinel"]) }}
 ```
+
+## Tier list
+
+Rows of tiles under a coloured label, the way tier lists are drawn, from a JSON file. No JavaScript: the rows are HTML
+and CSS, and under them the same tiles stand in a table, which is what screen readers, text browsers, and agents read.
+
+```markdown
+{{ tier_list(data="static/data/agent-breakthroughs.json") }}
+```
+
+```json
+{
+  "title": "Agent breakthroughs, ranked",
+  "subtitle": "Each tile is a forecast with a year, scored when the year comes.",
+  "tiers": [
+    { "label": "Every SaaS is cooked", "color": "#e8a497", "tiles": [
+      { "title": "Agents that run a week unattended", "year": 2027, "status": "open",
+        "note": "Without a human restarting them.", "url": "/articles/agents-in-production/" },
+      { "title": "Self-hosted models at frontier level", "image": "images/charts/frontier.avif" }
+    ] },
+    { "label": "A Gartner slide", "tiles": [ { "title": "AI governance boards", "status": "hit" } ] }
+  ]
+}
+```
+
+- `title` becomes the caption under the chart, `subtitle` (optional) a second line under it.
+- A tier has a `label` and its `tiles`. `color` (optional, any CSS colour) paints the label; without one the tiers take
+  the theme's ramp from warm to cool, eight colours that repeat.
+- A tile needs a `title`. Optional: `image` (a path under `static/`, shown above the title; the build stops when
+  the file is missing), `url` (the table row links
+  there), `year` (the year a forecast is due), `status` (`open`, `hit`, `miss`, or `partial`, drawn as a small mark so
+  a list of forecasts can be scored later; anything else is ignored), and `note` (shown only in the table).
+- The table has a column for year, status, and note only when some tile has one.
+- Each tile links to its row in the table, `#<file>-<title-slug>`, where `<file>` is the data file's name without
+  `.json`; the same address links to an entry from elsewhere.
+- The table's headings and the status names are interface labels ("Tier", "Title", "Year", "Status", "Comment",
+  "Pending", "Hit", "Miss", "Partly"): translate them under `[extra.seijaku.i18n.<code>.labels]`. A `note` goes in the
+  column "Comment" and an `open` forecast reads "Pending", so that neither borrows the translation of the same English
+  word in another sense (a note as a kind of page, open as a verb).
+
+## Chart on two axes
+
+Points placed on two crossing axes, a quadrant chart, from a JSON file. Like the tier list it needs no JavaScript and
+sets the same points in a table under the chart.
+
+```markdown
+{{ quadrant(data="static/data/rumours-viral-vs-checkable.json") }}
+```
+
+```json
+{
+  "title": "This month's AI rumours",
+  "subtitle": "How far each travelled, and how much of it could be checked.",
+  "x": { "label": "Checkable", "low": "Made up", "high": "Primary source",
+         "ticks": ["Made up", "Vibes", "Half true", "Sourced", "Primary source"] },
+  "y": { "label": "Viral", "low": "Nobody saw it", "high": "Everywhere" },
+  "points": [
+    { "label": "Model 8 locked on isolated clusters", "x": -0.1, "y": 0.9,
+      "note": "Grew out of a real risk report.", "url": "https://example.org/report" },
+    { "label": "Opus drops this week", "x": 0.1, "y": -0.7, "image": "images/charts/opus.avif" }
+  ]
+}
+```
+
+- `x` and `y` each have a `label` (the axis name, set beside the plot), `low` and `high` (the words at the two ends of
+  the axis line), and optionally `ticks`, words spread evenly from low to high; the plot shows the inner ones.
+- A point has a `label`, `x` and `y` from -1 to 1 (0 is where the axes cross). Optional: `url`, `note` (shown only in
+  the table), and `image` (a small square picture under `static/`, drawn round in place of the dot; the build stops
+  when the file is missing).
+- A label sits to the right of its point, and to the left once the point is in the right quarter of the plot. There
+  is no other overlap handling: move a point a little, or shorten a label, when two collide. On a narrow screen the
+  plot becomes square and the ticks are left out.
+- The table names, for each point, the nearest tick on each axis, or the number when an axis has no ticks.
+- Each point links to its row, `#<file>-<label-slug>`. The table's headings are interface labels ("Point", "Comment");
+  the axis names are the headings of the other two columns.
 
 ## Photos with a caption
 

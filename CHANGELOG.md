@@ -18,6 +18,8 @@ history has the detail.
   the search page's text for readers without JavaScript links the map only when `map` is set.
 - Photos taller than wide: `<figure class="tall">` keeps them to a narrower column in a post.
 - The footer line reads "No third-party requests" in place of "No JavaScript", which was no longer true.
+- **Charts from a data file:** the `tier_list` and `quadrant` shortcodes draw a tier list and a chart on two axes
+  in HTML and CSS, each with the same entries in a table under it (`docs/shortcodes.md`).
 
 ## December 2026
 

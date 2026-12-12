@@ -1,0 +1,53 @@
+{%- import "macros/i18n.html" as i18n -%}
+{#- A chart on two axes: {{ quadrant(data="static/data/rumours-viral-vs-checkable.json") }}
+    Points placed on two crossing axes, plain HTML and CSS, and under them the same points as a table. Everything
+    comes from the data file: `title`, `subtitle` (optional), `x` and `y` = { label, low, high, ticks (optional, a
+    list of words spread evenly from low to high) }, and `points`, a list of { label, x, y (both from -1 to 1, the
+    middle is 0), url (optional), note (optional), image (optional, a small square picture under static/) }.
+    Each point links to its row in the table (#<chart>-<label>); the table names the nearest tick on each axis,
+    or the value when an axis has no ticks. A site can draw the same file as a picture for a post. -#}
+{%- set d = load_data(path=data) -%}
+{%- set lang = lang | default(value=config.default_language) -%}
+{%- set cid = data | split(pat="/") | last | replace(from=".json", to="") -%}
+{%- set xt = d.x.ticks | default(value=[]) %}{% set yt = d.y.ticks | default(value=[]) -%}
+<figure class="quadrant not-prose" id="{{ cid }}">
+  <div class="qd-frame">
+    <span class="qd-axis-name qd-axis-name--y">{{ d.y.label }}</span>
+    <div class="qd-plot">
+      <span class="qd-axis qd-axis--x" aria-hidden="true"></span>
+      <span class="qd-axis qd-axis--y" aria-hidden="true"></span>
+      <span class="qd-end qd-end--top">{{ d.y.high }}</span>
+      <span class="qd-end qd-end--bottom">{{ d.y.low }}</span>
+      <span class="qd-end qd-end--left">{{ d.x.low }}</span>
+      <span class="qd-end qd-end--right">{{ d.x.high }}</span>
+      {%- if xt | length > 2 %}{% set n = xt | length - 1 %}{% for t in xt %}{% if not loop.first and not loop.last %}
+      <span class="qd-tick qd-tick--x" style="left: {{ (loop.index0 / n * 100) | round(precision=2) }}%">{{ t }}</span>
+      {%- endif %}{% endfor %}{% endif %}
+      {%- if yt | length > 2 %}{% set n = yt | length - 1 %}{% for t in yt %}{% if not loop.first and not loop.last %}
+      <span class="qd-tick qd-tick--y" style="bottom: {{ (loop.index0 / n * 100) | round(precision=2) }}%">{{ t }}</span>
+      {%- endif %}{% endfor %}{% endif %}
+      {%- for p in d.points %}{% set pslug = p.label | slugify %}
+      <a class="qd-point{% if p.x > 0.45 %} is-flipped{% endif %}{% if p.image %} has-image{% endif %}" href="#{{ cid }}-{{ pslug }}" style="left: {{ ((p.x + 1) * 50) | round(precision=2) }}%; bottom: {{ ((p.y + 1) * 50) | round(precision=2) }}%">
+        {%- if p.image %}<img src="{{ get_url(path=p.image, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% else %}<span class="qd-dot" aria-hidden="true"></span>{% endif -%}
+        <span class="qd-label">{{ p.label }}</span>
+      </a>
+      {%- endfor %}
+    </div>
+    <span class="qd-axis-name qd-axis-name--x">{{ d.x.label }}</span>
+  </div>
+  {%- if d.title %}
+  <figcaption>{{ d.title }}{% if d.subtitle %}<span class="qd-subtitle">{{ d.subtitle }}</span>{% endif %}</figcaption>
+  {%- endif %}
+</figure>
+{%- set_global has_note = false %}{% for p in d.points %}{% if p.note %}{% set_global has_note = true %}{% endif %}{% endfor %}
+<table class="qd-table">
+  <thead><tr><th>{{ i18n::t(text="Point", lang=lang, config=config) }}</th><th>{{ d.x.label }}</th><th>{{ d.y.label }}</th>{% if has_note %}<th>{{ i18n::t(text="Comment", lang=lang, config=config) }}</th>{% endif %}</tr></thead>
+  <tbody>
+    {%- for p in d.points %}
+    <tr id="{{ cid }}-{{ p.label | slugify }}"><td>{% if p.url %}<a href="{{ p.url | safe }}">{{ p.label }}</a>{% else %}{{ p.label }}{% endif %}</td>
+      <td>{% if xt | length > 1 %}{% set nx = xt | length - 1 %}{% set ix = (p.x + 1) / 2 * nx %}{% set ix = ix | round | int %}{% for t in xt %}{% if loop.index0 == ix %}{{ t }}{% endif %}{% endfor %}{% else %}{{ p.x }}{% endif %}</td>
+      <td>{% if yt | length > 1 %}{% set ny = yt | length - 1 %}{% set iy = (p.y + 1) / 2 * ny %}{% set iy = iy | round | int %}{% for t in yt %}{% if loop.index0 == iy %}{{ t }}{% endif %}{% endfor %}{% else %}{{ p.y }}{% endif %}</td>
+      {%- if has_note %}<td>{% if p.note %}{{ p.note }}{% endif %}</td>{% endif %}</tr>
+    {%- endfor %}
+  </tbody>
+</table>

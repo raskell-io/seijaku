@@ -1,0 +1,45 @@
+{%- import "macros/i18n.html" as i18n -%}
+{#- A tier list: {{ tier_list(data="static/data/agent-breakthroughs.json") }}
+    Rows of tiles under a coloured label, plain HTML and CSS, and under them the same tiles as a table. Everything
+    comes from the data file: `title`, `subtitle` (optional), and `tiers`, a list of { label, color (optional, a CSS
+    colour; without one the theme's ramp), tiles }. A tile is { title, image (optional, a path under static/), url
+    (optional), year (optional, the year a forecast is due), status (optional: open, hit, miss, partial), note
+    (optional) }. The status marks a forecast, so a list can be scored later. Each tile links to its row in the
+    table (#<list>-<title>), and the row links to the url. A site can draw the same file as a picture for a post. -#}
+{%- set d = load_data(path=data) -%}
+{%- set lang = lang | default(value=config.default_language) -%}
+{%- set cid = data | split(pat="/") | last | replace(from=".json", to="") -%}
+{%- set statuses = ["open", "hit", "miss", "partial"] -%}
+{%- macro mark(s) %}{% if s == "hit" %}✓{% elif s == "miss" %}✗{% elif s == "partial" %}◐{% else %}○{% endif %}{% endmacro mark -%}
+{%- macro name(s) %}{% if s == "hit" %}Hit{% elif s == "miss" %}Miss{% elif s == "partial" %}Partly{% else %}Pending{% endif %}{% endmacro name -%}
+<figure class="tier-list not-prose" id="{{ cid }}">
+  <div class="tl-board">
+  {%- for t in d.tiers %}
+  <div class="tl-tier"{% if t.color %} style="--tl-color: {{ t.color }}"{% endif %}>
+    <div class="tl-label">{{ t.label }}</div>
+    <ul class="tl-tiles">
+      {%- for g in t.tiles | default(value=[]) %}{% set gslug = g.title | slugify %}{% set gid = cid ~ "-" ~ gslug %}{% set st = g.status | default(value="") %}{% if st not in statuses %}{% set st = "" %}{% endif %}
+      <li><a class="tl-tile{% if g.image %} has-image{% endif %}{% if st %} is-{{ st }}{% endif %}" href="#{{ gid }}">
+        {%- if g.image %}<img src="{{ get_url(path=g.image, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% endif -%}
+        <span class="tl-name">{{ g.title }}</span>
+        {%- if g.year or st %}<span class="tl-meta">{% if g.year %}{{ g.year }}{% endif %}{% if st %}{% set stname = self::name(s=st) %} <span class="tl-status" title="{{ i18n::t(text=stname, lang=lang, config=config) }}">{{ self::mark(s=st) }}</span>{% endif %}</span>{% endif -%}
+      </a></li>
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endfor %}
+  </div>
+  {%- if d.title %}
+  <figcaption>{{ d.title }}{% if d.subtitle %}<span class="tl-subtitle">{{ d.subtitle }}</span>{% endif %}</figcaption>
+  {%- endif %}
+</figure>
+{%- set_global has_year = false %}{% set_global has_status = false %}{% set_global has_note = false -%}
+{%- for t in d.tiers %}{% for g in t.tiles | default(value=[]) %}{% if g.year %}{% set_global has_year = true %}{% endif %}{% if g.status %}{% set_global has_status = true %}{% endif %}{% if g.note %}{% set_global has_note = true %}{% endif %}{% endfor %}{% endfor %}
+<table class="tl-table">
+  <thead><tr><th>{{ i18n::t(text="Tier", lang=lang, config=config) }}</th><th>{{ i18n::t(text="Title", lang=lang, config=config) }}</th>{% if has_year %}<th>{{ i18n::t(text="Year", lang=lang, config=config) }}</th>{% endif %}{% if has_status %}<th>{{ i18n::t(text="Status", lang=lang, config=config) }}</th>{% endif %}{% if has_note %}<th>{{ i18n::t(text="Comment", lang=lang, config=config) }}</th>{% endif %}</tr></thead>
+  <tbody>
+    {%- for t in d.tiers %}{% for g in t.tiles | default(value=[]) %}
+    <tr id="{{ cid }}-{{ g.title | slugify }}"><td>{{ t.label }}</td><td>{% if g.url %}<a href="{{ g.url | safe }}">{{ g.title }}</a>{% else %}{{ g.title }}{% endif %}</td>{% if has_year %}<td>{% if g.year %}{{ g.year }}{% endif %}</td>{% endif %}{% if has_status %}<td>{% set st = g.status | default(value="") %}{% if st in statuses %}{% set stname = self::name(s=st) %}{{ self::mark(s=st) }} {{ i18n::t(text=stname, lang=lang, config=config) }}{% endif %}</td>{% endif %}{% if has_note %}<td>{% if g.note %}{{ g.note }}{% endif %}</td>{% endif %}</tr>
+    {%- endfor %}{% endfor %}
+  </tbody>
+</table>
