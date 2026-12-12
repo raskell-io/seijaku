@@ -71,6 +71,7 @@ Pages in the sections listed in `graph_sections`, such as `content/articles/` an
 | `review` | work id | Makes the page a review of that work in the reading log: "Review of" and "Rating" rows (a note: "On ..."), a review label in lists, the work's cover when the page has none, review data in the social card, a `reviews` link on the map, and the work's title on the reading page linking here. Pair it with `categories = ["reviews"]` for the Reviews category and search chip. |
 | `reads` | list of work ids | Works the page discusses without reviewing them: a "Reading" row in the metadata table, "Discussed in" on the reading page, and `discusses` links on the map. |
 | `people` | list of names | People the page is about: each becomes a person node on the map joined to the page with `names`, and to their works with `by` when the name matches the reading log's `author` string. |
+| `revisions` | list of tables | A changelog the author writes, `[[extra.revisions]]` with `date` (YYYY-MM-DD) and `note` (one line, inline Markdown): a closed "Revisions" box above "Cite this", newest first, and on a note the header's "updated" links to it. Set `updated` to the newest entry's date. Labels: `Revisions`, `1 revision`, `{n} revisions`, `last`. |
 | `event` | string | On a talk (a page in `talks/`): the event's name, shown as the meta line on the map and in search. |
 
 The metadata table, `in_short`, and `toc` from [Any page](#any-page) apply to articles too.

@@ -1,0 +1,20 @@
+{%- import "macros/i18n.html" as i18n -%}
+{#- "Revisions": a changelog the author writes, one entry per revision that counts, newest first. Front matter:
+      [[extra.revisions]]
+      date = 2026-12-12
+      note = "One line on what changed (inline Markdown)."
+    The first entry is usually the page going up. When the newest entry is later than `date`, `updated` names the
+    same day (the site's checks can enforce it), so feeds, the sitemap, and dateModified agree with the list. -#}
+{%- if page.extra.revisions %}
+{%- set rl = lang | default(value=config.default_language) %}
+{%- set revs = page.extra.revisions | sort(attribute="date") | reverse %}
+{%- set n = revs | length %}
+<details class="cite revisions" id="revisions">
+  <summary><span class="revisions__title">{{ i18n::t(text="Revisions", lang=rl, config=config) }}</span><span class="revisions__sum">{% if n == 1 %}{{ i18n::t(text="1 revision", lang=rl, config=config) }}{% else %}{{ i18n::t(text="{n} revisions", lang=rl, config=config) | replace(from="{n}", to=n ~ "") }}{% endif %} · {{ i18n::t(text="last", lang=rl, config=config) }} <time datetime="{{ revs[0].date }}">{{ revs[0].date | date(format="%Y-%m-%d") }}</time></span><span class="cite__toggle" aria-hidden="true"></span></summary>
+  <ol class="revisions__list" reversed>
+    {%- for r in revs %}
+    <li class="revisions__item"><time class="revisions__date" datetime="{{ r.date }}">{{ r.date | date(format="%Y-%m-%d") }}</time><span class="revisions__note">{{ r.note | markdown(inline=true) | safe }}</span></li>
+    {%- endfor %}
+  </ol>
+</details>
+{%- endif %}
