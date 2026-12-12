@@ -63,6 +63,32 @@
 .topicrel dd { margin: 0; }
 .topicrel a { color: var(--ink); }
 
+// A term's history under its definition (partials/term_origin.html): on the topic page and in the lexicon.
+.termorigin { margin: 1.25rem 0 0; display: grid; gap: 0.45rem; max-width: 46rem; font-size: 0.95rem; color: var(--muted); }
+.termorigin__line { margin: 0; }
+.termorigin__line a { color: var(--ink); }
+.termorigin__badge { display: inline-block; margin-inline-end: 0.55rem; padding: 0.05rem 0.45rem; border-radius: 0.3rem; background: var(--tint-bar); color: var(--ink); font: 0.68rem/1.5 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 0.12em; }
+.termorigin__badge--coined { background: color-mix(in srgb, var(--cyan) 22%, transparent); }
+.termorigin__readlink { font-weight: 500; text-decoration: none; }
+.termorigin__readlink:hover { text-decoration: underline; }
+
+// The lexicon (/lexicon/): the terms of the vocabulary, grouped by where they come from.
+.lexicon__toc { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 clamp(2rem, 4vw, 3rem); padding: 0; list-style: none; }
+.lexicon__toc a { display: inline-block; padding: 0.3rem 0.8rem; border: 1px solid var(--line-strong); border-radius: 100px; color: var(--ink); font-size: 0.9rem; text-decoration: none; }
+.lexicon__toc a:hover { border-color: var(--ink); }
+.lexicon__toc small { margin-inline-start: 0.35rem; color: var(--muted); font-family: var(--font-mono); }
+.lexicon__group { margin-block-end: clamp(2.5rem, 5vw, 4rem); }
+.lexicon__grouphead { margin: 0 0 0.35rem; font-size: clamp(1.4rem, 2.2vw, 1.8rem); font-weight: 500; letter-spacing: -0.02em; }
+.lexicon__groupdeck { margin: 0 0 1.25rem; max-width: 46rem; color: var(--muted); }
+.lexicon__entry { padding-block: 1.4rem; border-top: 1px solid var(--line); scroll-margin-top: 6rem; }
+.lexicon__name { margin: 0; font-size: clamp(1.2rem, 1.8vw, 1.45rem); font-weight: 500; letter-spacing: -0.015em; }
+.lexicon__name a { color: var(--ink); text-decoration: none; }
+.lexicon__name a:hover { text-decoration: underline; }
+.lexicon__def { margin: 0.5rem 0 0; max-width: 46rem; font-size: 1.05rem; line-height: 1.55; }
+.lexicon__count { margin: 0.6rem 0 0; color: var(--muted); font: 0.78rem/1.4 var(--font-mono); }
+.lexicon__count a { color: var(--muted); }
+.lexicon__empty { color: var(--muted); }
+
 // Map legend: notes are drawn as small squares.
 .map__legend [data-kind="note"] i { border-radius: 1px; background: #f4f0df; width: 0.5rem; height: 0.5rem; }
 

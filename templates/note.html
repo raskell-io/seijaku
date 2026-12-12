@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{%- import "macros/i18n.html" as i18n -%}
 {#- A note: a short page with a title, a date, topics, and its place on the map. No cover, no reading time.
     With extra.review = "<id>" it is a reading note on a work from the reading log. -#}
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
@@ -8,7 +9,7 @@
 <article class="post post--note">
   <header class="pagehead pagehead--note">
     {%- set sec = get_section(path=page.ancestors | last) %}
-    <p class="pagehead__eyebrow"><a href="{{ sec.permalink | safe }}">{% if page.extra.review %}Reading note{% else %}Note{% endif %}</a> · <time datetime="{{ page.date }}">{{ page.date | date(format="%B %-d, %Y") }}</time>{% if page.updated %} · updated <time datetime="{{ page.updated }}">{{ page.updated | date(format="%B %-d, %Y") }}</time>{% endif %}{% set lp = page %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
+    <p class="pagehead__eyebrow"><a href="{{ sec.permalink | safe }}">{% if page.extra.review %}Reading note{% else %}Note{% endif %}</a>{% for c in page.taxonomies.categories | default(value=[]) %}{% if c != "reviews" %} · <a href="{{ get_taxonomy_url(kind="categories", name=c, lang=config.default_language) | safe }}">{{ i18n::t(text=c | replace(from="-", to=" ") | title, lang=config.default_language, config=config) }}</a>{% endif %}{% endfor %} · <time datetime="{{ page.date }}">{{ page.date | date(format="%B %-d, %Y") }}</time>{% if page.updated %} · updated <time datetime="{{ page.updated }}">{{ page.updated | date(format="%B %-d, %Y") }}</time>{% endif %}{% set lp = page %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
     <h1 class="pagehead__title">{{ page.title }}</h1>
     {%- if page.extra.review %}
     <p class="note__work">On {% set wid = page.extra.review %}{% include "partials/work_ref.html" %}</p>

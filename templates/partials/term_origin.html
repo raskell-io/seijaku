@@ -1,0 +1,33 @@
+{%- import "macros/i18n.html" as i18n -%}
+{#- Where a term comes from, under its definition on the topic page and in the lexicon: `td` (the topic's entry in
+    the vocabulary), `tlang`. A term is a concept with a history (fields at the top of the vocabulary file):
+      origin       coined (named here first), sharpened (named by someone else, defined here), adopted (used as meant)
+      first_used   the first page here that uses it; its date is the date of first use
+      credit, credit_year, credit_title, credit_url   who named it, for sharpened and adopted
+      aliases      other names
+      page         the page that explains it in full
+    Pages are English; a draft (not built) is left out rather than linked: get_page fails on a page that is not built, so
+    the path is looked up among the published pages first. Every sentence is a label. -#}
+{%- set dfmt = i18n::t(text="%B %-d, %Y", lang=tlang, config=config) %}
+{%- set_global known_paths = [] %}{% for ks in ["articles/_index.md", "notes/_index.md", "talks/_index.md"] %}{% set ksec = get_section(path=ks, required=false) %}{% if ksec %}{% for kp in ksec.pages %}{% set_global known_paths = known_paths | concat(with=kp.relative_path) %}{% endfor %}{% endif %}{% endfor %}
+{%- set fu = false %}{% if td.first_used and td.first_used in known_paths %}{% set fu = get_page(path=td.first_used) %}{% endif %}
+{%- set dp = false %}{% if td.page and td.page in known_paths %}{% set dp = get_page(path=td.page) %}{% endif %}
+{%- set fu_link = "" %}{% if fu %}{% set fu_link = '<a href="' ~ fu.permalink ~ '">' ~ fu.title ~ '</a>' %}{% endif %}
+{%- set fu_date = "" %}{% if fu %}{% set fu_day = fu.date | date(format=dfmt) %}{% set fu_date = '<time datetime="' ~ fu.date ~ '">' ~ fu_day ~ '</time>' %}{% endif %}
+{%- set cr = td.credit | default(value="") %}{% set cyear = td.credit_year | default(value="") | as_str %}
+{%- if td.credit and td.credit_url %}{% set ctitle = "" %}{% if td.credit_title %}{% set ctitle_e = td.credit_title | escape %}{% set ctitle = ' title="' ~ ctitle_e ~ '"' %}{% endif %}{% set cr = '<a href="' ~ td.credit_url ~ '" rel="noopener"' ~ ctitle ~ '>' ~ td.credit ~ '</a>' %}{% endif %}
+<div class="termorigin">
+  {%- if td.origin | default(value="") == "coined" and fu %}
+  <p class="termorigin__line"><span class="termorigin__badge termorigin__badge--coined">{{ i18n::t(text="Coined here", lang=tlang, config=config) }}</span>{{ i18n::t(text="A term coined on this site, first used in {page} on {date}.", lang=tlang, config=config) | replace(from="{page}", to=fu_link) | replace(from="{date}", to=fu_date) | safe }}</p>
+  {%- elif td.origin | default(value="") == "sharpened" %}
+  <p class="termorigin__line"><span class="termorigin__badge termorigin__badge--sharpened">{{ i18n::t(text="Sharpened here", lang=tlang, config=config) }}</span>{{ i18n::t(text="Named by {credit} in {year}; the definition above is mine.", lang=tlang, config=config) | replace(from="{credit}", to=cr) | replace(from="{year}", to=cyear) | safe }}{% if fu %} {{ i18n::t(text="First used here in {page} on {date}.", lang=tlang, config=config) | replace(from="{page}", to=fu_link) | replace(from="{date}", to=fu_date) | safe }}{% endif %}</p>
+  {%- elif td.origin | default(value="") == "adopted" %}
+  <p class="termorigin__line"><span class="termorigin__badge termorigin__badge--adopted">{{ i18n::t(text="Adopted", lang=tlang, config=config) }}</span>{{ i18n::t(text="A term from {credit} ({year}), used here as they meant it.", lang=tlang, config=config) | replace(from="{credit}", to=cr) | replace(from="{year}", to=cyear) | safe }}{% if fu %} {{ i18n::t(text="First used here in {page} on {date}.", lang=tlang, config=config) | replace(from="{page}", to=fu_link) | replace(from="{date}", to=fu_date) | safe }}{% endif %}</p>
+  {%- endif %}
+  {%- if td.aliases %}{% set aka = td.aliases | join(sep=", ") %}
+  <p class="termorigin__line termorigin__aka">{{ i18n::t(text="Also called {aliases}.", lang=tlang, config=config) | replace(from="{aliases}", to=aka) }}</p>
+  {%- endif %}
+  {%- if dp %}
+  <p class="termorigin__line termorigin__read"><a class="termorigin__readlink" href="{{ dp.permalink | safe }}">{{ i18n::t(text="Read the full explanation", lang=tlang, config=config) }}: {{ dp.title }} →</a></p>
+  {%- endif %}
+</div>

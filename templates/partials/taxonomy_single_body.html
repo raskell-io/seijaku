@@ -12,6 +12,7 @@
   <p class="pagehead__eyebrow"><a href="{{ i18n::url(path="/" ~ taxonomy.name ~ "/", lang=tlang, base=config.default_language) | safe }}">{% if taxonomy.name == "tags" %}{{ i18n::t(text="Topics", lang=tlang, config=config) }}{% else %}{{ i18n::t(text=taxonomy.name | capitalize, lang=tlang, config=config) }}{% endif %}</a>{% if td %} · {{ i18n::t(text=td.kind | capitalize, lang=tlang, config=config) }}{% endif %}</p>
   <h1 class="pagehead__title">{{ i18n::t(text=pretty, lang=tlang, config=config) }}</h1>
   <p class="pagehead__deck">{% if td %}{{ i18n::topic(slug=term.slug, field="description", fallback=td.description, lang=tlang, base=config.default_language) }}{% elif tdescs and term.slug in tdescs %}{{ i18n::t(text=tdescs[term.slug], lang=tlang, config=config) }}{% else %}{{ term.pages | length }} {% if term.pages | length == 1 %}{{ i18n::t(text="entry", lang=tlang, config=config) }}{% else %}{{ i18n::t(text="entries", lang=tlang, config=config) }}{% endif %} {{ i18n::t(text="filed under", lang=tlang, config=config) }} “{{ pretty }}”.{% endif %}</p>
+  {%- if td and (td.origin or td.page) %}{% set term_slug = term.slug %}{% include "partials/term_origin.html" %}{% endif %}
   {%- if td %}
   {%- set_global narrower = [] %}{% for slug, other in tagdata %}{% if other.broader and term.slug in other.broader %}{% set_global narrower = narrower | concat(with=slug) %}{% endif %}{% endfor %}
   {%- set tags_tax = get_taxonomy(kind="tags") %}{% set_global used = [] %}{% for t in tags_tax.items %}{% set_global used = used | concat(with=t.slug) %}{% endfor %}

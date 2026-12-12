@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% import "macros/i18n.html" as i18n %}
+{#- The lexicon: the terms of the topic vocabulary, a concept with a history, grouped by where each comes from.
+    A term is a topic in the vocabulary file (config.extra.seijaku.tag_data) with `origin`:
+      coined     named on this site first
+      sharpened  named by someone else, defined here in the site's own words
+      adopted    someone else's term, used as they meant it
+    Each entry shows the name, other names, the definition (in the page's language where the vocabulary has a
+    translation), its history (partials/term_origin.html), and how many pages are filed under it.
+    Front matter: template = "lexicon.html"; the page body is the introduction, shown under the header.
+    A translated page (lexicon.<code>.md) uses the same template. -#}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block content %}
+{%- set tlang = lang | default(value=config.default_language) %}
+{%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
+{%- set tags_tax = get_taxonomy(kind="tags", lang=config.default_language, required=false) %}
+{%- set_global counts = [] %}{% set_global used = [] %}
+{%- if tags_tax %}{% for t in tags_tax.items %}{% set_global used = used | concat(with=t.slug) %}{% endfor %}{% endif %}
+{%- set groups = ["coined", "sharpened", "adopted"] %}
+{%- set heads = ["Coined here", "Sharpened here", "Adopted"] %}
+{%- set decks = ["Terms I named. Each was searched for before it was called mine, and no earlier use in this sense turned up.", "Terms someone else named, which I use with a definition of my own. The credit goes to whoever named them.", "Terms from others that I use as they meant them, with where they come from."] %}
+{%- set_global total = 0 %}{% set_global sizes = [] %}
+{%- for g in groups %}{% set_global n = 0 %}{% if tagdata %}{% for slug, td in tagdata %}{% if td.origin | default(value="") == g %}{% set_global n = n + 1 %}{% endif %}{% endfor %}{% endif %}{% set_global sizes = sizes | concat(with=n) %}{% set_global total = total + n %}{% endfor %}
+<header class="pagehead">
+  <p class="pagehead__eyebrow"><a href="{{ i18n::url(path="/tags/", lang=tlang, base=config.default_language) | safe }}">{{ i18n::t(text="Topics", lang=tlang, config=config) }}</a> · {% set ntpl = i18n::t(text="{n} terms", lang=tlang, config=config) %}{{ ntpl | replace(from="{n}", to=total | as_str) }}{% set lp = page %}{% set lhere = tlang %}{% include "partials/lang_squares.html" %}</p>
+  <h1 class="pagehead__title">{{ page.title }}</h1>
+  {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{% endif %}
+</header>
+{%- if page.content %}<div class="prose lexicon__intro">{{ page.content | safe }}</div>{% endif %}
+{%- if total == 0 %}
+<p class="lexicon__empty">{{ i18n::t(text="No terms yet.", lang=tlang, config=config) }}</p>
+{%- else %}
+<ul class="lexicon__toc">
+  {%- for g in groups %}{% if sizes[loop.index0] > 0 %}
+  <li><a href="#{{ g }}">{{ i18n::t(text=heads[loop.index0], lang=tlang, config=config) }}<small>{{ sizes[loop.index0] }}</small></a></li>
+  {%- endif %}{% endfor %}
+</ul>
+{%- for g in groups %}{% if sizes[loop.index0] > 0 %}
+<section class="lexicon__group" id="{{ g }}" aria-labelledby="{{ g }}-head">
+  <h2 class="lexicon__grouphead" id="{{ g }}-head">{{ i18n::t(text=heads[loop.index0], lang=tlang, config=config) }}</h2>
+  <p class="lexicon__groupdeck">{{ i18n::t(text=decks[loop.index0], lang=tlang, config=config) }}</p>
+  {%- set_global slugs = [] %}{% for slug, td in tagdata %}{% if td.origin | default(value="") == g %}{% set_global slugs = slugs | concat(with=slug) %}{% endif %}{% endfor %}
+  {%- for slug in slugs | sort %}{% set td = tagdata[slug] %}{% set rused = slug in used %}
+  {%- set turl = i18n::topic_url(slug=slug, lang=tlang, base=config.default_language, used=rused) %}
+  <article class="lexicon__entry" id="{{ slug }}">
+    <h3 class="lexicon__name"><a href="{{ turl | safe }}">{{ i18n::topic(slug=slug, field="name", fallback=td.name, lang=tlang, base=config.default_language) }}</a></h3>
+    <p class="lexicon__def">{{ i18n::topic(slug=slug, field="description", fallback=td.description, lang=tlang, base=config.default_language) }}</p>
+    {%- include "partials/term_origin.html" %}
+    {%- if rused %}{% set tterm = get_taxonomy_term(kind="tags", term=slug, lang=config.default_language, required=false) %}{% if tterm %}
+    <p class="lexicon__count"><a href="{{ turl | safe }}">{% set n = tterm.pages | length %}{% if n == 1 %}{{ i18n::t(text="1 page filed under it", lang=tlang, config=config) }}{% else %}{% set ptpl = i18n::t(text="{n} pages filed under it", lang=tlang, config=config) %}{{ ptpl | replace(from="{n}", to=n | as_str) }}{% endif %}</a></p>
+    {%- endif %}{% endif %}
+  </article>
+  {%- endfor %}
+</section>
+{%- endif %}{% endfor %}
+{%- endif %}
+{% endblock content %}
