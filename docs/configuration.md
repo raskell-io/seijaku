@@ -124,6 +124,9 @@ described in [templates.md](templates.md#searchhtml).
 | `mcp_url` | URL | unset | Adds an MCP server to the "For agents" list under the map. |
 | `portraits` | path (folder) | unset | A folder holding `<slug of a name>.avif`; a person node on the map with a matching file carries it as its picture. |
 | `categories_descriptions` | table `{ slug = "..." }` | unset | One line per category, used on category pages, their social card data, and category nodes on the map. |
+| `categories_images` | table `{ slug = "path" }` | unset | A picture for a category's node on the map, a path under `static/` (square, about 80x80), drawn round in the tritone like a portrait: a self-portrait category can carry the author's face. |
+| `map_nodes` | array of `{ id, label, role, url, meta, desc, image, aliases }` | unset | Extra people on the map, such as the site's author or a mascot: each becomes a person node `u:<id>` that the map's search finds by its label or one of its `aliases` (other names it goes by, such as the site's name), with `role` on its card (a label, translated like the others), `url` (an `@/` path or a URL) to open, and `image` (a path under `static/`) drawn round. Skipped when a person of the same name is already on the map. |
+| `map_links` | array of `[subject, object, relation]` | unset | Links for those nodes, by node id (`c:self-portrait`, `u:<id>`, `a:<page path>`); the relation should be one the map's data documents. |
 | `<taxonomy>_descriptions` | table `{ slug = "..." }` | unset | The same for any other taxonomy, such as `series_descriptions`. |
 | `<taxonomy>_deck` | string | "Everything on the site, filed by subject. Pick a topic to follow the thread." | The deck of a taxonomy index without a vocabulary, such as `series_deck`. |
 

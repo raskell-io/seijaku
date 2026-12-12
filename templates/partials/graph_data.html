@@ -79,7 +79,8 @@
 {"id":"s:{{ s.slug }}","kind":"series","label":{{ s.name | replace(from="-", to=" ") | title | json_encode | safe }},"url":{{ s.permalink | json_encode | safe }},"meta":"{{ s.pages | length }} parts","desc":""},
 {%- endfor %}{% endif %}
 {%- if categories %}{% for c in categories.items %}
-{"id":"c:{{ c.slug }}","kind":"category","label":{{ i18n::t(text=c.name | replace(from="-", to=" ") | title, lang=config.default_language, config=config) | json_encode | safe }},"url":{{ c.permalink | json_encode | safe }},"meta":"{{ c.pages | length }} {% if c.pages | length == 1 %}entry{% else %}entries{% endif %}","desc":{% if cdescs and c.slug in cdescs %}{{ cdescs[c.slug] | json_encode | safe }}{% else %}""{% endif %}},
+{%- set cimg = "" %}{% if config.extra.seijaku.categories_images and c.slug in config.extra.seijaku.categories_images %}{% set cimg = get_url(path=config.extra.seijaku.categories_images[c.slug]) %}{% endif %}
+{"id":"c:{{ c.slug }}","kind":"category","label":{{ i18n::t(text=c.name | replace(from="-", to=" ") | title, lang=config.default_language, config=config) | json_encode | safe }},"url":{{ c.permalink | json_encode | safe }},"meta":"{{ c.pages | length }} {% if c.pages | length == 1 %}entry{% else %}entries{% endif %}","desc":{% if cdescs and c.slug in cdescs %}{{ cdescs[c.slug] | json_encode | safe }}{% else %}""{% endif %}{% if cimg %},"image":{{ cimg | json_encode | safe }}{% endif %}},
 {%- endfor %}{% endif %}
 {%- for p in projects %}{% set pslug = pslugs[loop.index0] %}
 {"id":"p:{{ pslug }}","kind":"project","label":{{ p.title | json_encode | safe }},"url":{% if p.links %}{{ p.links[0].url | json_encode | safe }}{% else %}""{% endif %},"meta":"Project","desc":{{ p.description | default(value="") | truncate(length=180) | json_encode | safe }},"slug":"{{ pslug }}"{% if p.status %},"status":{{ p.status | json_encode | safe }}{% endif %}},
@@ -98,6 +99,12 @@
 {%- set phost = pr.url | replace(from="https://", to="") | replace(from="http://", to="") | replace(from="www.", to="") | trim_end_matches(pat="/") %}{% set pkind = pr.kind | default(value="site") | capitalize %}{% if g_tr %}{% set pkind = i18n::t(text=pkind, lang=lang, config=config) %}{% endif %}{% set pmeta2 = pkind ~ " · " ~ phost %}
 {"id":"u:{{ pr.name | slugify }}","kind":"author","peer":true,"label":{{ pr.name | json_encode | safe }},"url":{{ pr.url | json_encode | safe }},"meta":{{ pmeta2 | json_encode | safe }},"desc":{{ pr.note | default(value="") | json_encode | safe }},"works":0{% if pr.feed %},"feed":{{ pr.feed | json_encode | safe }}{% endif %}{% if pimg %},"image":{{ pimg | json_encode | safe }}{% endif %}},
 {%- endif %}{% endfor %}
+{#- Extra people on the map from config.extra.seijaku.map_nodes: the author of the site, a mascot. Each is a person
+    node (u:<id>) with a role shown on its card, a page it opens, and a picture; the links are listed in map_links. -#}
+{%- if config.extra.seijaku.map_nodes %}{% for xn in config.extra.seijaku.map_nodes %}{% if xn.label not in authors %}
+{%- set xurl = xn.url | default(value="") %}{% if xurl is starting_with("@/") %}{% set xurl = get_url(path=xurl) %}{% endif %}
+{"id":"u:{{ xn.id }}","kind":"author","role":{{ xn.role | default(value="Person") | json_encode | safe }},"label":{{ xn.label | json_encode | safe }},"url":{{ xurl | json_encode | safe }},"meta":{{ xn.meta | default(value="") | json_encode | safe }},"desc":{{ xn.desc | default(value="") | json_encode | safe }},"works":0{% if xn.aliases %},"aliases":{{ xn.aliases | json_encode | safe }}{% endif %}{% if xn.image %},"image":{{ get_url(path=xn.image) | json_encode | safe }}{% endif %}},
+{%- endif %}{% endfor %}{% endif %}
 {#- A photo from the gallery opens at its place on the gallery page. -#}
 {%- for ph in photos %}{% if ph.taken | length == 4 %}{% set phwhen = ph.taken %}{% else %}{% set phmonth = ph.taken ~ "-01" %}{% set phwhen = phmonth | date(format="%B %Y") %}{% endif %}{% if ph.place %}{% set phmeta = ph.place ~ " · " ~ phwhen %}{% else %}{% set phmeta = phwhen %}{% endif %}{% set phurl = galbase ~ "#" ~ ph.id %}
 {"id":"g:{{ ph.id }}","kind":"photo","label":{{ ph.alt | truncate(length=70) | json_encode | safe }},"url":{{ phurl | json_encode | safe }},"meta":{{ phmeta | json_encode | safe }},"desc":{{ ph.caption | json_encode | safe }},"image":{{ get_url(path=ph.file) | json_encode | safe }},"taken":{{ ph.taken | json_encode | safe }}{% if ph.place %},"place":{{ ph.place | json_encode | safe }}{% endif %}},
@@ -121,6 +128,7 @@ null],"links":[
 {%- endfor %}{% endif %}
 {%- if series %}{% for s in series.items %}{% for a in s.pages %}["a:{{ a.path | safe }}","s:{{ s.slug }}","part_of"],{% endfor %}{% endfor %}{% endif %}
 {%- if categories %}{% for c in categories.items %}{% for a in c.pages %}["a:{{ a.path | safe }}","c:{{ c.slug }}","in_category"],{% endfor %}{% endfor %}{% endif %}
+{%- if config.extra.seijaku.map_links %}{% for xl in config.extra.seijaku.map_links %}[{{ xl[0] | json_encode | safe }},{{ xl[1] | json_encode | safe }},{{ xl[2] | json_encode | safe }}],{% endfor %}{% endif %}
 {#- Page to page: the body links to the other page (articles and notes alike). -#}
 {%- for a in gpages %}{% for b in gpages %}{% if a.path != b.path and a.content is containing(b.path) %}["a:{{ a.path | safe }}","a:{{ b.path | safe }}","links_to"],{% endif %}{% endfor %}{% endfor %}
 {#- Page to project: the body links to one of the project's URLs, or names it (names under five letters are too ambiguous). -#}
