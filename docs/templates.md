@@ -401,7 +401,12 @@ Each entry opens for its `take`, who it fits, `security`, evidence (links to the
 (the [XFN](https://gmpg.org/xfn/11) relation, written into the link's `rel`), `since` (a year), and `draft`. Each card
 has a portrait from `portraits` (else initials, in the grade filter), the name linked to the site, what kind of site
 it is, the host, the feed, the note, and the topics. An entry with `draft = true` appears only under `zola serve`,
-marked as a draft. The eyebrow counts the peers and links `peers_opml` when it is set. The page body is an
+marked as a draft. The eyebrow counts the peers and links `peers_opml` when it is set. With `list = "bookmarks"` under
+`[extra]`, the same template lists the bookmarks from `bookmarks_data` (`[[bookmarks]]`, the same fields without `xfn`):
+sites read without knowing the people behind them, drawn as bookmarks rather than profiles: a ribbon, the site's own
+icon in a round badge (`icon`, a path under `static/`; else the first letter), and the name and address as one link.
+Their eyebrow links `bookmarks_opml`, and with `bookmarks` set they
+are nodes on the map like peers, with `"bookmark": true` (the card says Bookmark). The page body is an
 introduction. With `peers` set, each peer is also a person node on the map (`kind` "author", `"peer": true`, opening
 their site) joined to their topics with `about`.
 

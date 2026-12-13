@@ -19,3 +19,25 @@
 .peer__topics span { padding: 0.15rem 0.55rem; border-radius: 100px; border: 1px dashed var(--line); color: var(--muted); font-size: 0.75rem; }
 .peer__topics a:hover { border-color: var(--ink); }
 @media (max-width: 30rem) { .peer { grid-template-columns: 2.75rem minmax(0, 1fr); gap: 0.85rem; padding: 1rem; } .peer__face { width: 2.75rem; height: 2.75rem; } }
+
+// Bookmarks (peers.html with list = "bookmarks"): a bookmark rather than a profile. A ribbon hangs from the top edge,
+// the site's own icon sits in a round badge on a light disc (so a dark mark stays visible in dark mode), and the name
+// and address are one link, like an entry in a bookmarks bar.
+.peers__list--marks { gap: 1rem; }
+.bmark { position: relative; display: grid; gap: 0.6rem; padding: 1.15rem 3.25rem 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 0.9rem 0.9rem 0.9rem 0.25rem; background: linear-gradient(135deg, var(--tint-bar), transparent 70%), var(--paper); }
+.bmark--draft { outline: 1px dashed var(--line-strong); outline-offset: -1px; }
+.bmark__ribbon { position: absolute; top: -1px; right: 1.25rem; width: 1.1rem; height: 2.4rem; background: #efd093; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); }
+.bmark__link { display: flex; align-items: center; gap: 0.9rem; color: inherit; text-decoration: none; min-width: 0; }
+.bmark__badge { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: #f7f5ec; box-shadow: 0 0 0 1px var(--line-strong), 0 0 0 4px var(--paper), 0 0 0 5px var(--line); color: #1d2421; font: 600 1.05rem/1 var(--font-mono); overflow: hidden; }
+.bmark__badge img { width: 62%; height: 62%; object-fit: contain; }
+.bmark__title { display: grid; gap: 0.1rem; min-width: 0; }
+.bmark__name { margin: 0; font-size: clamp(1.05rem, 1.4vw, 1.15rem); font-weight: 500; letter-spacing: -0.01em; }
+.bmark__url { color: var(--muted); font: 0.78rem/1.4 var(--font-mono); overflow-wrap: anywhere; }
+.bmark__link:hover .bmark__name { text-decoration: underline; text-underline-offset: 0.2em; }
+.bmark__link:hover .bmark__badge { box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--paper), 0 0 0 5px var(--line-strong); }
+.bmark__note { margin: 0; line-height: 1.55; }
+.bmark__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; margin: 0; padding-top: 0.6rem; border-top: 1px dashed var(--line); }
+.bmark__meta { color: var(--muted); font: 0.75rem/1.5 var(--font-mono); }
+.bmark__meta a { color: inherit; }
+.bmark__topics { margin: 0; }
+@media (max-width: 30rem) { .bmark { padding: 1rem 2.75rem 1rem 1rem; } .bmark__ribbon { right: 0.9rem; } .bmark__badge { width: 2.6rem; height: 2.6rem; } }

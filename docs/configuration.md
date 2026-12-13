@@ -144,6 +144,9 @@ described in [templates.md](templates.md#searchhtml).
 | `peers_data` | path from the site root | `"data/peers.toml"` | People with a site of their own (see [templates.md](templates.md#peershtml)). |
 | `peers` | internal link | `""` | The page that uses `peers.html`. Brings the peers onto the map as person nodes; while the page's file contains `draft = true`, they stay off the map except under `zola serve`. |
 | `peers_opml` | path from the site root | `""` | An OPML file of the peers' feeds, linked from the page's eyebrow when set (the site writes it). |
+| `bookmarks_data` | path from the site root | `"data/bookmarks.toml"` | Sites read without knowing the people behind them, shown by `peers.html` with `list = "bookmarks"`. |
+| `bookmarks` | internal link | `""` | The bookmarks page. Brings the bookmarks onto the map, under the same draft rules as `peers`. |
+| `bookmarks_opml` | path from the site root | `""` | An OPML file of the bookmarks' feeds, linked from that page's eyebrow when set. |
 
 Datasets need no key of their own: a section named `data` in `graph_sections` is enough (see
 [templates.md](templates.md#datasetshtml-and-datasethtml)).
