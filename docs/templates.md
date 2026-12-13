@@ -400,7 +400,7 @@ Each entry opens for its `take`, who it fits, `security`, evidence (links to the
 `name`, `url`, `feed`, `kind` (`garden`, `blog`, or `site`), `topics`, `note` (one line, inline Markdown), `xfn`
 (the [XFN](https://gmpg.org/xfn/11) relation, written into the link's `rel`), `since` (a year), and `draft`. Each card
 has a portrait from `portraits` (else initials, in the grade filter), the name linked to the site, what kind of site
-it is, the host, the feed, the note, and the topics. An entry with `draft = true` appears only under `zola serve`,
+it is (the kind `site` is labelled Website, since a site's own "Site" label often means this site), the host, the feed, the note, and the topics. An entry with `draft = true` appears only under `zola serve`,
 marked as a draft. The eyebrow counts the peers and links `peers_opml` when it is set. With `list = "bookmarks"` under
 `[extra]`, the same template lists the bookmarks from `bookmarks_data` (`[[bookmarks]]`, the same fields without `xfn`):
 sites read without knowing the people behind them, drawn as bookmarks rather than profiles: a ribbon, the site's own
