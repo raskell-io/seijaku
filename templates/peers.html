@@ -9,7 +9,11 @@
     instead (bookmarks_data, default data/bookmarks.toml, [[bookmarks]]: sites read without knowing the people behind
     them; no XFN relation on their links), and the eyebrow counts bookmarks and links bookmarks_opml. A bookmark is drawn
     as a bookmark, not a profile: a ribbon, the site's own icon in a round badge (icon, a path under static/; else the
-    first letter), its name and address as one link, then its kind, feed, note, and topics. -#}
+    first letter), its name and address as one link, then its kind, feed, note, and topics.
+    Newest entries first (the order of the data file, reversed). Filters (partials/facets.html) by topic, rolled up
+    to domains, by kind, and on the peers page by XFN relation, plus a find box; `facets` under [extra] overrides the
+    list, the bar shows once there are `facets_min` entries (default 6), and a row folds after eight chips. A toolbar sorts newest first or A to Z
+    (?sort=name) and opens a random site among those shown. Without JavaScript the list is complete and unfiltered. -#}
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block content %}
@@ -20,6 +24,7 @@
 {%- set preview = config.mode | default(value="build") == "serve" %}
 {%- set_global shown = [] %}
 {%- for p in entries %}{% if not p.draft or preview %}{% set_global shown = shown | concat(with=p) %}{% endif %}{% endfor %}
+{%- set shown = shown | reverse %}
 {%- set taxo = get_taxonomy(kind="tags", lang=config.default_language, required=false) %}
 {%- set_global tslugs = [] %}{% if taxo %}{% for t in taxo.items %}{% set_global tslugs = tslugs | concat(with=t.slug) %}{% endfor %}{% endif %}
 {%- set dir = config.extra.seijaku.portraits | default(value="images/people") %}
@@ -31,12 +36,25 @@
 </header>
 <div class="peers">
   {%- if page.content %}<div class="peers__intro prose">{{ page.content | safe }}</div>{%- endif %}
+  {%- if marks %}{% set facet_list = page.extra.facets | default(value=["topic", "kind"]) %}{% else %}{% set facet_list = page.extra.facets | default(value=["topic", "kind", "relation"]) %}{% endif %}
+  {%- set facet_items = ".peers__list > li" %}{% set facet_search = true %}{% set facet_min = page.extra.facets_min | default(value=6) %}{% set facet_more = 8 %}
+  {%- include "partials/facets.html" %}
+  {%- if shown | length >= facet_min %}
+  <div class="peers__tools" hidden>
+    <span class="peers__sort" role="group" aria-label="{{ i18n::t(text="Sort", lang=lang, config=config) }}">
+      <button type="button" class="peers__sortbtn" data-sort="added" aria-pressed="true">{{ i18n::t(text="Recently added", lang=lang, config=config) }}</button>
+      <button type="button" class="peers__sortbtn" data-sort="name" aria-pressed="false">{{ i18n::t(text="A to Z", lang=lang, config=config) }}</button>
+    </span>
+    <button type="button" class="peers__random">{{ i18n::t(text="Surprise me", lang=lang, config=config) }}<span aria-hidden="true"> ↗</span></button>
+  </div>
+  {%- endif %}
   <ul class="peers__list{% if marks %} peers__list--marks{% endif %}">
   {%- for p in shown %}
     {%- set pslug = p.name | slugify %}{% set src = dir ~ "/" ~ pslug ~ ".avif" %}{% set meta = get_image_metadata(path="static/" ~ src, allow_missing=true) %}
     {%- set host = p.url | replace(from="https://", to="") | replace(from="http://", to="") | replace(from="www.", to="") | trim_end_matches(pat="/") %}
     {%- if marks %}
-    <li class="bmark{% if p.draft %} mark--draft{% endif %}" id="{{ p.id }}">
+    {%- set rtags = p.topics | default(value=[]) %}
+    <li class="bmark{% if p.draft %} mark--draft{% endif %}" id="{{ p.id }}" data-name="{{ p.name }}" data-url="{{ p.url }}" data-kind="{{ p.kind | default(value="site") }}" data-topic="{% include "partials/topic_rollup.html" %}" data-search="{{ p.id }} {{ rtags | join(sep=" ") }}">
       <span class="bmark__ribbon" aria-hidden="true"></span>
       <a class="bmark__link" href="{{ p.url | safe }}" target="_blank" rel="noopener">
         <span class="bmark__badge" aria-hidden="true">{% if p.icon %}<img src="{{ get_url(path=p.icon) | safe }}" alt="" width="40" height="40" loading="lazy" decoding="async">{% else %}{% set words = p.name | split(pat=" ") %}{{ words | first | truncate(length=1, end="") | upper }}{% endif %}</span>
@@ -52,7 +70,8 @@
       </p>
     </li>
     {%- else %}
-    <li class="peer{% if p.draft %} peer--draft{% endif %}" id="{{ p.id }}">
+    {%- set rtags = p.topics | default(value=[]) %}
+    <li class="peer{% if p.draft %} peer--draft{% endif %}" id="{{ p.id }}" data-name="{{ p.name }}" data-url="{{ p.url }}" data-kind="{{ p.kind | default(value="site") }}" data-relation="{{ p.xfn | default(value="") }}" data-topic="{% include "partials/topic_rollup.html" %}" data-search="{{ p.id }} {{ rtags | join(sep=" ") }}">
       <span class="peer__face" aria-hidden="true">{% if meta %}<img src="{{ get_url(path=src) | safe }}" alt="" width="80" height="80" loading="lazy" decoding="async">{% else %}{% set words = p.name | split(pat=" ") %}{{ words | first | truncate(length=1, end="") | upper }}{{ words | last | truncate(length=1, end="") | upper }}{% endif %}</span>
       <div class="peer__body">
         <h2 class="peer__name"><a href="{{ p.url | safe }}" target="_blank" rel="{% if p.xfn and not marks %}{{ p.xfn }} {% endif %}noopener">{{ p.name }}</a>{% if p.draft %} <span class="peer__draft">{{ i18n::t(text="Draft", lang=lang, config=config) }}</span>{% endif %}</h2>
@@ -67,4 +86,6 @@
   {%- endfor %}
   </ul>
 </div>
+{#- The toolbar: sort (kept in the URL as ?sort=name) and a random pick among the entries the filters leave. -#}
+<script>document.addEventListener("DOMContentLoaded",function(){var bar=document.querySelector(".peers__tools"),list=document.querySelector(".peers__list");if(!bar||!list){return}var items=[].slice.call(list.children);items.forEach(function(li,i){li._i=i});var btns=[].slice.call(bar.querySelectorAll(".peers__sortbtn"));var coll=new Intl.Collator(document.documentElement.lang||undefined,{sensitivity:"base"});function sort(by){var s=items.slice();if(by==="name"){s.sort(function(a,b){return coll.compare(a.dataset.name,b.dataset.name)})}else{s.sort(function(a,b){return a._i-b._i})}s.forEach(function(li){list.appendChild(li)});btns.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.sort===by?"true":"false")});var p=new URLSearchParams(location.search);if(by==="name"){p.set("sort","name")}else{p.delete("sort")}var q=p.toString();history.replaceState(null,"",location.pathname+(q?"?"+q:"")+location.hash)}bar.addEventListener("click",function(e){var b=e.target.closest(".peers__sortbtn");if(b){sort(b.dataset.sort);return}if(e.target.closest(".peers__random")){var open=items.filter(function(li){return!li.hidden});if(!open.length){return}var li=open[Math.floor(Math.random()*open.length)];window.open(li.dataset.url,"_blank","noopener")}});if(new URLSearchParams(location.search).get("sort")==="name"){sort("name")}document.addEventListener("facets:update",function(e){bar.querySelector(".peers__random").disabled=e.detail.shown===0});bar.hidden=false})</script>
 {% endblock content %}

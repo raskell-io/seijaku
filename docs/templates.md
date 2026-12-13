@@ -128,6 +128,15 @@ time, the cover, and links to its chapters.
 | `form` | Reviews (pages with `extra.review`). On topic pages also articles, notes, and talks. |
 | `length` | Under 10, 10 to 20, and over 20 minutes of reading time. |
 | `series` | The terms of the `series` taxonomy. |
+| `kind` | Garden, blog, website: the `kind` of a peer or bookmark. |
+| `relation` | The XFN relation of a peer: friend, colleague, acquaintance, met in person. |
+
+Other templates include the same partial, with variables set before the include: `facet_list`, `facet_items` (the CSS
+selector of the items, each carrying `data-<facet>`; default `.postlist__item`), `facet_search = true` (a find box
+over the items' text, kept as `?find=`), `facet_min` (the fewest items for which the bar shows), and `facet_more`
+(chips a row shows before a "more" toggle). The peers and bookmarks pages use all of them: topic, kind, and relation
+on peers, a find box, at least six entries (`extra.facets_min`), and eight chips a row; `extra.facets` overrides the
+facets. Their toolbar sorts newest first or A to Z (`?sort=name`) and opens a random site among those shown.
 
 One choice per facet, all combined. Counts show what each choice would leave; chips nothing uses are dropped. The
 choice is kept in the URL (`?topic=agents&length=long`), and without JavaScript the bar stays hidden and the list

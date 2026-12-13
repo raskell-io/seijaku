@@ -41,3 +41,21 @@
 .bmark__meta a { color: inherit; }
 .bmark__topics { margin: 0; }
 @media (max-width: 30rem) { .bmark { padding: 1rem 2.75rem 1rem 1rem; } .bmark__ribbon { right: 0.9rem; } .bmark__badge { width: 2.6rem; height: 2.6rem; } }
+
+// The toolbar above the list: two sort buttons as a segmented pair, and a random pick on the right.
+.peers__tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-block: -0.75rem 1.25rem; }
+.peers__tools[hidden] { display: none; }
+.peers__sort { display: inline-flex; border: 1px solid var(--line); border-radius: 100px; padding: 2px; }
+.peers__sortbtn, .peers__random {
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-family: var(--font-mono);
+  font-size: 0.75rem; letter-spacing: 0.04em; cursor: pointer;
+}
+.peers__sortbtn { padding: 0.35rem 0.8rem; border-radius: 100px; transition: background 150ms ease, color 150ms ease; }
+.peers__sortbtn:hover { color: var(--ink); }
+.peers__sortbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.peers__random { padding: 0.35rem 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
+.peers__random:hover { text-decoration-color: currentColor; }
+.peers__random:disabled { opacity: 0.4; cursor: default; }
+.peers__sortbtn:focus-visible, .peers__random:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.peers__list > li[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .peers__sortbtn { transition: none; } }
