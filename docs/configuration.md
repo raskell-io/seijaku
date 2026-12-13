@@ -64,7 +64,8 @@ page templates and the data files they read are in [templates.md](templates.md).
 | `explore` | list of link items | unset | A footer column titled "Index". |
 | `footer_groups` | list of `{ title, items }` | `[]` | More footer columns, each a title and a list of link items. |
 | `social` | list of profile items | unset | The footer column "Elsewhere", the `contact` shortcode, and the `panel(contact=true)` shortcode. See the profile item fields below. |
-| `footer_columns` | list of lists of groups | unset | Lays the footer out column by column: each inner list is one column, top to bottom. A group is `{ title, items = [...] }` or `{ title, social = true }` for the social profiles. When set, `nav`, `explore`, `footer_groups`, and `social` no longer flow into the footer on their own. |
+| `footer_columns` | list of lists of groups | unset | Lays the footer out column by column: each inner list is one column, top to bottom. A group is `{ title, items = [...] }` or `{ title, social = true }` for the social profiles. When set, `nav`, `explore`, `footer_groups`, and `social` no longer flow into the footer on their own. The groups share one grid, so the n-th group of every column starts on the same line. |
+| `footer_social` | `"brand"` | unset | Shows the `social` profiles as a row of round icons under the footer's introduction instead of as a link group; leave the `{ social = true }` group out of `footer_columns` then. |
 | `footer_fx` | string | `""` | `"aurora"` adds slow blooms in the ring colours along the bottom of the footer, paused while the footer is off screen. |
 
 A **profile item** in `social` takes:

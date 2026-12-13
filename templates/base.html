@@ -162,6 +162,16 @@
         {%- elif tagline %}
         <p class="footer__about">{{ tagline }}</p>
         {%- endif %}
+        {#- extra.seijaku.footer_social = "brand": the social profiles as a row of round icons under the introduction,
+            instead of a link group (drop the { social = true } group from footer_columns then). -#}
+        {%- if config.extra.seijaku.footer_social | default(value="") == "brand" %}
+        <ul class="footer__elsewhere" aria-label="{{ i18n::t(text="Elsewhere", lang=here_lang, config=config) }}">
+          {%- for item in config.extra.seijaku.social | default(value=[]) %}{% if item.footer | default(value=true) %}
+          {%- set label = i18n::t(text=item.name, lang=here_lang, config=config) %}
+          <li><a href="{{ item.url | safe }}" rel="{{ item.rel | default(value='me noopener') }}" title="{{ label }}{% if item.handle %} · {{ item.handle }}{% endif %}">{% include "partials/social_icon.html" %}<span class="visually-hidden">{{ label }}</span></a></li>
+          {%- endif %}{% endfor %}
+        </ul>
+        {%- endif %}
         <nav class="youarehere" aria-label="You are here">
           <span class="youarehere__label">{{ i18n::t(text="You are here", lang=here_lang, config=config) }}</span>
           <a href="{{ i18n::url(path="@/_index.md", lang=here_lang) | safe }}">{{ i18n::t(text="Home", lang=here_lang, config=config) }}</a>{% block crumbs %}{% endblock crumbs %}
@@ -169,10 +179,12 @@
       </div>
       {#- extra.seijaku.footer_columns = [[group, group], [group, group], ...]: each inner list is one column, top to
           bottom, so the columns stay balanced by design; a group is { title, items = [{ name, url }] } or
-          { title, social = true }. Without it, the navigation, explore list, footer_groups, and social profiles
+          { title, social = true }. The groups share one grid, so the n-th group of every column starts on the same
+          line. Without it, the navigation, explore list, footer_groups, and social profiles
           flow into columns on their own. -#}
       {%- if config.extra.seijaku.footer_columns | default(value=false) %}
-      <div class="footer__groups footer__groups--cols" style="--footer-cols: {{ config.extra.seijaku.footer_columns | length }}">
+      {%- set_global frows = 1 %}{% for col in config.extra.seijaku.footer_columns %}{% if col | length > frows %}{% set_global frows = col | length %}{% endif %}{% endfor %}
+      <div class="footer__groups footer__groups--cols" style="--footer-cols: {{ config.extra.seijaku.footer_columns | length }}; --footer-rows: {{ frows }}">
         {%- for col in config.extra.seijaku.footer_columns %}
         <div class="footer__col">
           {%- for g in col %}

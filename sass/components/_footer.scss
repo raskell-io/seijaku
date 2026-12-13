@@ -66,6 +66,17 @@
 .footer__about p + p { margin-block-start: 0.85em; }
 .footer__about a { color: inherit; }
 
+// Social profiles under the introduction (footer_social = "brand"): round icons, the name in the title.
+.footer__elsewhere { display: flex; flex-wrap: wrap; gap: 0.55rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.footer__elsewhere a {
+  display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid var(--footer-line); border-radius: 50%;
+  color: var(--footer-ink); transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+.footer__elsewhere a:hover { border-color: var(--footer-muted); background: color-mix(in srgb, var(--footer-ink) 8%, transparent); transform: translateY(-1px); }
+.footer__elsewhere a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.footer__elsewhere .icon { width: 1.05rem; height: 1.05rem; }
+@media (prefers-reduced-motion: reduce) { .footer__elsewhere a { transition: none; } .footer__elsewhere a:hover { transform: none; } }
+
 .youarehere { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 0.5rem; margin-block-start: auto; padding-block-start: 1.5rem; color: var(--footer-muted); font-size: 0.95rem; line-height: 1.5; }
 .youarehere__label { margin-inline-end: 0.35rem; }
 .youarehere__label::after { content: ":"; }
@@ -81,7 +92,10 @@
 .footer__group:last-child { margin-block-end: 0; }
 // Explicit columns (config footer_columns): a grid, each column its groups top to bottom.
 .footer__groups--cols { columns: auto; display: grid; grid-template-columns: repeat(var(--footer-cols, 3), minmax(0, 1fr)); gap: clamp(2.25rem, 4vw, 3.25rem) clamp(1.75rem, 3.5vw, 3.5rem); }
-.footer__col { display: flex; flex-direction: column; gap: clamp(2.25rem, 4vw, 3.25rem); min-width: 0; }
+// The columns dissolve into the grid, filled column by column, so the n-th group of each column shares a row and
+// the headings line up across columns.
+.footer__groups--cols { grid-template-rows: repeat(var(--footer-rows, 2), auto); grid-auto-flow: column; align-items: start; }
+.footer__col { display: contents; }
 .footer__col .footer__group { margin-block-end: 0; }
 .footer__group-title { margin-block-end: 0.35rem; color: var(--footer-muted); font-family: var(--font-mono); font-size: 0.78rem; font-weight: 400; letter-spacing: 0.06em; text-transform: uppercase; }
 .footer__group a { color: inherit; text-decoration: none; }
@@ -130,7 +144,7 @@
   .footer__grid { grid-template-columns: 1fr; gap: 2.5rem; }
   .footer__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   // Two columns on small screens: the groups pair up in reading order (each column's two groups side by side).
-  .footer__groups--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer__groups--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; }
   .footer__col { display: contents; }
   .footer__meta-end { margin-inline-start: 0; }
   // The language switch starts its own line, so its menu can open from the left edge, where it always
