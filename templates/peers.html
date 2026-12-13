@@ -3,7 +3,7 @@
 {#- Peers: people with a site of their own, read from the peers data (config extra.seijaku.peers_data, default
     data/peers.toml; [[peers]] with id, name, url, feed, kind, topics, note, xfn, since, draft). One card per person:
     portrait (extra.seijaku.portraits/<slug of the name>.avif, else initials), name linked to their site with the XFN
-    relation in rel, what kind of site it is, the author's one line, their topics, and their feed. An entry with
+    relation in rel (with noopener; card links open in a new tab), what kind of site it is, the author's one line, their topics, and their feed. An entry with
     draft = true shows only under `zola serve`, marked as a draft. The page body goes above the cards.
     Front matter: template = "peers.html". With list = "bookmarks" under [extra] the same template shows the bookmarks
     instead (bookmarks_data, default data/bookmarks.toml, [[bookmarks]]: sites read without knowing the people behind
@@ -38,7 +38,7 @@
     {%- if marks %}
     <li class="bmark{% if p.draft %} mark--draft{% endif %}" id="{{ p.id }}">
       <span class="bmark__ribbon" aria-hidden="true"></span>
-      <a class="bmark__link" href="{{ p.url | safe }}">
+      <a class="bmark__link" href="{{ p.url | safe }}" target="_blank" rel="noopener">
         <span class="bmark__badge" aria-hidden="true">{% if p.icon %}<img src="{{ get_url(path=p.icon) | safe }}" alt="" width="40" height="40" loading="lazy" decoding="async">{% else %}{% set words = p.name | split(pat=" ") %}{{ words | first | truncate(length=1, end="") | upper }}{% endif %}</span>
         <span class="bmark__title">
           <h2 class="bmark__name">{{ p.name }}{% if p.draft %} <span class="peer__draft">{{ i18n::t(text="Draft", lang=lang, config=config) }}</span>{% endif %}</h2>
@@ -47,7 +47,7 @@
       </a>
       {%- if p.note %}<p class="bmark__note">{{ p.note | markdown(inline=true) | safe }}</p>{% endif %}
       <p class="bmark__foot">
-        <span class="bmark__meta"><span>{% set pk = p.kind | default(value="site") | capitalize %}{% if pk == "Site" %}{% set pk = "Website" %}{% endif %}{{ i18n::t(text=pk, lang=lang, config=config) }}</span>{% if p.since %} · <span>{{ i18n::t(text="read since {year}", lang=lang, config=config) | replace(from="{year}", to=p.since ~ "") }}</span>{% endif %}{% if p.feed %} · <a href="{{ p.feed | safe }}" type="application/rss+xml">{{ i18n::t(text="Feed", lang=lang, config=config) }}</a>{% endif %}</span>
+        <span class="bmark__meta"><span>{% set pk = p.kind | default(value="site") | capitalize %}{% if pk == "Site" %}{% set pk = "Website" %}{% endif %}{{ i18n::t(text=pk, lang=lang, config=config) }}</span>{% if p.since %} · <span>{{ i18n::t(text="read since {year}", lang=lang, config=config) | replace(from="{year}", to=p.since ~ "") }}</span>{% endif %}{% if p.feed %} · <a href="{{ p.feed | safe }}" type="application/rss+xml" target="_blank" rel="noopener">{{ i18n::t(text="Feed", lang=lang, config=config) }}</a>{% endif %}</span>
         {%- if p.topics %}<span class="bmark__topics peer__topics">{% for t in p.topics %}{% if tagdata and t in tagdata %}{% set tname = i18n::topic(slug=t, field="name", fallback=tagdata[t].name, lang=lang, base=config.default_language) | trim %}{% else %}{% set tname = t %}{% endif %}{% if t in tslugs %}<a href="{{ i18n::topic_url(slug=t, lang=lang, base=config.default_language) | trim }}">{{ tname }}</a>{% else %}<span>{{ tname }}</span>{% endif %}{% endfor %}</span>{% endif %}
       </p>
     </li>
@@ -55,8 +55,8 @@
     <li class="peer{% if p.draft %} peer--draft{% endif %}" id="{{ p.id }}">
       <span class="peer__face" aria-hidden="true">{% if meta %}<img src="{{ get_url(path=src) | safe }}" alt="" width="80" height="80" loading="lazy" decoding="async">{% else %}{% set words = p.name | split(pat=" ") %}{{ words | first | truncate(length=1, end="") | upper }}{{ words | last | truncate(length=1, end="") | upper }}{% endif %}</span>
       <div class="peer__body">
-        <h2 class="peer__name"><a href="{{ p.url | safe }}"{% if p.xfn and not marks %} rel="{{ p.xfn }}"{% endif %}>{{ p.name }}</a>{% if p.draft %} <span class="peer__draft">{{ i18n::t(text="Draft", lang=lang, config=config) }}</span>{% endif %}</h2>
-        <p class="peer__meta"><span>{% set pk = p.kind | default(value="site") | capitalize %}{% if pk == "Site" %}{% set pk = "Website" %}{% endif %}{{ i18n::t(text=pk, lang=lang, config=config) }}</span> · <span>{{ host }}</span>{% if p.since %} · <span>{{ i18n::t(text="read since {year}", lang=lang, config=config) | replace(from="{year}", to=p.since ~ "") }}</span>{% endif %}{% if p.feed %} · <a href="{{ p.feed | safe }}" type="application/rss+xml">{{ i18n::t(text="Feed", lang=lang, config=config) }}</a>{% endif %}</p>
+        <h2 class="peer__name"><a href="{{ p.url | safe }}" target="_blank" rel="{% if p.xfn and not marks %}{{ p.xfn }} {% endif %}noopener">{{ p.name }}</a>{% if p.draft %} <span class="peer__draft">{{ i18n::t(text="Draft", lang=lang, config=config) }}</span>{% endif %}</h2>
+        <p class="peer__meta"><span>{% set pk = p.kind | default(value="site") | capitalize %}{% if pk == "Site" %}{% set pk = "Website" %}{% endif %}{{ i18n::t(text=pk, lang=lang, config=config) }}</span> · <span>{{ host }}</span>{% if p.since %} · <span>{{ i18n::t(text="read since {year}", lang=lang, config=config) | replace(from="{year}", to=p.since ~ "") }}</span>{% endif %}{% if p.feed %} · <a href="{{ p.feed | safe }}" type="application/rss+xml" target="_blank" rel="noopener">{{ i18n::t(text="Feed", lang=lang, config=config) }}</a>{% endif %}</p>
         {%- if p.note %}<p class="peer__note">{{ p.note | markdown(inline=true) | safe }}</p>{% endif %}
         {%- if p.topics %}
         <p class="peer__topics">{% for t in p.topics %}{% if tagdata and t in tagdata %}{% set tname = i18n::topic(slug=t, field="name", fallback=tagdata[t].name, lang=lang, base=config.default_language) | trim %}{% else %}{% set tname = t %}{% endif %}{% if t in tslugs %}<a href="{{ i18n::topic_url(slug=t, lang=lang, base=config.default_language) | trim }}">{{ tname }}</a>{% else %}<span>{{ tname }}</span>{% endif %}{% endfor %}</p>
