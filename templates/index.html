@@ -107,7 +107,8 @@
     extra.seijaku.now_title (default "What I am working on"). A block with
     `reading = true` shows what the reading log says is being read (status "reading"), linked to its row
     on the reading page, in a row of its own above the heading, wherever the block sits in the list; `text` is
-    added after it, `name` defaults to "Reading now", and the block is left out while nothing is being read. -#}
+    added after it, `name` defaults to "Reading now", and the block is left out while nothing is being read. The
+    first three books queued after it (status "next") sit beside it as a fan of covers, under "Up next". -#}
 {%- if section.extra.now %}
 <section class="home-now">
   {#- What is being read comes first, as a row of its own above the heading: the heading names the projects. -#}
@@ -135,6 +136,19 @@
       {%- endfor %}
       {%- if item.text %}<p class="nowlist__more">{{ item.text }}</p>{% endif %}
       </div>
+      {#- Up next: the first three of the queue (status "next", top first) as a fan of covers, the next one in front. -#}
+      {%- set rnext = rdata.works | filter(attribute="status", value="next") | slice(end=3) %}
+      {%- if rnext | length > 0 %}
+      <div class="nowlist__next">
+        <div class="nowlist__fan" data-count="{{ rnext | length }}">
+        {%- for w in rnext %}
+          <a class="readlog__cover nowlist__fancard{% if not w.cover %} readlog__cover--tile{% endif %}" data-place="{{ loop.index }}" href="{% if rpage %}{{ rpage_href | safe }}#{{ w.id }}{% else %}#{% endif %}" title="{{ w.title }}, {{ w.author }}" aria-label="{{ w.title }}, {{ w.author }}">
+            {%- if w.cover %}<img src="{{ get_url(path=w.cover, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% else %}<span class="nowlist__fantitle">{{ w.title }}</span>{% endif %}</a>
+        {%- endfor %}
+        </div>
+        <p class="nowlist__nextlabel">{% if rpage %}<a href="{{ rpage_href | safe }}#shelf-next">{{ i18n::t(text="Up next", lang=lang, config=config) }}</a>{% else %}{{ i18n::t(text="Up next", lang=lang, config=config) }}{% endif %}</p>
+      </div>
+      {%- endif %}
     </li>
     </ul>
     {%- endif %}
