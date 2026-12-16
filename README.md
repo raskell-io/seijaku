@@ -195,6 +195,7 @@ taxonomies = [{ name = "tags", feed = true }]
 
 [extra.seijaku]
 main_section = "articles"
+cta = { name = "Start here", url = "@/start-here.md" }   # optional: the navbar button and the home hero's main button
 nav = [
   { name = "Articles", url = "@/articles/_index.md" },
   { name = "About", url = "@/about.md" },
