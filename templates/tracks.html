@@ -4,7 +4,8 @@
     Front matter: template = "tracks.html", and per track
       [[extra.tracks]] title, deck, art (optional picture for its tile), items = [{ path = "articles/x.md", note = "..." }, ...]
     An item is a page (`path`), a work from the reading log (`work`), a project (`project`), or a link (`url` and
-    `title`); see partials/track_card.html. `note` overrides the description. An optional [extra.quick] with
+    `title`); see partials/track_card.html. `note` overrides the description. `image` (a picture under static/)
+    replaces a page's or a project's cover; `brand` (a project slug) lends a page without artwork that project's logo. An optional [extra.quick] with
     title, deck and items draws a row of compact cards above the tracks, for the shortest ways in. An optional
     [extra.gallery] with title, deck and items (pages, `path`) draws a row of wide cards with each page's own
     artwork: the item's `image`, else the page's `og_image`; reviews also show their rating. -#}

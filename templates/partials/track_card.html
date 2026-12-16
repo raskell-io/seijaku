@@ -27,6 +27,7 @@
   {%- if c_art | default(value="") %}
   {%- elif p.extra.cover %}{% set c_cover = p.extra.cover %}
   {%- elif p.extra.review and rdata %}{% set c_rw = rdata.works | filter(attribute="id", value=p.extra.review) %}{% if c_rw | length > 0 %}{% set c_book = c_rw[0].cover | default(value="") %}{% endif %}{% endif %}
+  {%- if not c_art and not c_cover and not c_book | default(value="") and item.brand %}{% set c_bp = load_data(path="data/projects/" ~ item.brand ~ ".toml") %}{% set c_logo = c_bp.logo | default(value="") %}{% if c_bp.accents %}{% set c_accent = c_bp.accents | first %}{% endif %}{% endif %}
 {%- elif item.work and rdata %}
   {%- set c_w = rdata.works | filter(attribute="id", value=item.work) | first %}
   {%- set c_kind = c_w.kind %}{% set c_title = c_w.title %}{% set c_book = c_w.cover | default(value="") %}
@@ -35,7 +36,7 @@
   {%- set c_meta = c_w.author %}{% if c_w.year %}{% set c_meta = c_meta ~ " · " ~ c_w.year %}{% endif %}
 {%- elif item.project %}
   {%- set c_p = load_data(path="data/projects/" ~ item.project ~ ".toml") %}
-  {%- set c_kind = "project" %}{% set c_title = c_p.title %}{% set c_logo = c_p.logo | default(value="") %}
+  {%- set c_kind = "project" %}{% set c_title = c_p.title %}{% set c_logo = c_p.logo | default(value="") %}{% set c_art = item.image | default(value="") %}
   {%- if c_p.accents %}{% set c_accent = c_p.accents | first %}{% endif %}
   {%- if not c_note %}{% set c_note = c_p.description %}{% if c_p.i18n and lang in c_p.i18n and c_p.i18n[lang].description %}{% set c_note = c_p.i18n[lang].description %}{% endif %}{% endif %}
   {%- if c_p.links %}{% set c_l = c_p.links | first %}{% set c_href = c_l.url %}{% set c_meta = c_l.name ~ " ↗" %}{% set c_ext = true %}{% endif %}

@@ -59,7 +59,7 @@
 
 // A project shows its logo on a glow of its own brand colour.
 .trackcard__cover--project { display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--accent, #72d7dc) 42%, transparent), transparent 62%), #0b1412; }
-.trackcard__cover--project img { inset: 27% 20%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.4)); }
+.trackcard__cover--project img { inset: auto; top: 25%; left: 20%; width: 60%; height: 50%; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.4)); }
 
 // The shortest ways in: a row of compact cards without covers, above the tracks.
 .quick { margin-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
