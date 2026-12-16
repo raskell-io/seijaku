@@ -101,3 +101,5 @@
 @media (max-width: 64rem) {
   .topnav__end { display: none; }
 }
+// The dialog takes focus itself on touch screens (seijaku-search.js), so the keyboard stays closed; no ring for that.
+#search:focus { outline: none; }

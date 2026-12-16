@@ -1,14 +1,5 @@
 // Reading tracks (template tracks.html): numbered chapters of cover cards.
 .tracks-toc { margin-block: calc(clamp(3rem, 6vw, 5rem) * -0.4) clamp(3rem, 6vw, 5rem); }
-.tracks-toc ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 0.75rem; }
-.tracks-toc a {
-  display: flex; align-items: baseline; gap: 0.9rem; height: 100%;
-  padding: 1rem 1.25rem; border-radius: 1rem; background: var(--tint-bar);
-  color: var(--ink); font-size: 1.05rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none;
-  transition: background 150ms ease, transform 150ms ease;
-}
-.tracks-toc a:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); transform: translateY(-1px); }
-.tracks-toc a span { color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
 .tracks-toc__map { margin: 1rem 0 0; color: var(--muted); font-size: 0.95rem; }
 .tracks-toc__map a { display: inline; padding: 0; background: none; font-size: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.18em; }
 .tracks-toc__map a:hover { background: none; transform: none; text-decoration-color: currentColor; }
@@ -59,14 +50,16 @@
 
 // A work from the reading log stands upright on the dark cover, in the site's tritone until hovered.
 .trackcard__cover--book { display: grid; place-items: center; background: radial-gradient(circle at 75% 25%, rgba(233, 189, 112, 0.16), transparent 50%), #0b1412; }
-.trackcard__book { position: relative; height: 84%; aspect-ratio: 2 / 3; border-radius: 0.2rem; overflow: hidden; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1); }
+// The book and the logo are placed by insets, not by a percentage height inside the grid: iOS Safari can give a lazy
+// image in such a box no size at all, and then never loads it. The cover is 2:1, so 28% wide by 84% high is 2:3.
+.trackcard__book { position: absolute; top: 8%; left: 36%; width: 28%; height: 84%; border-radius: 0.2rem; overflow: hidden; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); transition: transform 400ms cubic-bezier(0.4, 0, 0.2, 1); }
 .trackcard__cover--book .trackcard__book img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .trackcard__link:hover .trackcard__cover--book img { transform: none; }
 .trackcard__link:hover .trackcard__book { transform: translateY(-3px) rotate(-1.5deg); }
 
 // A project shows its logo on a glow of its own brand colour.
 .trackcard__cover--project { display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--accent, #72d7dc) 42%, transparent), transparent 62%), #0b1412; }
-.trackcard__cover--project img { position: static; width: auto; height: 46%; max-width: 60%; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.4)); }
+.trackcard__cover--project img { inset: 27% 20%; width: auto; height: auto; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.4)); }
 
 // The shortest ways in: a row of compact cards without covers, above the tracks.
 .quick { margin-block: clamp(2.5rem, 5vw, 4rem) clamp(2rem, 4vw, 3rem); }
@@ -84,11 +77,16 @@
 .trackcard__cover--art img { object-fit: cover; }
 .trackcard__media { display: block; }
 
-.trackcard--compact .trackcard__body { padding: 1.1rem 1.2rem 1.2rem; gap: 0.45rem; }
-.trackcard--compact .trackcard__title { font-size: clamp(1.1rem, 1.4vw, 1.25rem); }
-.trackcard--compact .trackcard__note { font-size: 0.93rem; }
+// Compact cards are set like tiles (components/_blocks.scss): the same padding, title, and text sizes.
+.trackcard--compact .trackcard__link { border-radius: 1rem; }
+.trackcard--compact .trackcard__body { padding: 1.15rem 1.25rem 1.3rem; gap: 0.35rem; }
+.trackcard--compact .trackcard__title { font-size: 1.08rem; font-weight: 500; letter-spacing: -0.015em; line-height: 1.25; }
+.trackcard--compact .trackcard__note { font-size: 0.98rem; line-height: 1.45; }
 
 @media (prefers-reduced-motion: reduce) {
   .trackcard__link, .trackcard__cover img, .trackcard__grade, .trackcard__book { transition: none !important; }
   .trackcard__link:hover { transform: none; }
 }
+// The table of contents of the tracks is a grid of tiles, two across as on an About page, one on a phone.
+.tracks-toc .tiles > ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 40rem) { .tracks-toc .tiles > ol { grid-template-columns: minmax(0, 1fr); } }

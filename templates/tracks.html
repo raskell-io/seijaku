@@ -2,7 +2,7 @@
 {% import "macros/i18n.html" as i18n %}{% import "macros/icons.html" as icons %}
 {#- Curated reading tracks: numbered chapters of cover cards.
     Front matter: template = "tracks.html", and per track
-      [[extra.tracks]] title, deck, items = [{ path = "articles/x.md", note = "..." }, ...]
+      [[extra.tracks]] title, deck, art (optional picture for its tile), items = [{ path = "articles/x.md", note = "..." }, ...]
     An item is a page (`path`), a work from the reading log (`work`), a project (`project`), or a link (`url` and
     `title`); see partials/track_card.html. `note` overrides the description. An optional [extra.quick] with
     title, deck and items draws a row of compact cards above the tracks, for the shortest ways in. An optional
@@ -53,11 +53,16 @@
 
 {%- if tracks | length > 1 %}
 <nav class="tracks-toc" aria-label="{{ i18n::t(text="Tracks", lang=lang, config=config) }}">
+  {#- The table of contents is a grid of tiles (shortcodes/tiles.html): numbered, with the track's deck as its text
+      and, when the track sets `art` (a path under static/), a round picture on the right; the whole tile links to
+      the track. -#}
+  <div class="tiles tiles--2">
   <ol>
     {%- for t in tracks %}
-    <li><a href="#track-{{ loop.index }}"><span>{% if loop.index < 10 %}0{% endif %}{{ loop.index }}</span>{{ t.title }}</a></li>
+    <li>{% if t.art %}<img class="tile-art" src="{{ get_url(path=t.art) | safe }}" alt="" width="320" height="320" loading="lazy" decoding="async">{% endif %}<strong><a href="#track-{{ loop.index }}">{{ t.title }}</a></strong>{% if t.deck %} {{ t.deck }}{% endif %}</li>
     {%- endfor %}
   </ol>
+  </div>
   {%- if config.extra.seijaku.map %}
   {% set map_href = i18n::url(path=config.extra.seijaku.map, lang=lang, base=config.default_language) %}<p class="tracks-toc__map">{{ i18n::t(text="Or wander instead:", lang=lang, config=config) }} <a href="{{ map_href | safe }}">{{ i18n::t(text="explore the map", lang=lang, config=config) }} →</a></p>
   {%- endif %}
