@@ -153,7 +153,7 @@ Seven ideas shape every template. They are written out in full in [docs/philosop
       </ul>
       <h4>Discovery</h4>
       <ul>
-        <li>The map: a typed site graph, with a small local map on every page</li>
+        <li>The map: a typed site graph, with a small local map on every page; a build step can store its layout in the page (<code>#map-layout</code>, from <code>?map-layout</code> in headless Chrome) so it opens settled</li>
         <li>A topic vocabulary with broader topics, definitions, and a page per topic</li>
         <li>One search over pages, works, projects, topics, photos, and cited links</li>
         <li>Series, categories, and curated reading tracks</li>
