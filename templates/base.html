@@ -113,6 +113,8 @@
   {%- if config.extra.seijaku.scheme_toggle %}
   <script>(function(){try{var s=localStorage.getItem("seijaku-scheme");if(s==="light"||s==="dark"){document.documentElement.setAttribute("data-theme",s)}}catch(e){}})();</script>
   {%- endif %}
+  {#- The text face every page sets first; the same URL as in the @font-face (sass/base/_variables.scss), ?v= included. #}
+  <link rel="preload" href="{{ get_url(path="fonts/geist-regular.woff2") | safe }}?v=2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ get_url(path="seijaku.css", cachebust=true) | safe }}">
   {#- Site hook: favicons, structured data, extra stylesheets. Create templates/partials/head_extra.html in the site. #}
   {% include "partials/head_extra.html" ignore missing %}
