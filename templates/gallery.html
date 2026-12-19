@@ -109,7 +109,8 @@
   if (!chips.length) { return; }
   var keys = ["topic", "place", "year"], state = {}, q = new URLSearchParams(location.search);
   items.forEach(function (li) { li._f = {}; keys.forEach(function (k) { li._f[k] = (li.getAttribute("data-" + k) || "").split(/\s+/).filter(Boolean); }); });
-  keys.forEach(function (k) { if (q.get(k)) { state[k] = q.get(k); } });
+  // A value no photo has is ignored, rather than leaving an empty page.
+  keys.forEach(function (k) { var v = q.get(k); if (v && items.some(function (li) { return li._f[k].indexOf(v) >= 0; })) { state[k] = v; } });
   function fits(li, skip) { for (var k in state) { if (k !== skip && li._f[k].indexOf(state[k]) < 0) { return false; } } return true; }
   function count(k, v) { return items.filter(function (li) { return fits(li, k) && li._f[k].indexOf(v) >= 0; }).length; }
   var status = bar.querySelector(".facets__status"), clear = bar.querySelector(".facets__clear");

@@ -45,8 +45,8 @@
 .postlist__title a:hover { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.16em; }
 .postlist__desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 46rem; margin-block-start: 0.35rem; color: var(--muted); font-size: 1rem; line-height: 1.45; text-wrap: pretty; }
 
-.postlist__tags { margin-block-start: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; font-family: var(--font-mono); font-size: 0.8rem; }
-.postlist__tags a { color: var(--muted); text-decoration: none; }
+.postlist__tags { margin-block-start: 0.3rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.9rem; font-family: var(--font-mono); font-size: 0.8rem; }
+.postlist__tags a { padding-block: 0.2rem; color: var(--muted); text-decoration: none; }   // at least 24 px tall, to tap
 .postlist__tags a::before { content: "#"; opacity: 0.6; }
 .postlist__tags a:hover { color: var(--ink); text-decoration: underline; }
 .postlist__rt { color: var(--muted); font-variant-numeric: tabular-nums; }
