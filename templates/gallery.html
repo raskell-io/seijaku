@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/icons.html" as icons %}
+{% import "macros/img.html" as img %}{% import "macros/i18n.html" as i18n %}{% import "macros/icons.html" as icons %}
 {#- Gallery: one stream of photographs from the gallery data (config extra.seijaku.gallery_data, default
     data/gallery.toml: [[photos]] with id, file, width, height, alt, caption, place, taken ("YYYY-MM" or "YYYY"),
     topics, page, work, graded). Newest first. Each photo shows its caption, where and when it was taken, the
@@ -77,9 +77,9 @@
   <li class="photowall__item" id="{{ p.id }}" data-topic="{{ p.topics | default(value=[]) | join(sep=" ") }}" data-place="{% if p.place %}{{ p.place | slugify }}{% endif %}" data-year="{{ y }}">
     <figure class="photowall__photo">
       <a class="photowall__frame{% if not p.graded %} photowall__frame--graded{% endif %}" href="{{ src | safe }}" data-lightbox="{{ src | safe }}" data-lightbox-alt="{{ p.alt }}" aria-label="{{ i18n::t(text="Open image", lang=lang, config=config) }}: {{ p.alt }}" style="aspect-ratio: {{ p.width }} / {{ p.height }}">
-        <img src="{{ src | safe }}" alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">
+        <img {{ img::attrs(path=p.file, sizes="(min-width: 60rem) 36rem, calc(100vw - 2.5rem)", config=config) }} alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">
         {%- if not p.graded %}
-        <img class="photowall__grade" src="{{ src | safe }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <img class="photowall__grade" {{ img::attrs(path=p.file, sizes="(min-width: 60rem) 36rem, calc(100vw - 2.5rem)", config=config) }} alt="" aria-hidden="true" loading="lazy" decoding="async">
         {%- endif %}
       </a>
       <figcaption class="photowall__text">

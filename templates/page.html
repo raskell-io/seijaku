@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% import "macros/icons.html" as icons %}
-{% import "macros/i18n.html" as i18n %}
+{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block body_class %}interior{% if page.extra.banner %} has-banner{% endif %}{% endblock body_class %}
@@ -71,9 +71,10 @@
     {%- if (page.extra.cover or reviewcard or bookcover) and not page.extra.portrait %}
     {#- Optional cover (front matter: extra.cover, extra.cover_alt), a review's card, or the reviewed book's cover. A wide
         cover runs the full width under the deck, before the meta table; a book's cover stands beside the header. -#}
-    {%- if page.extra.cover %}{% set cover_src = get_url(path=page.extra.cover, cachebust=true) %}{% set cover_alt = page.extra.cover_alt | default(value="") %}
-    {%- elif reviewcard %}{% set cover_src = get_url(path=reviewcard, cachebust=true) %}{% set cover_alt = "" %}
-    {%- else %}{% set cover_src = get_url(path=bookcover, cachebust=true) %}{% set cover_alt = bookalt %}{% endif %}
+    {%- if page.extra.cover %}{% set cover_path = page.extra.cover %}{% set cover_src = get_url(path=page.extra.cover, cachebust=true) %}{% set cover_alt = page.extra.cover_alt | default(value="") %}
+    {%- elif reviewcard %}{% set cover_path = reviewcard %}{% set cover_src = get_url(path=reviewcard, cachebust=true) %}{% set cover_alt = "" %}
+    {%- else %}{% set cover_path = bookcover %}{% set cover_src = get_url(path=bookcover, cachebust=true) %}{% set cover_alt = bookalt %}{% endif %}
+    {%- if bookcover %}{% set cover_sizes = "14rem" %}{% else %}{% set cover_sizes = "(min-width: 43rem) 40rem, calc(100vw - 2.5rem)" %}{% endif %}
     {%- set graded = page.extra.cover_grade | default(value=config.extra.seijaku.cover_grade | default(value=true)) %}
     {#- A click opens the whole image in an overlay: the uncropped hero (extra.image) for an article, the
         cover itself for a book. -#}
@@ -81,10 +82,10 @@
     {#- A review's rating sits in a notch at the cover's bottom-right corner (components/_notch.scss). -#}
     {%- if prating %}<div class="pagehead__rated notch-host{% if bookcover %} pagehead__rated--book{% elif reviewcard %} pagehead__rated--card{% endif %}">{% endif %}
     <figure class="pagehead__cover{% if graded %} pagehead__cover--graded{% endif %}{% if bookcover %} pagehead__cover--book{% elif reviewcard %} pagehead__cover--card{% endif %}{% if prating %} notched{% endif %}"{% if graded %} tabindex="0"{% endif %} data-lightbox="{{ lb_src | safe }}" data-lightbox-alt="{% if cover_alt %}{{ cover_alt }}{% else %}{{ page.title }}{% endif %}">
-      <img src="{{ cover_src | safe }}" alt="{{ cover_alt }}" decoding="async">
+      <img {{ img::attrs(path=cover_path, sizes=cover_sizes, config=config) }} alt="{{ cover_alt }}" decoding="async" fetchpriority="high">
       {%- if graded %}
       {#- Tritone grade in the theme palette (green-black, sea teal, champagne, pearl); hover or focus fades back to the original. -#}
-      <img class="pagehead__cover-grade" src="{{ cover_src | safe }}" alt="" aria-hidden="true" decoding="async">
+      <img class="pagehead__cover-grade" {{ img::attrs(path=cover_path, sizes=cover_sizes, config=config) }} alt="" aria-hidden="true" decoding="async">
       {%- endif %}
       {%- if prating %}<span class="notch__line{% if graded %} notch__line--ring{% endif %}"></span>{% endif %}
     </figure>

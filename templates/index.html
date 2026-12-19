@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/icons.html" as icons %}
+{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {% block body_class %}home{% endblock body_class %}
 {% block content %}
 {%- set main = config.extra.seijaku.main_section | default(value="articles") %}
@@ -122,8 +122,8 @@
     <ul class="nowlist nowlist--lead">
     <li class="nowlist__wide nowlist__reading">
       {#- The cover of each book being read, in colour, in the reading page's frame; a work without a cover is text only. -#}
-      {%- for w in rnow %}{% if w.cover %}{% set wsrc = get_url(path=w.cover, cachebust=true) %}
-      <a class="readlog__cover nowlist__cover" href="{% if rpage %}{{ rpage_href | safe }}#{{ w.id }}{% else %}#{% endif %}" aria-label="{{ w.title }}"><img src="{{ wsrc | safe }}" alt="" loading="lazy" decoding="async"></a>
+      {%- for w in rnow %}{% if w.cover %}
+      <a class="readlog__cover nowlist__cover" href="{% if rpage %}{{ rpage_href | safe }}#{{ w.id }}{% else %}#{% endif %}" aria-label="{{ w.title }}"><img {{ img::attrs(path=w.cover, sizes="6.5rem", config=config) }} alt="" loading="lazy" decoding="async"></a>
       {%- endif %}{% endfor %}
       <div class="nowlist__body">
       {%- if item.name %}{% set rname = item.name %}{% else %}{% set rname = i18n::t(text="Reading now", lang=lang, config=config) %}{% endif %}
@@ -143,7 +143,7 @@
         <div class="nowlist__fan" data-count="{{ rnext | length }}">
         {%- for w in rnext %}
           <a class="readlog__cover nowlist__fancard{% if not w.cover %} readlog__cover--tile{% endif %}" data-place="{{ loop.index }}" href="{% if rpage %}{{ rpage_href | safe }}#{{ w.id }}{% else %}#{% endif %}" title="{{ w.title }}, {{ w.author }}" aria-label="{{ w.title }}, {{ w.author }}">
-            {%- if w.cover %}<img src="{{ get_url(path=w.cover, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% else %}<span class="nowlist__fantitle">{{ w.title }}</span>{% endif %}</a>
+            {%- if w.cover %}<img {{ img::attrs(path=w.cover, sizes="5.5rem", config=config) }} alt="" loading="lazy" decoding="async">{% else %}<span class="nowlist__fantitle">{{ w.title }}</span>{% endif %}</a>
         {%- endfor %}
         </div>
         <p class="nowlist__nextlabel">{% if rpage %}<a href="{{ rpage_href | safe }}#shelf-next">{{ i18n::t(text="Up next", lang=lang, config=config) }}</a>{% else %}{{ i18n::t(text="Up next", lang=lang, config=config) }}{% endif %}</p>

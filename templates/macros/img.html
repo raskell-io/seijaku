@@ -1,0 +1,16 @@
+{#- The address of a picture under static/, as the attributes of an <img>: src with its fingerprint, and, when the site
+    has smaller copies of it, srcset and sizes, so that a browser loads the size that fits the screen.
+    The copies are listed in a JSON file named by extra.seijaku.image_sizes (raskell.io: mise run image-sizes):
+      { "covers/a.avif": { "width": 1200, "small": { "400": "<hash>", "800": "<hash>" } } }
+    each at static/small/<width>/<path without extension>.avif. Without the file, or for a picture it does not list, only src is written.
+    `sizes` is how wide the picture is shown, in CSS terms. Two images stacked for the grade must get the same `sizes`,
+    so that they share one download. -#}
+{% macro attrs(path, sizes, config) -%}
+src="{{ get_url(path=path, cachebust=true) | safe }}"
+{%- set list_file = config.extra.seijaku.image_sizes | default(value="") %}
+{%- if list_file %}{% set list = load_data(path=list_file, required=false) %}
+{%- if list and path in list %}{% set e = list[path] %}
+{%- if e.small | length > 0 %}{% set ext = path | split(pat=".") | last %}{% set stem = path | trim_end_matches(pat=ext) | trim_end_matches(pat=".") %} srcset="
+{%- for w, h in e.small %}{{ get_url(path="small/" ~ w ~ "/" ~ stem ~ ".avif") | safe }}?h={{ h }} {{ w }}w, {% endfor %}{{ get_url(path=path, cachebust=true) | safe }} {{ e.width }}w" sizes="{{ sizes }}"
+{%- endif %}{% endif %}{% endif %}
+{%- endmacro attrs %}

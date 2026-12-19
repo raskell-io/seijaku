@@ -1,4 +1,4 @@
-{%- import "macros/i18n.html" as i18n -%}
+{%- import "macros/i18n.html" as i18n -%}{%- import "macros/img.html" as img -%}
 {#- Labels and dates follow the page's language. A translation has no taxonomies of its own, so its topics and
     series come from the original; Chinese reading time is counted in characters (about 450 a minute). -#}
 {%- set mlang = page.lang | default(value=config.default_language) %}
@@ -29,7 +29,7 @@
     {%- set_global mbook = "" %}
     {%- if rdata and rdata.works %}{% for w in rdata.works %}{% if w.id == page.extra.review and w.cover %}{% set_global mbook = w.cover %}{% endif %}{% endfor %}{% endif %}
     {%- if mbook and not page.extra.cover %}{% set_global mbook_card = false %}{% if page.extra.og_image %}{% set mb_meta = get_image_metadata(path=page.extra.og_image | replace(from=".png", to=".avif"), allow_missing=true) %}{% if mb_meta %}{% set_global mbook_card = true %}{% endif %}{% endif %}{% if not mbook_card %}{% set_global mbook = "" %}{% endif %}{% endif %}
-    <tr><th scope="row">{{ i18n::t(text="Review of", lang=mlang, config=config) }}</th><td{% if mbook %} class="meta__work"{% endif %}>{% if mbook %}<img class="meta__book" src="{{ get_url(path=mbook, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% endif %}<span>{% set wid = page.extra.review %}{% include "partials/work_ref.html" %}</span></td></tr>
+    <tr><th scope="row">{{ i18n::t(text="Review of", lang=mlang, config=config) }}</th><td{% if mbook %} class="meta__work"{% endif %}>{% if mbook %}<img class="meta__book" {{ img::attrs(path=mbook, sizes="3rem", config=config) }} alt="" loading="lazy" decoding="async">{% endif %}<span>{% set wid = page.extra.review %}{% include "partials/work_ref.html" %}</span></td></tr>
     {%- if rdata and rdata.works %}{% for w in rdata.works %}{% if w.id == page.extra.review and w.rating %}
     <tr><th scope="row">{{ i18n::t(text="Rating", lang=mlang, config=config) }}</th><td>{{ w.rating }} / 10</td></tr>
     {%- endif %}{% endfor %}{% endif %}

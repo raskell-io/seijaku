@@ -1,3 +1,4 @@
+{%- import "macros/img.html" as img -%}
 {%- import "macros/i18n.html" as i18n -%}
 {%- import "macros/icons.html" as icons -%}
 {#- One work in the reading log: the cover on the left, title and author in view, and the rest (year,
@@ -24,10 +25,10 @@
 <li class="postlist__item readlog__item" id="{{ w.id }}" data-form="{{ w.kind }}" data-topic="{% set rtags = wtopics %}{% include "partials/topic_rollup.html" %}">
   {%- if w.cover %}{% set wsrc = get_url(path=w.cover, cachebust=true) %}
   <div class="readlog__cover" data-lightbox="{{ wsrc | safe }}" data-lightbox-alt="{{ w.title }}, {{ w.author }}">
-    <img src="{{ wsrc | safe }}" alt="" loading="lazy" decoding="async">
+    <img {{ img::attrs(path=w.cover, sizes="4.25rem", config=config) }} alt="" loading="lazy" decoding="async">
     {#- Every cover is graded in the site's tritone except the one being read now, which shows in colour. -#}
     {%- if w.status != "reading" %}
-    <img class="readlog__grade" src="{{ wsrc | safe }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
+    <img class="readlog__grade" {{ img::attrs(path=w.cover, sizes="4.25rem", config=config) }} alt="" aria-hidden="true" loading="lazy" decoding="async">
     {%- endif %}
   </div>
   {%- else %}

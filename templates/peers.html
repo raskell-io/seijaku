@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}
+{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}
 {#- Peers: people with a site of their own, read from the peers data (config extra.seijaku.peers_data, default
     data/peers.toml; [[peers]] with id, name, url, feed, kind, topics, note, xfn, since, draft). One card per person:
     portrait (extra.seijaku.portraits/<slug of the name>.avif, else initials), name linked to their site with the XFN

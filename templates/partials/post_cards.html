@@ -1,4 +1,4 @@
-{%- import "macros/i18n.html" as i18n -%}
+{%- import "macros/i18n.html" as i18n -%}{%- import "macros/img.html" as img -%}
 {%- import "macros/icons.html" as icons -%}
 {%- set plang = lang | default(value=config.default_language) %}
 {#- A few hand-picked pages as cards (the home page's selected writing, with `postlist_covers = true`): the cover on top
@@ -18,7 +18,7 @@
   <li class="postcard">
     {%- if crating %}<div class="postcard__media notch-host">{% endif %}
     <a class="postcard__img{% if cbook %} postcard__img--book{% elif not cimg %} postcard__img--none{% endif %}{% if crating %} notched{% endif %}" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true">
-      {%- if cimg %}<img src="{{ get_url(path=cimg, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async"><img class="postcard__grade" src="{{ get_url(path=cimg, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% endif %}{% if crating %}<span class="notch__line"></span>{% endif %}</a>
+      {%- if cimg %}<img {{ img::attrs(path=cimg, sizes="(min-width: 40rem) 24rem, calc(100vw - 2.5rem)", config=config) }} alt="" loading="lazy" decoding="async"><img class="postcard__grade" {{ img::attrs(path=cimg, sizes="(min-width: 40rem) 24rem, calc(100vw - 2.5rem)", config=config) }} alt="" loading="lazy" decoding="async">{% endif %}{% if crating %}<span class="notch__line"></span>{% endif %}</a>
     {%- if crating %}<span class="notch__badge" role="img" aria-label="{{ i18n::t(text="Rating", lang=plang, config=config) }}: {{ crating }} / 10" title="{{ i18n::t(text="Rating", lang=plang, config=config) }}: {{ crating }} / 10">{{ crating }}</span></div>{% endif %}
     <p class="postcard__kind">{{ icons::kind(k=ck) }}{{ i18n::t(text=ck, lang=plang, config=config) }}</p>
     <h3 class="postcard__title"><a href="{{ post.permalink | safe }}">{{ post.title }}</a></h3>

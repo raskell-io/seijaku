@@ -1,4 +1,4 @@
-{%- import "macros/i18n.html" as i18n -%}{% import "macros/icons.html" as icons %}
+{%- import "macros/i18n.html" as i18n -%}{%- import "macros/img.html" as img -%}{% import "macros/icons.html" as icons %}
 {#- One card in a reading track (tracks.html). `item` is one of:
       { path = "articles/x.md" }        a page (article, note, talk): its cover, date and reading time; a review
                                         without a cover borrows the cover of the work it reviews
@@ -47,19 +47,20 @@
 <a class="trackcard__link" href="{{ c_href | safe }}"{% if c_ext %} rel="noopener" target="_blank"{% endif %}>
   {%- if not compact | default(value=false) %}
   {%- if c_art | default(value="") %}
+  {%- if c_art is ending_with(".png") %}{% set c_avif = c_art | replace(from=".png", to=".avif") %}{% set c_avif_meta = get_image_metadata(path=c_avif, allow_missing=true) %}{% if c_avif_meta %}{% set c_art = c_avif %}{% endif %}{% endif %}
   {%- if c_rating %}<span class="trackcard__media notch-host">{% endif %}
-  <span class="trackcard__cover trackcard__cover--art{% if c_rating %} notched{% endif %}"><img src="{{ get_url(path=c_art, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% if c_rating %}<span class="notch__line"></span>{% endif %}</span>
+  <span class="trackcard__cover trackcard__cover--art{% if c_rating %} notched{% endif %}"><img {{ img::attrs(path=c_art, sizes="(min-width: 40rem) 24rem, calc(100vw - 2.5rem)", config=config) }} alt="" loading="lazy" decoding="async">{% if c_rating %}<span class="notch__line"></span>{% endif %}</span>
   {%- if c_rating %}{% set c_rlabel = i18n::t(text="Rating", lang=lang, config=config) %}<span class="notch__badge" role="img" aria-label="{{ c_rlabel }}: {{ c_rating }} / 10" title="{{ c_rlabel }}: {{ c_rating }} / 10">{{ c_rating }}</span></span>{% endif %}
   {%- elif c_cover %}
   <span class="trackcard__cover">
-    <img src="{{ get_url(path=c_cover, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">
-    <img class="trackcard__grade" src="{{ get_url(path=c_cover, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async" aria-hidden="true">
+    <img {{ img::attrs(path=c_cover, sizes="(min-width: 40rem) 24rem, calc(100vw - 2.5rem)", config=config) }} alt="" loading="lazy" decoding="async">
+    <img class="trackcard__grade" {{ img::attrs(path=c_cover, sizes="(min-width: 40rem) 24rem, calc(100vw - 2.5rem)", config=config) }} alt="" loading="lazy" decoding="async" aria-hidden="true">
   </span>
   {%- elif c_book %}
   <span class="trackcard__cover trackcard__cover--book">
     <span class="trackcard__book">
-      <img src="{{ get_url(path=c_book, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">
-      <img class="trackcard__grade" src="{{ get_url(path=c_book, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async" aria-hidden="true">
+      <img {{ img::attrs(path=c_book, sizes="6.5rem", config=config) }} alt="" loading="lazy" decoding="async">
+      <img class="trackcard__grade" {{ img::attrs(path=c_book, sizes="6.5rem", config=config) }} alt="" loading="lazy" decoding="async" aria-hidden="true">
     </span>
   </span>
   {%- elif c_logo %}
