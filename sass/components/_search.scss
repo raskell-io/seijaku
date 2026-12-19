@@ -83,6 +83,8 @@
 .garden__full:hover { color: var(--ink); }
 
 // The page: a large field, no frame; results use the width of the post lists.
+// The results come after the page: without room kept for them they would push the footer down the screen as they arrive.
+@media (scripting: enabled) { .garden--page { min-height: 100svh; } }
 .garden--page .garden__bar { padding: 0.9rem 1.25rem; border: 1px solid var(--line-strong); border-radius: 100px; background: var(--paper); }
 .garden--page .garden__bar svg { color: var(--muted); flex: none; }
 .garden--page .garden__bar input { font-size: 1.35rem; }

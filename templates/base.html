@@ -139,6 +139,9 @@
   <main class="page" id="main-content">
     {% block content %}{% endblock content %}
   </main>
+  {#- For scripts that change the content before it is seen, such as the filters (partials/facets.html): earlier than
+      DOMContentLoaded, which waits for the rest of the page and the deferred scripts. -#}
+  <script>document.dispatchEvent(new Event("seijaku:content"))</script>
 
   {%- set footer_fx = config.extra.seijaku.footer_fx | default(value="") %}
   <footer class="footer{% if footer_fx == "aurora" %} footer--aurora{% endif %}">
