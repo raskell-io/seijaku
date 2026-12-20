@@ -59,7 +59,7 @@
   {%- set_global pos = k %}{% set_global m = n %}{% set_global rad = (rin + rout) / 2 %}
   {%- if ri == 0 %}{% set_global rad = 112 %}{% if n > 3 %}{% set odd = k % 2 %}{% set_global pos = (k - odd) / 2 %}{% if odd == 0 %}{% set nodd = n % 2 %}{% set_global m = (n + nodd) / 2 %}{% set_global rad = 132 %}{% else %}{% set nodd = n % 2 %}{% set_global m = (n - nodd) / 2 %}{% set_global rad = 84 %}{% endif %}{% endif %}{% endif %}
   {%- set ang = a0 + 16 + 58 * (pos + 0.5) / m %}
-  <a class="radar__blip radar--s{{ si }}" href="#{{ b.id }}" data-id="{{ b.id }}" data-sector="{{ s.id }}" aria-label="{{ b.name }}, {{ r.name }}"><title>{{ b.name }} ({{ r.name }})</title><g transform="translate(450 450) rotate({{ ang }}) translate({{ rad }} 0) rotate({{ 0 - ang }})"><circle class="radar__hit" r="20.5"/><circle class="radar__dot" r="17"/>{% if b.evidence | length >= 3 %}<circle class="radar__wrote" cx="14" cy="-14" r="6"/>{% endif %}<text y="5">{{ loop.index }}</text></g></a>
+  <a class="radar__blip radar--s{{ si }}" href="#{{ b.id }}" data-id="{{ b.id }}" data-sector="{{ s.id }}" aria-label="{{ loop.index }} {{ b.name }}, {{ r.name }}"><title>{{ b.name }} ({{ r.name }})</title><g transform="translate(450 450) rotate({{ ang }}) translate({{ rad }} 0) rotate({{ 0 - ang }})"><circle class="radar__hit" r="20.5"/><circle class="radar__dot" r="17"/>{% if b.evidence | length >= 3 %}<circle class="radar__wrote" cx="14" cy="-14" r="6"/>{% endif %}<text y="5">{{ loop.index }}</text></g></a>
   {%- set_global k = k + 1 %}{% endif %}{% endfor %}
   {%- endfor %}{% endfor %}
 </svg>

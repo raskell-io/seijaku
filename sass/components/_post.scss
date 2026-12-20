@@ -18,6 +18,8 @@
 @media (max-width: 38rem) {
   .pagehead { margin-block-end: 2.25rem; }
   .pagehead__title { font-size: clamp(2.5rem, 12vw, 4rem); }
+  .pagehead .pagehead__title { max-width: none; }   // the screen is the measure
+  .pagehead--post .pagehead__title { font-size: clamp(2.2rem, 10.6vw, 4rem); }   // long titles: two more words fit a line
 }
 
 // Optional portrait beside a page header (front matter: extra.portrait).
@@ -38,6 +40,32 @@
 .toc a:hover { color: var(--ink); text-decoration: underline; }
 
 .prose :is(h2, h3, h4)[id] { scroll-margin-top: 7rem; }
+
+// Below 64rem the list scrolls away with the top of the text. A small button brings it back as a sheet: it shows while
+// the text is on screen and goes when the bar does (html.nav-collapsed), so reading on clears it (toc_script.html).
+.tocbtn {
+  position: fixed; left: var(--gutter); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 30; display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.5rem 1.1rem; border: 0; border-radius: 100px; background: color-mix(in srgb, var(--paper) 78%, transparent); color: var(--ink);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 0 0 1px var(--line-strong), 0 10px 26px -14px rgba(0, 0, 0, 0.45);
+  font: inherit; font-size: 0.95rem; cursor: pointer; transition: opacity 260ms ease, transform 320ms cubic-bezier(0.4, 0, 0.2, 1), visibility 260ms;
+}
+.tocbtn:not(.is-on), .nav-collapsed .tocbtn:not(:focus-visible) { opacity: 0; transform: translateY(1.5rem); visibility: hidden; }
+.tocbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tocsheet {
+  width: 100%; max-width: 40rem; max-height: min(80dvh, 44rem); margin: auto auto 0; padding: 0 var(--gutter) max(1.25rem, env(safe-area-inset-bottom));
+  border: 0; border-radius: 1.25rem 1.25rem 0 0; background: var(--paper); color: var(--ink); overflow-y: auto; overscroll-behavior: contain;
+}
+.tocsheet::backdrop { background: rgba(0, 0, 0, 0.45); }
+.tocsheet[open] { animation: tocsheet-in 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes tocsheet-in { from { transform: translateY(2rem); opacity: 0; } }
+.tocsheet__head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding-block: 1rem 0.6rem; background: var(--paper); font-weight: 500; }
+.tocsheet__close { padding: 0.5rem 1rem; border: 0; border-radius: 100px; background: var(--tint-bar); color: var(--ink); font: inherit; font-size: 0.9rem; cursor: pointer; }
+.tocsheet ol { list-style: none; margin: 0; padding: 0; }
+.tocsheet a { display: block; padding: 0.8rem 0.9rem; border-top: 1px solid var(--line); color: var(--ink); line-height: 1.35; text-decoration: none; }
+.tocsheet a[aria-current] { background: var(--tint-bar); font-weight: 600; }
+@media (min-width: 64rem) { .tocbtn, .tocsheet { display: none; } }
+@media print { .tocbtn, .tocsheet { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tocbtn { transition: none; } .tocsheet[open] { animation: none; } }
 
 // Desktop: the contents list leaves the top of the text for a sticky column on the right, so it stays in view while
 // reading. Between 64rem and 80rem the text narrows a little to make room; from 80rem it keeps its full measure.

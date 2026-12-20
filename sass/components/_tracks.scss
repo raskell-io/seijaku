@@ -46,7 +46,7 @@
 
 // The kind of each card (partials/track_card.html) sits beside its step, as the badge used in post lists.
 .trackcard__step { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
-.trackcard__step .postlist__kind { margin: 0; background: color-mix(in srgb, var(--ink) 7%, transparent); vertical-align: 0; }
+.trackcard__step .postlist__kind { margin: 0; color: color-mix(in srgb, var(--ink) 78%, transparent); background: color-mix(in srgb, var(--ink) 7%, transparent); vertical-align: 0; }
 
 // A work from the reading log stands upright on the dark cover, in the site's tritone until hovered.
 .trackcard__cover--book { display: grid; place-items: center; background: radial-gradient(circle at 75% 25%, rgba(233, 189, 112, 0.16), transparent 50%), #0b1412; }

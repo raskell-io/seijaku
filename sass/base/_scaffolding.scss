@@ -33,6 +33,8 @@ body {
   flex: 1;
 }
 
+@media (max-height: 32rem) { .page { padding-block-start: 6rem; } }   // a phone on its side
+
 .home .page { width: 100%; padding: 0; }
 
 .skip-link {

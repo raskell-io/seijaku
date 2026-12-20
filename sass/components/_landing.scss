@@ -20,8 +20,16 @@
 
 // Animated AVIF loop under the shade; the section background (poster) paints first and is the
 // reduced-motion / no-AVIF fallback. A static SVG grain sits on top for the film texture.
-.hero-home__motion { position: absolute; inset: 0; z-index: 0; display: block; }
-.hero-home__motion img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+.hero-home__motion { position: absolute; inset: 0; z-index: 0; display: block; overflow: hidden; }
+// The loop itself moves slowly, so it also drifts sideways, and two soft bands of light cross it at different speeds
+// (transforms only). --hero-light lifts the footage.
+.hero-home__motion img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; filter: brightness(var(--hero-light, 1.25)); animation: hero-drift 14s ease-in-out infinite alternate; }
+.hero-home__motion::before,
+.hero-home__motion::after { content: ""; position: absolute; z-index: 1; inset-block: 0; inset-inline-start: 0; width: 34rem; max-width: 90%; pointer-events: none; mix-blend-mode: screen; will-change: transform; }
+.hero-home__motion::before { background: linear-gradient(90deg, transparent, rgba(117, 222, 222, 0.04) 25%, rgba(170, 226, 224, 0.15) 47%, rgba(200, 236, 234, 0.2) 50%, rgba(117, 222, 222, 0.06) 57%, transparent); animation: hero-sweep 11s linear infinite; }
+.hero-home__motion::after { background: linear-gradient(90deg, transparent, rgba(237, 191, 111, 0.05) 30%, rgba(237, 205, 150, 0.15) 50%, rgba(237, 191, 111, 0.06) 62%, transparent); animation: hero-sweep 17s linear -6s infinite reverse; }
+@keyframes hero-drift { from { transform: scale(1.14) translateX(-5%); } to { transform: scale(1.14) translateX(5%); } }
+@keyframes hero-sweep { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
 .hero-home__grain { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.09; mix-blend-mode: screen; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); background-size: 220px 220px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -38,7 +46,7 @@
     radial-gradient(circle at 87% 33%, rgba(117, 222, 222, 0.06), transparent 24%),
     radial-gradient(circle at 65% 86%, rgba(237, 191, 111, 0.05), transparent 25%),
     radial-gradient(ellipse 90% 60% at 0% 100%, rgba(0, 8, 7, 0.6), rgba(0, 8, 7, 0.45) 60%, transparent 100%),
-    linear-gradient(90deg, rgba(1, 10, 10, 0.55), rgba(1, 10, 10, 0.4) 45%, rgba(1, 10, 10, 0.12) 68%, rgba(0, 0, 0, 0.02) 80%),
+    linear-gradient(90deg, rgba(1, 10, 10, 0.55), rgba(1, 10, 10, 0.5) 50%, rgba(1, 10, 10, 0.3) 66%, rgba(0, 0, 0, 0.02) 84%),
     linear-gradient(0deg, rgba(0, 8, 7, 0.45), rgba(0, 8, 7, 0.2) 30%, transparent 50%);
 }
 
@@ -72,7 +80,7 @@
 .hero-home__buttons .button { min-width: min(18.5rem, 100%); }
 // What is being read now: one quiet line under the buttons, a mono label and the title in italics.
 .hero-home__reading { margin: clamp(1.4rem, 3svh, 2rem) 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.8rem; color: rgba(255, 255, 255, 0.72); font-size: 1rem; line-height: 1.4; }
-.hero-home__reading-label { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.55); }
+.hero-home__reading-label { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: rgba(255, 255, 255, 0.72); }
 .hero-home__reading a { color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255, 255, 255, 0.35); }
 .hero-home__reading a:hover { border-bottom-color: #fff; }
 .hero-home__reading cite { font-style: italic; }
@@ -155,9 +163,9 @@
 }
 
 @media (max-width: 44rem) {
-  .hero-home { min-height: 0; padding: 7.5rem 9.5vw 3rem; }
-  .hero-home { background-position: 40% 50%; }
-  .hero-home__motion img { object-position: 40% 50%; }   // phones see the frame's dark 30-56% band; the streaks only graze the right edge
+  .hero-home { min-height: 0; padding: 7rem var(--gutter) 3rem; }   // the same margins as the page below
+  .hero-home { background-position: 68% 50%; --hero-light: 1; }   // the text spans the whole width here
+  .hero-home__motion img { object-position: 68% 50%; }   // phones see about a quarter of the frame: the part with the streaks, under the shade
   .hero-home__body h1 { max-width: 6.1em; padding-block-end: 2rem; font-size: clamp(3.6rem, 14vw, 5.6rem); line-height: 1; }
   .hero-home__buttons { gap: 1rem; }
   .hero-home__buttons .button { width: 100%; }
@@ -167,7 +175,6 @@
 }
 
 @media (max-width: 25rem) {
-  .hero-home { padding-inline: 1.25rem; }
   .hero-home__body h1 { font-size: 3.25rem; }
 }
 
@@ -253,3 +260,9 @@
 
 // A translated home page notes that the writing listed below is in English.
 .home-note { margin-block: -0.5rem 1.25rem; color: var(--muted); font-size: 0.92rem; }
+
+// Up to a small laptop the text reaches across the streaks: an even shade over them instead of the ramp.
+@media (max-width: 64rem) {
+  .hero-home { --hero-light: 1; }
+  .hero-home__shade { background: linear-gradient(0deg, rgba(0, 8, 7, 0.4), transparent 45%), linear-gradient(90deg, rgba(1, 10, 10, 0.42), rgba(1, 10, 10, 0.34)); }
+}

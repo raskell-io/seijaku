@@ -327,6 +327,8 @@
   <script>(function(){var c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c&&/\/seijaku-sw\.js$/.test(c.scriptURL)){navigator.serviceWorker.getRegistrations().then(function(r){r.forEach(function(x){if(x.active&&/\/seijaku-sw\.js$/.test(x.active.scriptURL)){x.unregister()}})})}})();</script>
   {%- endif %}
   {%- if config.extra.seijaku.code_copy %}
+  {#- What scrolls sideways (code, tables, diagrams) can be reached and scrolled with the keyboard. -#}
+  <script>addEventListener("load",function(){document.querySelectorAll(".prose pre, .prose table, .prose .diagram").forEach(function(e){if(e.scrollWidth>e.clientWidth+1&&/auto|scroll/.test(getComputedStyle(e).overflowX)&&!e.hasAttribute("tabindex")){e.tabIndex=0}})});</script>
   <script>(function(){if(!navigator.clipboard){return}document.querySelectorAll(".prose pre").forEach(function(pre){var w=document.createElement("div");w.className="codeblock";pre.parentNode.insertBefore(w,pre);w.appendChild(pre);var b=document.createElement("button");b.type="button";b.className="codeblock__copy";b.textContent="copy";b.addEventListener("click",function(){var c=pre.querySelector("code")||pre;navigator.clipboard.writeText(c.innerText.replace(/\n$/,"")).then(function(){b.textContent="copied";setTimeout(function(){b.textContent="copy"},1600)})});w.appendChild(b)})})();</script>
   {%- endif %}
   {#- Site hook: small scripts that belong to the site, not the theme. #}

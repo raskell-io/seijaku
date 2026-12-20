@@ -87,7 +87,7 @@ The home page body (`content/_index.md`) is the hero text; its front matter keys
 
 | Key | Type | Default | What it does |
 |---|---|---|---|
-| `hero_motion` | path to an animated AVIF | unset | A looping picture over the hero's background, hidden for visitors who prefer reduced motion. |
+| `hero_motion` | path to an animated AVIF | unset | A looping picture over the hero's background, hidden for visitors who prefer reduced motion. The stylesheet drifts it sideways and passes two soft bands of light over it; `--hero-light` on `.hero-home` sets its brightness (1.25, and 1 up to 64rem, where the text lies over it). |
 | `hero_poster` | path | unset | A still picture behind the hero. It shows before the loop decodes, for visitors who prefer reduced motion, and in browsers without AVIF; it is also the hero's background when there is no `hero_motion`. |
 
 Without either, the hero is dark with a quiet glow in the theme's palette.

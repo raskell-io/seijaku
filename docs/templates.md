@@ -160,7 +160,8 @@ Any page without its own template: articles, and pages such as About.
 - **Banner:** `extra.banner` replaces the whole header with a wide image card, the headline set over its darker
   side, and the portrait overlapping its lower edge.
 - **Contents:** a contents list when the page has three or more headings and eight or more minutes of reading time;
-  `extra.toc` overrides. A sticky column on wide screens, a list above the text on phones.
+  `extra.toc` overrides. A sticky column on wide screens, a list above the text on phones,
+  where a Contents button also comes back on scrolling up and opens the list as a sheet.
 - **In short:** `extra.in_short`, a closed box above the text.
 - **Footer** (dated pages inside a section): "Cite this" (APA, MLA, plain, BibTeX), "On the map" (with `map` set), related reading
   (up to three: `extra.related`, else pages of the same section sharing two or more topics, then one), and the
