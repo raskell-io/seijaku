@@ -185,6 +185,7 @@
   background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);
   color: #f4f0df; font: inherit; font-size: 0.85rem;
 }
+@media (pointer: coarse) { .map__find input { font-size: 1rem; } }   // below 16 px iOS zooms the page into the field
 .map__find input::placeholder { color: rgba(244, 240, 223, 0.55); }
 .map__find input:focus { outline: 2px solid #72d7dc; outline-offset: 1px; background: rgba(17, 22, 21, 0.92); }
 .map__find-icon { position: absolute; z-index: 1; left: 0.8rem; top: 0.6rem; color: rgba(244, 240, 223, 0.6); pointer-events: none; }

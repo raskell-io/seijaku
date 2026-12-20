@@ -113,7 +113,7 @@
 
 // Mobile: brand + hamburger; links and CTA move into a bevelled sheet. No JavaScript.
 .topnav__menu { display: none; position: relative; justify-self: end; }
-.topnav__menu summary { list-style: none; width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 100px; cursor: pointer; }
+.topnav__menu summary { list-style: none; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; border-radius: 100px; cursor: pointer; }
 .topnav__menu summary::-webkit-details-marker { display: none; }
 .topnav__menu summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .topnav__menu summary span { position: relative; display: block; width: 1.375rem; height: 2px; border-radius: 2px; background: currentColor; transition: background 150ms ease; }
@@ -128,7 +128,7 @@
 // Open menu: a full-screen sheet under the nav row, so the brand and the close button stay put.
 // The nav drops its glass while open, since a backdrop-filter would trap the fixed sheet inside the bar.
 .topnav:has(.topnav__menu[open]) { color: var(--ink); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; animation: none; }
-html:has(.topnav__menu[open]) { overflow: hidden; }
+@media (max-width: 64rem) { html:has(.topnav__menu[open]) { overflow: hidden; } }   // not when a turned tablet hides the menu
 .topnav__menu summary { position: relative; z-index: 1; }
 
 .topnav__sheet {
@@ -189,13 +189,13 @@ html:has(.topnav__menu[open]) { overflow: hidden; }
 }
 
 @media (max-width: 64rem) {
-  .topnav { grid-template-columns: 1fr auto; padding: 1.25rem 1.5rem; }
+  .topnav { grid-template-columns: 1fr auto auto; padding: 1.125rem 1.5rem; }
   .topnav__links { display: none; }
   .topnav__menu { display: block; }
 }
 
 @media (max-width: 34rem) {
-  .topnav { padding: 1.1rem 1.25rem; }
+  .topnav { padding: 0.975rem 0.875rem 0.975rem 1.25rem; }   // the menu's lines, not its tap target, meet the gutter
   .topnav__brand { font-size: 1.1rem; }
   .topnav__brand .mark { scale: 0.86; transform-origin: left center; width: 2rem; }
 }

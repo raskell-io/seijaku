@@ -155,5 +155,14 @@
 }
 
 
+// Fingers need more than the height of a line: the links and switches take the room between them.
+@media (pointer: coarse) {
+  .footer__group { gap: 0; }
+  .footer__group a { padding-block: 0.4rem; }
+  .langs > summary { padding-block: 0.65rem; }
+  .scheme button { padding-block: 0.6rem; }
+  .footer__license a, .youarehere a { padding-block: 0.4rem; }
+}
+
 .footer__license a { color: inherit; text-decoration: none; }
 .footer__license a:hover { color: var(--footer-ink); text-decoration: underline; text-underline-offset: 0.18em; }

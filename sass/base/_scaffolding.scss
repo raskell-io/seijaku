@@ -57,6 +57,12 @@ a {
   &:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 }
 
+// Small round and mono buttons keep their size; on touch screens the area that answers is larger than what is drawn.
+@media (pointer: coarse) {
+  .cite__copy, .copyable__btn, .mapdata__copy--url { position: relative; }
+  .cite__copy, .copyable__btn, .mapdata__copy--url, .codeblock__copy, .postlist__more > summary { &::after { content: ""; position: absolute; inset: -0.55rem; } }
+}
+
 ::selection { background: var(--ice); color: #071110; }
 
 // Brand mark, reused on cards.

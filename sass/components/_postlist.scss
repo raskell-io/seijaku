@@ -131,6 +131,7 @@
   width: min(100%, 24rem); padding: 0.4rem 0.1rem; border: 0; border-bottom: 1px solid var(--line-strong);
   background: transparent; color: var(--ink); font: inherit; font-size: 0.95rem; border-radius: 0;
 }
+@media (pointer: coarse) { .facets__find { font-size: 1rem; } }   // below 16 px iOS zooms the page into the field
 .facets__find::placeholder { color: var(--muted); }
 .facets__find:focus { outline: none; border-bottom-color: var(--ink); }
 .facets__find::-webkit-search-cancel-button { cursor: pointer; }
@@ -138,6 +139,7 @@
 .facets__more:hover { color: var(--ink); }
 .facets__more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .facets__empty { margin: 0; color: var(--ink); font-size: 0.9rem; }
+.facets__toggle { display: none; }
 .facets__empty[hidden] { display: none; }
 // Phones: each facet is one line that scrolls sideways, so the filters stay a few lines tall.
 @media (max-width: 44rem) {
@@ -145,13 +147,29 @@
   .facets__row { grid-template-columns: 1fr; gap: 0.4rem; }
   .facets__label { padding: 0; }
   .facets__chips {
-    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-    margin-inline-end: calc(-1 * var(--gutter, 1rem)); padding-inline-end: var(--gutter, 1rem); padding-block: 2px;
+    flex-wrap: nowrap; align-items: center; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline-end: calc(-1 * var(--gutter, 1rem)); padding-inline-end: 2.5rem; padding-block: 2px;
     mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
   }
   .facets__chips::-webkit-scrollbar { display: none; }
-  .facet { flex: none; }
+  .facet, .facets__more { flex: none; white-space: nowrap; }
   .facets__foot { padding-inline-start: 0; }
+  // Three rows or more fold behind a button with the count beside it.
+  .facets--fold { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.9rem 1rem; padding-block-end: 1.25rem; }
+  .facets--fold .facets__row { grid-column: 1 / -1; }
+  .facets--fold:not(.is-open) .facets__row:has(.facets__chips) { display: none; }
+  .facets--fold .facets__foot { grid-row: 1; grid-column: 2; justify-content: space-between; }
+  .facets--fold .facets__toggle { grid-row: 1; grid-column: 1; }
+  .facets__toggle:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border: 1px solid var(--line-strong); border-radius: 100px;
+    background: none; color: var(--ink); font: inherit; font-size: 0.92rem; font-weight: 500; line-height: 1.2; cursor: pointer;
+  }
+  .facets__toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .facets__toggle[aria-expanded="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .facets__toggle .facet__n:empty { display: none; }
+  .facets__toggle .facet__n { min-width: 1.2rem; padding: 0.1rem 0.3rem; border-radius: 100px; background: var(--ink); color: var(--paper); text-align: center; }
+  .facets__toggle[aria-expanded="true"] .facet__n { background: var(--paper); color: var(--ink); }
+  .facets__clear { padding-block: 0.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .facet { transition: none; } }
 

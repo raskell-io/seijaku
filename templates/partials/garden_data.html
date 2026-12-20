@@ -49,8 +49,12 @@
 {"k":"radar","t":{{ b.name | json_encode | safe }},"u":{{ burl | json_encode | safe }},"d":{{ bdesc | json_encode | safe }},"y":{{ b.reviewed | json_encode | safe }},"g":{{ b.topics | json_encode | safe }},"c":[],"m":{{ bmeta | json_encode | safe }},"s":"technology radar"},
 {%- endfor %}
 {#- Topics, from the vocabulary. -#}
-{%- if tagdata %}{% for slug, td in tagdata %}
-{"k":"topic","t":{{ td.name | json_encode | safe }},"u":{% if slug in tslugs %}{{ get_taxonomy_url(kind="tags", name=slug) | json_encode | safe }}{% else %}{% set turl = get_url(path="/tags/") ~ "#" ~ slug %}{{ turl | json_encode | safe }}{% endif %},"d":{{ td.description | json_encode | safe }},"y":"","g":[],"c":[],"m":{% set tm = td.kind | capitalize %}{{ tm | json_encode | safe }},"s":{{ slug | json_encode | safe }}},
+{#- In a translated language a topic carries its translated name and definition and links to its page there; its
+    English name still finds it. -#}
+{%- set ttr = false %}{% if lang != config.default_language %}{% set ttr = load_data(path="data/tags." ~ lang ~ ".toml", required=false) %}{% endif %}
+{%- if tagdata %}{% for slug, td in tagdata %}{% set tname = td.name %}{% set tdesc = td.description %}{% set twords = slug %}
+{%- if ttr and slug in ttr %}{% set tname = ttr[slug].name | default(value=td.name) %}{% set tdesc = ttr[slug].description | default(value=td.description) %}{% set twords = slug ~ " " ~ td.name %}{% endif %}
+{"k":"topic","t":{{ tname | json_encode | safe }},"u":{% if ttr %}{% set turl = "/" ~ lang ~ "/tags/" ~ slug ~ "/" %}{{ turl | json_encode | safe }}{% elif slug in tslugs %}{{ get_taxonomy_url(kind="tags", name=slug) | json_encode | safe }}{% else %}{% set turl = get_url(path="/tags/") ~ "#" ~ slug %}{{ turl | json_encode | safe }}{% endif %},"d":{{ tdesc | json_encode | safe }},"y":"","g":[],"c":[],"m":{% set tm = td.kind | capitalize %}{{ tm | json_encode | safe }},"s":{{ twords | json_encode | safe }}},
 {%- endfor %}{% endif %}
 {#- External links, one row per citing page; links after a "References" heading are marked r:1. -#}
 {%- for a in spages %}{% set segs = a.content | split(pat='<h2 id="references"') %}

@@ -45,7 +45,15 @@
 .garden--dialog { max-height: min(40rem, 84svh); }
 .garden__bar { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--line); }
 .garden__bar input { flex: 1; min-width: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 1.2rem; outline: none; }
-.garden__bar input::-webkit-search-cancel-button { cursor: pointer; }
+.garden__bar input::placeholder { color: var(--muted); opacity: 1; }
+.garden__bar input:placeholder-shown { text-overflow: ellipsis; }
+// One clear button of our own, the same in every browser and on phones, where the native one is missing or tiny.
+.garden__bar input::-webkit-search-cancel-button { display: none; }
+.garden__clear { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; margin: -0.25rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.garden__clear[hidden] { display: none; }
+.garden__clear:hover { background: var(--tint-bar); color: var(--ink); }
+.garden__clear:focus-visible, .garden__all:focus-visible, .garden__topic:focus-visible, .garden__more:focus-visible, .search__close:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.search__done { display: none; }
 // Before anything is typed (the dialog only): doors into the site, three to a row, and the latest writing under a
 // small label. Typing hides them.
 .garden__quick { padding: 0.9rem 0.75rem 0.25rem; border-bottom: 1px solid var(--line); }
@@ -60,7 +68,26 @@
 .garden__status.garden__label { padding: 0.9rem 1.35rem 0; margin: 0; }
 @media (max-width: 34rem) { .garden__quick ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-.garden__chips { display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.85rem 1.25rem 0; }
+// Topics to start from, on the page: before anything is typed, and when nothing was found.
+.garden__topics { padding: 1.25rem 0.25rem 0; }
+.garden__topics[hidden] { display: none; }
+.is-empty .garden__topics { order: 1; }
+.garden__topics:not([hidden]) + .garden__status { padding-block-start: 1.25rem; }
+.is-empty .garden__topics + .garden__status { padding-block-start: 0.75rem; }
+.garden__topics .garden__label { margin: 0 0 0.6rem; padding: 0; }
+.garden__topics div { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.garden__topic { padding: 0.4rem 0.8rem; border: 0; border-radius: 100px; background: var(--tint-bar); color: var(--ink); font: inherit; font-size: 0.88rem; font-weight: 500; line-height: 1.2; cursor: pointer; }
+.garden__topic:hover { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+
+// Results grouped by kind (a query over everything): a quiet heading, and the way to the rest of the kind.
+.garden__group { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1rem 0.9rem 0.35rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.garden__item + .garden__group { margin-block-start: 0.5rem; border-top: 1px solid var(--line); }
+.garden__all { padding: 0.35rem 0.6rem; margin: -0.35rem -0.6rem; border: 0; border-radius: 100px; background: none; color: var(--ink); font: inherit; letter-spacing: 0; text-transform: none; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; cursor: pointer; }
+.garden__all:hover { text-decoration-color: currentColor; }
+// The result Enter opens, while the dialog's field has the focus.
+@media (hover: hover) { .garden--dialog:has(.garden__bar input:focus) .is-top a { background: var(--tint-bar); } }
+
+.garden__chips { position: relative; display: flex; flex-wrap: wrap; gap: 0.35rem; padding: 0.85rem 1.25rem 0; }
 .garden__chips[hidden] { display: none; }
 .garden__chips .facet { padding: 0.3rem 0.7rem; font-size: 0.82rem; }
 .garden__status { padding: 0.75rem 1.25rem 0; color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; }
@@ -75,33 +102,89 @@
 .garden__ext { color: var(--muted); font-weight: 400; }
 .garden__desc { color: var(--muted); font-size: 0.92rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .garden__meta { color: var(--muted); font: 0.75rem/1.5 var(--font-mono); }
-.garden mark { background: color-mix(in srgb, #efd093 55%, transparent); color: inherit; border-radius: 0.15rem; padding: 0 0.05em; }
+.garden mark { background: color-mix(in srgb, #efd093 42%, transparent); color: var(--ink); border-radius: 0.15rem; padding: 0 0.05em; }
 .garden__more { align-self: center; margin: 0.25rem 0 1rem; padding: 0.4rem 1rem; border: 1px solid var(--line); border-radius: 100px; background: none; color: inherit; font: inherit; font-size: 0.88rem; cursor: pointer; }
 .garden__more[hidden] { display: none; }
 .garden__more:hover { background: var(--tint-bar); }
 .garden__full { padding: 0.7rem 1.25rem 0.9rem; border-top: 1px solid var(--line); color: var(--muted); font: 0.8rem var(--font-mono); text-decoration: none; }
 .garden__full:hover { color: var(--ink); }
 
-// The page: a large field, no frame; results use the width of the post lists.
+// The page: the title, then a large field, no frame; results use the width of the post lists.
 // The results come after the page: without room kept for them they would push the footer down the screen as they arrive.
 @media (scripting: enabled) { .garden--page { min-height: 100svh; } }
 .garden--page .garden__bar { padding: 0.9rem 1.25rem; border: 1px solid var(--line-strong); border-radius: 100px; background: var(--paper); }
 .garden--page .garden__bar svg { color: var(--muted); flex: none; }
+.garden--page .garden__bar:focus-within { border-color: var(--ink); }
+.pagehead--search { margin-block-end: clamp(1.25rem, 2.5vw, 2rem); }
+.pagehead--search .pagehead__title { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
 .garden--page .garden__bar input { font-size: 1.35rem; }
 .garden--page .garden__chips, .garden--page .garden__status { padding-inline: 0.25rem; }
 .garden--page .garden__chips .facet { padding: 0.4rem 0.8rem; font-size: 0.88rem; }
 .garden--page .garden__results { padding: 1rem 0 0; overflow: visible; }
+.garden--page .garden__group { padding-inline: 0.75rem; }
 .garden--page .garden__results a { grid-template-columns: 9rem minmax(0, 1fr); padding: 1rem 0.75rem; border-radius: 0.5rem; }
 .garden--page .garden__title { font-size: 1.15rem; }
 .garden__noscript { padding: 1rem 0.25rem; color: var(--muted); }
 
+// Phones: search works like an app's. The field and one sideways row of kinds stay at the top while the results
+// scroll under them, each result led by the icon of its kind.
 @media (max-width: 44rem) {
-  .garden__results a, .garden--page .garden__results a { grid-template-columns: minmax(0, 1fr); }
-  .garden__kind { grid-row: auto; }
-}
+  .garden__results a, .garden--page .garden__results a { grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.1rem 0.85rem; padding: 0.7rem 0.6rem; border-radius: 0.75rem; }
+  .garden__results a > * { grid-column: 2; }
+  .garden__results a:active { background: var(--tint-bar); }
+  .garden__results .garden__kind { grid-column: 1; display: grid; place-items: center; align-self: start; width: 2.5rem; height: 2.5rem; padding: 0; border-radius: 0.7rem; background: var(--tint-bar); color: var(--ink); }
+  .garden__kind .kicon { width: 1.2rem; height: 1.2rem; margin: 0; vertical-align: 0; }
+  .garden__badge { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .garden__title, .garden--page .garden__title { font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+  .garden__desc { overflow-wrap: anywhere; }
+  .garden__group, .garden--page .garden__group { padding-inline: 0.6rem; }
 
+  .garden__head { position: sticky; top: 0; z-index: 15; }
+  .garden__bar, .garden--page .garden__bar { gap: 0.6rem; padding: 0.6rem 0.9rem; border: 1px solid transparent; border-radius: 100px; background: color-mix(in srgb, var(--ink) 6%, var(--paper)); }
+  .garden__bar input, .garden--page .garden__bar input { font-size: 1.05rem; line-height: 1.5rem; }
+  .garden__chips, .garden--page .garden__chips {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline: calc(-1 * var(--head-pad)); padding: 0.6rem 2.5rem 2px var(--head-pad);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  .garden__chips::-webkit-scrollbar { display: none; }
+  .garden__chips .facet, .garden--page .garden__chips .facet { padding: 0.5rem 0.85rem; font-size: 0.88rem; }
+  .garden__chips .facet:disabled { display: none; }   // a kind with no match would only be in the way of the next
+
+  .interior--search .topnav { position: absolute; }   // the field takes its place once it scrolls away
+  .interior--search .page { padding-block-start: 5rem; }
+  .pagehead--search { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .garden--page .garden__head { --head-pad: var(--gutter); margin-inline: calc(-1 * var(--gutter)); padding: 0.6rem var(--gutter); }
+  .garden--page .garden__results { margin-inline: -0.6rem; padding-block-start: 0.5rem; }
+
+  // The dialog fills the screen and scrolls as one.
+  .search { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; box-shadow: none; }
+  .garden--dialog { height: 100%; max-height: none; overflow-y: auto; overscroll-behavior: contain; }
+  .garden--dialog > * { flex: none; }
+  .garden--dialog .garden__head { --head-pad: 1rem; padding: 0.75rem 1rem 0.6rem; background: var(--paper); box-shadow: 0 1px 0 var(--line); }
+  .garden--dialog .garden__bar { padding-inline-end: 0.35rem; }
+  .garden--dialog .garden__results { overflow: visible; }
+  .garden--dialog .garden__full { margin-block-start: auto; padding-block-end: max(0.9rem, env(safe-area-inset-bottom)); }
+  .garden__quick { padding-inline: 0.5rem; }
+  .garden__quick a { padding-block: 0.6rem; }
+  .search__close { padding: 0.45rem 0.8rem; border: 0; border-radius: 100px; background: var(--paper); color: var(--ink); font: 500 0.88rem/1.2 var(--font-prose); }
+  .search__esc { display: none; }
+  .search__done { display: inline; }
+}
+// The page's field sits on the page at rest and on glass once results pass under it, like the bar it replaces.
+@media (max-width: 44rem) {
+  .garden--page .garden__head { background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); box-shadow: 0 1px 0 var(--line); }
+  @supports (animation-timeline: scroll()) {
+    .garden--page .garden__head { animation: nav-glass-paper linear both; animation-timeline: scroll(root); animation-range: 2.5rem 5.5rem; }
+  }
+}
+html:has(.search[open]) { overflow: hidden; }
+
+// On narrow screens the language menu and the call to action are in the sheet; search keeps its place in the bar.
 @media (max-width: 64rem) {
-  .topnav__end { display: none; }
+  .topnav__langs, .topnav__action { display: none; }
+  .topnav__find { width: 2.75rem; height: 2.75rem; background: none; }
+  .topnav__find svg { width: 1.35rem; height: 1.35rem; }
 }
 // The dialog takes focus itself on touch screens (seijaku-search.js), so the keyboard stays closed; no ring for that.
 #search:focus { outline: none; }

@@ -134,13 +134,14 @@ time, the cover, and links to its chapters.
 Other templates include the same partial, with variables set before the include: `facet_list`, `facet_items` (the CSS
 selector of the items, each carrying `data-<facet>`; default `.postlist__item`), `facet_search = true` (a find box
 over the items' text, kept as `?find=`), `facet_min` (the fewest items for which the bar shows), and `facet_more`
-(chips a row shows before a "more" toggle). The peers and bookmarks pages use all of them: topic, kind, and relation
+(chips a row shows before a "more" toggle; 14 on sections, or their `extra.facets_more`). The peers and bookmarks pages use all of them: topic, kind, and relation
 on peers, a find box, at least six entries (`extra.facets_min`), and eight chips a row; `extra.facets` overrides the
 facets. Their toolbar sorts newest first or A to Z (`?sort=name`) and opens a random site among those shown.
 
 One choice per facet, all combined. Counts show what each choice would leave; chips nothing uses are dropped. The
 choice is kept in the URL (`?topic=agents&length=long`), and without JavaScript the bar stays hidden and the list
-is complete. The script dispatches `facets:update` on `document` after every change.
+is complete. On phones each row scrolls sideways, and three rows or more fold behind a Filter button that counts the
+choices made. The script dispatches `facets:update` on `document` after every change.
 
 ## page.html
 
@@ -229,10 +230,18 @@ the page; `static/seijaku-search.js`):
 
 A chip per kind filters the results with live counts; `?q=` and `?type=` keep the state in the URL. The types are
 `article`, `review` (pages in the `reviews` category), `note`, `talk`, `dataset`, `work`, `project`, `radar`,
-`photo`, `topic`, and `link`. Zola's full-text index adds matches from page bodies.
+`photo`, `topic`, and `link`. Zola's full-text index adds matches from page bodies; it is large, so results from the
+garden index show first and its matches join them when it has loaded.
+
+A query over every kind comes back grouped, the kind with the best match first, a few results each and "See all" for
+the rest. Before anything is typed, and when nothing is found, the page offers the topics used most. Enter moves to the
+first result (in the dialog it opens it) and, on a touch screen, puts the keyboard away. The page shows its title but not
+its description, which stays in the metadata. On phones the field and one row of kinds stay at the top while the results
+scroll, and the dialog fills the screen. In a translated language the topics carry their translated names
+(`data/tags.<lang>.toml`).
 
 Point `search = "@/search.md"` at the page and the dialog (the nav button, or the `/` key) searches the same index,
-fetched on first open. Without it the dialog searches the writing only.
+fetched on first open (a page in another language uses the search page in that language). Without it the dialog searches the writing only.
 
 **Front matter:** `extra.project_sections`.
 

@@ -7,21 +7,26 @@
     here. The URL keeps the state (?q=...&type=link), so a filtered view can be shared. -#}
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block body_class %}interior interior--search{% endblock body_class %}
 {% block content %}
-<header class="pagehead">
-  <p class="pagehead__eyebrow">{{ i18n::t(text="Index", lang=lang, config=config) }}</p>
+{#- The field says what the page is for; the description stays in the metadata, and on phones the title is for screen
+    readers only (sass/components/_search.scss), so the field and the first results have the screen. -#}
+<header class="pagehead pagehead--search">
   <h1 class="pagehead__title">{{ page.title }}</h1>
-  {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
 </header>
 {#- Full-text search is built for the default language only (the writing is in it). -#}
 {%- set search_lang = config.default_language %}{% set search_index = "search_index." ~ search_lang ~ ".js" %}
 {%- set search_on = config.build_search_index %}{% if lang != config.default_language %}{% set search_on = true %}{% endif %}
 <div class="garden garden--page" data-garden data-limit="40"{% if search_on %} data-lib="{{ get_url(path="elasticlunr.min.js") | safe }}" data-index="{{ get_url(path=search_index) | safe }}"{% endif %}>
+  <div class="garden__head">
   <form class="garden__bar" role="search" action="" method="get">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    <input type="search" name="q" placeholder="{{ i18n::t(text="Search articles, books, projects, links…", lang=lang, config=config) }}" autocomplete="off" spellcheck="false" aria-label="{{ i18n::t(text="Search the site", lang=lang, config=config) }}" autofocus>
+    <input type="search" name="q" placeholder="{{ i18n::t(text="Search articles, books, projects, links…", lang=lang, config=config) }}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="{{ i18n::t(text="Search the site", lang=lang, config=config) }}" autofocus>
+    <button type="button" class="garden__clear" aria-label="{{ i18n::t(text="Clear search", lang=lang, config=config) }}" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
   </form>
   <div class="garden__chips" role="group" aria-label="{{ i18n::t(text="Show only", lang=lang, config=config) }}" hidden></div>
+  </div>
+  <div class="garden__topics" hidden></div>
   <p class="garden__status" role="status"></p>
   <ol class="garden__results"></ol>
   <button type="button" class="garden__more" hidden>{{ i18n::t(text="Show more", lang=lang, config=config) }}</button>

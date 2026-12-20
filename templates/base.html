@@ -283,11 +283,15 @@
       open; without that page it searches the writing only, through Zola's full-text index. -#}
   {%- set search_page = config.extra.seijaku.search | default(value="") %}
   <dialog class="search" id="search" aria-label="{{ i18n::t(text="Search", lang=here_lang, config=config) }}">
-    <div class="garden garden--dialog" data-garden data-limit="12" data-lib="{{ get_url(path="elasticlunr.min.js") | safe }}" data-index="{{ get_url(path=search_index) | safe }}"{% if search_page %} data-src="{{ get_url(path=search_page) | safe }}"{% endif %}>
+    <div class="garden garden--dialog" data-garden data-limit="12" data-lib="{{ get_url(path="elasticlunr.min.js") | safe }}" data-index="{{ get_url(path=search_index) | safe }}"{% if search_page %} data-src="{{ i18n::url(path=search_page, lang=here_lang, base=config.default_language) | trim | safe }}"{% endif %}>
+      <div class="garden__head">
       <form method="dialog" class="garden__bar">
-        <input type="search" name="q" placeholder="{% if search_page %}{{ i18n::t(text="Search articles, books, projects, links…", lang=here_lang, config=config) }}{% else %}{{ i18n::t(text="Search the writing", lang=here_lang, config=config) }}{% endif %}" autocomplete="off" spellcheck="false" aria-label="{{ i18n::t(text="Search the site", lang=here_lang, config=config) }}">
-        <button type="submit" class="search__close" aria-label="{{ i18n::t(text="Close search", lang=here_lang, config=config) }}">esc</button>
+        <input type="search" name="q" placeholder="{% if search_page %}{{ i18n::t(text="Search articles, books, projects, links…", lang=here_lang, config=config) }}{% else %}{{ i18n::t(text="Search the writing", lang=here_lang, config=config) }}{% endif %}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="{{ i18n::t(text="Search the site", lang=here_lang, config=config) }}">
+        <button type="button" class="garden__clear" aria-label="{{ i18n::t(text="Clear search", lang=here_lang, config=config) }}" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+        <button type="submit" class="search__close" aria-label="{{ i18n::t(text="Close search", lang=here_lang, config=config) }}"><span class="search__esc">esc</span><span class="search__done">{{ i18n::t(text="Close", lang=here_lang, config=config) }}</span></button>
       </form>
+      <div class="garden__chips" role="group" aria-label="{{ i18n::t(text="Show only", lang=here_lang, config=config) }}" hidden></div>
+      </div>
       {#- Before anything is typed: a few doors into the site (extra.seijaku.search_links = [{ name, url, icon }],
           icon a kind icon such as "article" or "book"; default the navigation and the explore list), and the latest
           writing below them, from the index. Typing replaces both with results. -#}
@@ -302,7 +306,6 @@
         </ul>
       </nav>
       {%- endif %}
-      <div class="garden__chips" role="group" aria-label="{{ i18n::t(text="Show only", lang=here_lang, config=config) }}" hidden></div>
       <p class="garden__status" role="status"></p>
       <ol class="garden__results"></ol>
       <button type="button" class="garden__more" hidden>{{ i18n::t(text="Show more", lang=here_lang, config=config) }}</button>
