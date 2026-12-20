@@ -6,6 +6,14 @@
   <p class="lost__code">404</p>
   <h1>Signal lost in the fog.</h1>
   <p>This page has drifted beyond the charted web.</p>
+  {%- if config.build_search_index %}
+  <form class="lost__find" action="{{ get_url(path="/search/") | safe }}" role="search">
+    <input type="search" name="q" aria-label="Search" placeholder="Search the site" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button class="button button--dark" type="submit">Search</button>
+  </form>
+  {#- The last part of the address usually says what the reader wanted; offer it as the search. -#}
+  <script>(function(){var w="";try{w=decodeURIComponent(location.pathname)}catch(e){}w=w.split("/").filter(Boolean).pop()||"";w=w.replace(/\.[a-z0-9]{1,5}$/i,"").replace(/[-_+]+/g," ").trim();if(w&&w!=="404"&&w.length<80){document.querySelector(".lost__find input").value=w}})();</script>
+  {%- endif %}
   <a class="button button--outline lost__home" href="{{ get_url(path="/") | safe }}">← Return to base</a>
 </div>
 {% endblock content %}

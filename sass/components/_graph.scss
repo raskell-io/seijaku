@@ -46,6 +46,14 @@
 .topics { margin-block-start: clamp(2.5rem, 5vw, 4rem); padding-block-start: clamp(1.25rem, 2.5vw, 2rem); border-top: 1px solid var(--line); }
 .topics__kind { margin-block-end: 1.25rem; font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 500; letter-spacing: -0.03em; }
 .topics__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 1.5rem 2.5rem; }
+.topics[hidden], .topic[hidden], .topics__toc[hidden] { display: none; }
+.topics__toc { margin-block-end: 1.5rem; }
+.topics__toc ~ .facets { padding-block-end: 0; }
+.topics__kind { scroll-margin-top: 6rem; }
+// Series and categories: few entries, so each gets more room than a topic.
+.topics__list--terms { grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); gap: 0 3rem; border-top: 1px solid var(--line); }
+.topics__list--terms .topic { padding-block: 1.5rem; border-bottom: 1px solid var(--line); }
+.topics__list--terms .topic__name { font-size: 1.35rem; }
 .topic { scroll-margin-top: 6rem; }
 .topic:target .topic__name { color: var(--cyan); }
 .topic__name { margin: 0; font-size: 1.1rem; font-weight: 500; letter-spacing: -0.015em; }

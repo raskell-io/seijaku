@@ -16,6 +16,7 @@
 }
 
 @media (max-width: 38rem) {
+  .pagehead { margin-block-end: 2.25rem; }
   .pagehead__title { font-size: clamp(2.5rem, 12vw, 4rem); }
 }
 

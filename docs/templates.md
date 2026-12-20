@@ -134,7 +134,8 @@ time, the cover, and links to its chapters.
 Other templates include the same partial, with variables set before the include: `facet_list`, `facet_items` (the CSS
 selector of the items, each carrying `data-<facet>`; default `.postlist__item`), `facet_search = true` (a find box
 over the items' text, kept as `?find=`), `facet_min` (the fewest items for which the bar shows), and `facet_more`
-(chips a row shows before a "more" toggle; 14 on sections, or their `extra.facets_more`). The peers and bookmarks pages use all of them: topic, kind, and relation
+(chips a row shows before a "more" toggle; 14 on sections, or their `extra.facets_more`), `facet_search` with `facet_hint` (a find
+field and its placeholder; sections switch it on with `extra.facets_find`, the reading page and the topics index always have it). The peers and bookmarks pages use all of them: topic, kind, and relation
 on peers, a find box, at least six entries (`extra.facets_min`), and eight chips a row; `extra.facets` overrides the
 facets. Their toolbar sorts newest first or A to Z (`?sort=name`) and opens a random site among those shown.
 
@@ -458,8 +459,9 @@ work kinds (book, novel, paper, report, essay, journal). `icon` picks another ic
 
 **taxonomy_list.html** is the index of a taxonomy (`/tags/`, `/series/`). For `tags` with a vocabulary, topics are
 grouped by kind (Domains, Concepts, Technologies, This site), each with its definition, page count, and broader
-topics; topics nothing is filed under are listed without a link. Other taxonomies are a row of pills with counts
-under the deck `<taxonomy>_deck`.
+topics; topics nothing is filed under are listed without a link. Links jump to each kind, and a find field matches names
+and definitions. Other taxonomies list their terms with counts and their lines from `<taxonomy>_descriptions` under the
+deck `<taxonomy>_deck`; without descriptions the terms are a row of pills.
 
 **taxonomy_single.html** is one term. A topic shows its kind, name, and definition from the vocabulary, "Within"
 (broader) and "Includes" (narrower) topics, "On the map", and a photo strip. Series and categories take their
@@ -475,8 +477,9 @@ is how the language switch and `hreflang` find the same taxonomy page in another
 
 ## 404.html
 
-A fixed "Signal lost in the fog" page with a link back to the home page. It reads no front matter or data, and its
-text is English.
+A fixed "Signal lost in the fog" page with a link back to the home page and, when the site builds a search index, a
+search field filled with the last part of the address that failed. It reads no front matter or data, and its text is
+English.
 
 ## sitemap.xml
 

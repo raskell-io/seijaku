@@ -31,7 +31,7 @@
 {%- if page.content %}
 <div class="readlog__intro prose">{{ page.content | safe }}</div>
 {%- endif %}
-{%- if page.extra.facets %}{% set facet_list = page.extra.facets %}{% set facet_more = 14 %}{% include "partials/facets.html" %}{% endif %}
+{%- if page.extra.facets %}{% set facet_list = page.extra.facets %}{% set facet_more = 14 %}{% set facet_search = true %}{% set facet_hint = "Title or author" %}{% include "partials/facets.html" %}{% endif %}
 {#- Shelves: what is current stays in view; the rest folds. Reading now, On hold, and Up next are always open; the
     backlog and set-aside works (the unfinished, together) and older years are collapsed, each showing its count and a strip of covers.
     The two most recent years of reading are open. Filters open every shelf with a match and hide the empty

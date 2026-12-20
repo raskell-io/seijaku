@@ -8,19 +8,20 @@
     relation: the XFN relation (friend, colleague, acquaintance, met), both on the peers and bookmarks pages.
     Set before including, all optional: `facet_items`, the CSS selector of the items (default ".postlist__item"),
     each carrying data-<facet> with comma- or space-separated values; `facet_search = true` for a find box that
-    matches the items' text; `facet_min`, the fewest items for which the bar is worth showing (default 0); `facet_more`, how many chips a
+    matches the items' text, with `facet_hint` as its placeholder; `facet_min`, the fewest items for which the bar is worth showing (default 0); `facet_more`, how many chips a
     row shows before folding the rest behind a "more" toggle (default 0, all; a pressed chip always shows). The
     chips are filled in and counted by the script below; without it the bar stays hidden and the list is complete. -#}
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
 {%- if facet_list is not defined %}{% set facet_list = section.extra.facets %}{% endif %}
 {%- if facet_items is not defined %}{% set facet_items = ".postlist__item" %}{% endif %}
+{%- if facet_hint is not defined %}{% set facet_hint = "Name, topic, or address" %}{% endif %}
 {%- if facet_min is not defined %}{% set facet_min = 0 %}{% endif %}
 {%- if facet_more is not defined %}{% set facet_more = 0 %}{% endif %}
 <div class="facets" data-items="{{ facet_items }}" data-min="{{ facet_min }}" data-more="{{ facet_more }}" data-more-label="{{ i18n::t(text="{n} more", lang=lang, config=config) }}" data-less-label="{{ i18n::t(text="Fewer", lang=lang, config=config) }}" hidden>
   {%- if facet_search is defined and facet_search %}
   <div class="facets__row">
     <label class="facets__label" for="facets-find">{{ i18n::t(text="Find", lang=lang, config=config) }}</label>
-    <input class="facets__find" id="facets-find" type="search" autocomplete="off" spellcheck="false" placeholder="{{ i18n::t(text="Name, topic, or address", lang=lang, config=config) }}">
+    <input class="facets__find" id="facets-find" type="search" autocomplete="off" spellcheck="false" placeholder="{{ i18n::t(text=facet_hint, lang=lang, config=config) }}">
   </div>
   {%- endif %}
   {#- Phones fold three rows or more behind this button, so the list starts on the first screen. -#}

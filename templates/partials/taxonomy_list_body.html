@@ -15,6 +15,17 @@
   {%- set deck = i18n::t(text="Everything on the site, filed by subject. Each topic has a definition and its broader topics, so together they form the vocabulary of the {map}.", lang=tlang, config=config) %}
   <p class="pagehead__deck">{{ deck | replace(from="{map}", to=map_link) | safe }}</p>
 </header>
+{%- set kind_heads = ["Domains", "Concepts", "Technologies", "This site"] %}
+<ul class="lexicon__toc topics__toc">
+  {%- for kind in ["domain", "concept", "technology", "site"] %}{% set_global kn = 0 %}{% for slug, td in tagdata %}{% if td.kind == kind %}{% set_global kn = kn + 1 %}{% endif %}{% endfor %}
+  {%- if kn > 0 %}
+  <li><a href="#kind-{{ kind }}">{{ i18n::t(text=kind_heads[loop.index0], lang=tlang, config=config) }}<small>{{ kn }}</small></a></li>
+  {%- endif %}{% endfor %}
+</ul>
+{%- set facet_list = [] %}{% set facet_items = ".topic" %}{% set facet_search = true %}{% set facet_hint = "Name or definition" %}
+{% include "partials/facets.html" %}
+{#- A kind the find field leaves empty goes with its heading, and so do the jumps while a search is on. -#}
+<script>document.addEventListener("facets:update",function(e){[].forEach.call(document.querySelectorAll(".topics"),function(s){s.hidden=!s.querySelector(".topic:not([hidden])")});document.querySelector(".topics__toc").hidden=e.detail.active});</script>
 {%- for kind in ["domain", "concept", "technology", "site"] %}
 {%- set_global group = [] %}{% for slug, td in tagdata %}{% if td.kind == kind %}{% set_global group = group | concat(with=slug) %}{% endif %}{% endfor %}
 {%- if group | length > 0 %}
@@ -22,7 +33,7 @@
   <h2 class="topics__kind" id="kind-{{ kind }}">{% if kind == "domain" %}{{ i18n::t(text="Domains", lang=tlang, config=config) }}{% elif kind == "concept" %}{{ i18n::t(text="Concepts", lang=tlang, config=config) }}{% elif kind == "technology" %}{{ i18n::t(text="Technologies", lang=tlang, config=config) }}{% else %}{{ i18n::t(text="This site", lang=tlang, config=config) }}{% endif %}</h2>
   <ul class="topics__list">
     {%- for slug in group %}{% set td = tagdata[slug] %}{% set n = 0 %}{% for term in terms %}{% if term.slug == slug %}{% set_global n = term.pages | length %}{% endif %}{% endfor %}
-    <li class="topic" id="{{ slug }}">
+    <li class="topic" id="{{ slug }}" data-search="{{ slug }} {{ td.name }}">
       {%- set tused = slug in used %}<h3 class="topic__name">{% if tused or tlang != config.default_language %}<a href="{{ i18n::topic_url(slug=slug, lang=tlang, base=config.default_language, used=tused) | safe }}">{{ i18n::topic(slug=slug, field="name", fallback=td.name, lang=tlang, base=config.default_language) }}</a>{% else %}{{ i18n::topic(slug=slug, field="name", fallback=td.name, lang=tlang, base=config.default_language) }}{% endif %} <small>{% if tused %}{% for term in terms %}{% if term.slug == slug %}{{ term.pages | length }}{% endif %}{% endfor %}{% else %}0{% endif %}</small></h3>
       <p class="topic__desc">{{ i18n::topic(slug=slug, field="description", fallback=td.description, lang=tlang, base=config.default_language) }}</p>
       {%- if td.broader %}<p class="topic__broader">{{ i18n::t(text="within", lang=tlang, config=config) }} {% for b in td.broader %}{% set bused = b in used %}{% if tlang == config.default_language and not bused %}<a href="#{{ b }}">{% else %}<a href="{{ i18n::topic_url(slug=b, lang=tlang, base=config.default_language, used=bused) | safe }}">{% endif %}{{ i18n::topic(slug=b, field="name", fallback=tagdata[b].name, lang=tlang, base=config.default_language) }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
@@ -39,9 +50,24 @@
   {#- The deck comes from extra.seijaku.<taxonomy>_deck when set. -#}
   <p class="pagehead__deck">{% set ckey = taxonomy.name ~ "_deck" %}{% set deck = config.extra.seijaku[ckey] | default(value="Everything on the site, filed by subject. Pick a topic to follow the thread.") %}{{ i18n::t(text=deck, lang=tlang, config=config) }}</p>
 </header>
+{#- With extra.seijaku.<taxonomy>_descriptions each term stands with its line; without, the terms are pills. -#}
+{%- set dkey = taxonomy.name ~ "_descriptions" %}{% set tdescs = config.extra.seijaku[dkey] | default(value=false) %}
+{%- if tdescs %}
+<ul class="topics__list topics__list--terms">
+  {%- for term in terms %}
+  {%- set pretty = term.name | replace(from="-", to=" ") | title %}
+  {%- set thref = i18n::tax_url(tax=taxonomy.name, term=term.slug, lang=tlang, base=config.default_language, config_base=config.base_url) %}
+  <li class="topic">
+    <h2 class="topic__name"><a href="{% if thref %}{{ thref | safe }}{% else %}{{ term.permalink | safe }}{% endif %}">{{ i18n::t(text=pretty, lang=tlang, config=config) }}</a> <small>{{ term.pages | length }}</small></h2>
+    {%- if term.slug in tdescs %}<p class="topic__desc">{{ i18n::t(text=tdescs[term.slug], lang=tlang, config=config) }}</p>{% endif %}
+  </li>
+  {%- endfor %}
+</ul>
+{%- else %}
 <ul class="pills">
   {%- for term in terms %}
   <li><a class="pill" href="{{ term.permalink | safe }}">{% if taxonomy.name == "tags" %}{{ term.name }}{% else %}{{ term.name | replace(from="-", to=" ") | title }}{% endif %} <small>{{ term.pages | length }}</small></a></li>
   {%- endfor %}
 </ul>
+{%- endif %}
 {%- endif %}

@@ -158,8 +158,9 @@
   .facets--fold { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.9rem 1rem; padding-block-end: 1.25rem; }
   .facets--fold .facets__row { grid-column: 1 / -1; }
   .facets--fold:not(.is-open) .facets__row:has(.facets__chips) { display: none; }
-  .facets--fold .facets__foot { grid-row: 1; grid-column: 2; justify-content: space-between; }
-  .facets--fold .facets__toggle { grid-row: 1; grid-column: 1; }
+  .facets--fold .facets__row:has(.facets__find) { grid-row: 1; }   // the find box first, then the button and the count
+  .facets--fold .facets__foot { grid-row: 2; grid-column: 2; justify-content: space-between; }
+  .facets--fold .facets__toggle { grid-row: 2; grid-column: 1; }
   .facets__toggle:not([hidden]) {
     display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.6rem 1rem; border: 1px solid var(--line-strong); border-radius: 100px;
     background: none; color: var(--ink); font: inherit; font-size: 0.92rem; font-weight: 500; line-height: 1.2; cursor: pointer;

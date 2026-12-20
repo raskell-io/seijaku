@@ -61,6 +61,8 @@ a {
 @media (pointer: coarse) {
   .cite__copy, .copyable__btn, .mapdata__copy--url { position: relative; }
   .cite__copy, .copyable__btn, .mapdata__copy--url, .codeblock__copy, .postlist__more > summary { &::after { content: ""; position: absolute; inset: -0.55rem; } }
+  .toc a, .postlist__toc a { padding-block: 0.3rem; }
+  .toc li + li, .postlist__toc li + li { margin-block-start: 0.1rem; }
 }
 
 ::selection { background: var(--ice); color: #071110; }
@@ -131,7 +133,7 @@ a {
 .button.is-disabled { pointer-events: none; }
 
 @media (max-width: 40rem) {
-  .page { padding-block-start: 7.5rem; }
+  .page { padding-block-start: 6rem; }
   .button { min-height: 3.2rem; padding: 0.9rem 1.35rem; font-size: 0.95rem; }
   .button--small { min-height: 2.5rem; padding: 0.7rem 1.2rem; font-size: 0.95rem; }
 }
