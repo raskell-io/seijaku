@@ -1,8 +1,8 @@
 <p align="center">
   <a href="https://raskell.io">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/home-dark.webp">
-      <img src="docs/screenshots/home-light.webp" alt="The raskell.io home page in seijaku: a large two-line headline, a short introduction, and two buttons over a softly lit dark backdrop." width="100%">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/home-dark.webp">
+      <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/home-light.webp" alt="The raskell.io home page in seijaku: a large two-line headline, a short introduction, and two buttons over a softly lit dark backdrop." width="100%">
     </picture>
   </a>
 </p>
@@ -16,17 +16,17 @@
 
 <p align="center">
   <a href="https://raskell.io">Live site</a> ·
-  <a href="docs/getting-started.md">Getting started</a> ·
-  <a href="docs/README.md">Documentation</a> ·
-  <a href="docs/philosophy.md">Philosophy</a> ·
-  <a href="CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/raskell-io/seijaku/blob/main/docs/getting-started.md">Getting started</a> ·
+  <a href="https://github.com/raskell-io/seijaku/blob/main/docs/README.md">Documentation</a> ·
+  <a href="https://github.com/raskell-io/seijaku/blob/main/docs/philosophy.md">Philosophy</a> ·
+  <a href="https://github.com/raskell-io/seijaku/blob/main/CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
   <a href="https://www.getzola.org"><img alt="Zola 0.23.6" src="https://img.shields.io/badge/zola-0.23.6-1f2a29?style=flat-square"></a>
-  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-1f2a29?style=flat-square"></a>
-  <a href="docs/javascript-and-privacy.md"><img alt="No third-party requests" src="https://img.shields.io/badge/third--party%20requests-none-1f2a29?style=flat-square"></a>
-  <a href="docs/translations.md"><img alt="Multilingual" src="https://img.shields.io/badge/languages-any-1f2a29?style=flat-square"></a>
+  <a href="https://github.com/raskell-io/seijaku/blob/main/LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-1f2a29?style=flat-square"></a>
+  <a href="https://github.com/raskell-io/seijaku/blob/main/docs/javascript-and-privacy.md"><img alt="No third-party requests" src="https://img.shields.io/badge/third--party%20requests-none-1f2a29?style=flat-square"></a>
+  <a href="https://github.com/raskell-io/seijaku/blob/main/docs/translations.md"><img alt="Multilingual" src="https://img.shields.io/badge/languages-any-1f2a29?style=flat-square"></a>
 </p>
 
 ---
@@ -53,7 +53,7 @@ another site could use lives here, in the theme; what belongs to raskell.io alon
 
 ## What it believes
 
-Seven ideas shape every template. They are written out in full in [docs/philosophy.md](docs/philosophy.md).
+Seven ideas shape every template. They are written out in full in [docs/philosophy.md](https://github.com/raskell-io/seijaku/blob/main/docs/philosophy.md).
 
 1. **Stillness over spectacle.** Large type, generous space, one palette (champagne, pearl, and ice over green
    black), and one tritone grade laid over every picture, so mixed imagery reads as one series. Motion is slow,
@@ -77,16 +77,16 @@ Seven ideas shape every template. They are written out in full in [docs/philosop
   <tr>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/map-dark.webp">
-        <img src="docs/screenshots/map-light.webp" alt="The map: hundreds of labelled nodes for articles, notes, topics, books, and projects, joined by thin lines on a dark canvas.">
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/map-dark.webp">
+        <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/map-light.webp" alt="The map: hundreds of labelled nodes for articles, notes, topics, books, and projects, joined by thin lines on a dark canvas.">
       </picture>
       <p><strong>The map.</strong> Every page, topic, work, and project as one graph with typed relations. Find a
       node by name, follow its neighbours, share a view by URL, export it as PNG, AVIF, or SVG.</p>
     </td>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/prose-dark.webp">
-        <img src="docs/screenshots/prose-light.webp" alt="An article body: running text, a box-drawing diagram of CPU and GPU architecture in a dark code block, and a contents list in the margin.">
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/prose-dark.webp">
+        <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/prose-light.webp" alt="An article body: running text, a box-drawing diagram of CPU and GPU architecture in a dark code block, and a contents list in the margin.">
       </picture>
       <p><strong>Long reads.</strong> A contents rail beside long articles, diagrams drawn with box-drawing
       characters that join up, code blocks with a quiet language label and a copy button.</p>
@@ -95,16 +95,16 @@ Seven ideas shape every template. They are written out in full in [docs/philosop
   <tr>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/reading-dark.webp">
-        <img src="docs/screenshots/reading-light.webp" alt="The reading log: shelves for reading now, backlog, set aside, and read in 2026, each row with a book cover, a title, an author, and a reviewed badge.">
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/reading-dark.webp">
+        <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/reading-light.webp" alt="The reading log: shelves for reading now, backlog, set aside, and read in 2026, each row with a book cover, a title, an author, and a reviewed badge.">
       </picture>
       <p><strong>A reading log.</strong> Books, papers, and essays on shelves, with covers in the site's tone,
       ratings, and links to the reviews written about them.</p>
     </td>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/search-dark.webp">
-        <img src="docs/screenshots/search-light.webp" alt="The search page with the query agents: filter chips with counts for articles, reviews, notes, talks, data, books and papers, projects, radar, photos, topics, and links, and a list of results.">
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/search-dark.webp">
+        <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/search-light.webp" alt="The search page with the query agents: filter chips with counts for articles, reviews, notes, talks, data, books and papers, projects, radar, photos, topics, and links, and a list of results.">
       </picture>
       <p><strong>One search over everything.</strong> Articles, notes, talks, works, projects, topics, photos, and
       every link the writing cites, with a chip per kind and the state kept in the URL.</p>
@@ -113,16 +113,16 @@ Seven ideas shape every template. They are written out in full in [docs/philosop
   <tr>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/gallery-dark.webp">
-        <img src="docs/screenshots/gallery-light.webp" alt="Two photos in the gallery, each a book held up in a café, toned in the site's tritone, with a date, a caption, the article it belongs to, and its topics.">
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/gallery-dark.webp">
+        <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/gallery-light.webp" alt="Two photos in the gallery, each a book held up in a café, toned in the site's tritone, with a date, a caption, the article it belongs to, and its topics.">
       </picture>
       <p><strong>A gallery.</strong> Photos with captions, places, and topics, toned in the site's tritone until
       you hover, each linked to the writing it belongs to.</p>
     </td>
     <td width="50%" valign="top">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/article-dark.webp">
-        <img src="docs/screenshots/article-light.webp" alt="An article header: the section eyebrow, a large four-line title, a one-paragraph description, and the top of a full-bleed hero picture.">
+        <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/article-dark.webp">
+        <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/article-light.webp" alt="An article header: the section eyebrow, a large four-line title, a one-paragraph description, and the top of a full-bleed hero picture.">
       </picture>
       <p><strong>Articles with presence.</strong> A large title, a one-line deck, and a cover toned in the
       site's grade, with a spec sheet of reading time, dates, and topics.</p>
@@ -132,8 +132,8 @@ Seven ideas shape every template. They are written out in full in [docs/philosop
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/phone-dark.webp">
-    <img src="docs/screenshots/phone-light.webp" alt="An article on a phone: the navigation as a compact bar, a large title, and running text." width="260">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/phone-dark.webp">
+    <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/phone-light.webp" alt="An article on a phone: the navigation as a compact bar, a large title, and running text." width="260">
   </picture>
   <br><sub>On a phone, the navigation folds into a sheet and every page keeps its rhythm.</sub>
 </p>
@@ -207,21 +207,21 @@ zola serve
 ```
 
 To see every part of the theme at once, run the bundled demo: clone this repository and run `zola serve` in it.
-The step-by-step guide, from an empty folder to a deployed site, is [docs/getting-started.md](docs/getting-started.md).
+The step-by-step guide, from an empty folder to a deployed site, is [docs/getting-started.md](https://github.com/raskell-io/seijaku/blob/main/docs/getting-started.md).
 
 ## Documentation
 
 | Guide | What it covers |
 |---|---|
-| [Getting started](docs/getting-started.md) | Install, the first config, the first article, deploying |
-| [Configuration](docs/configuration.md) | Every `[extra.seijaku]` option, with types and defaults |
-| [Page templates](docs/templates.md) | Home, articles, notes, the map, search, reading log, gallery, datasets, projects, and more |
-| [Front matter](docs/front-matter.md) | Every `[extra]` field a page or section can set |
-| [Shortcodes](docs/shortcodes.md) | Quotations, cards, tiles, panels, diagrams, project cards, posts on X |
-| [Translations](docs/translations.md) | Languages, interface labels, translated topics and taxonomies |
-| [JavaScript and privacy](docs/javascript-and-privacy.md) | Every script, when it loads, and what it never does |
-| [Development](docs/development.md) | Working on the theme, the demo site, conventions |
-| [Philosophy](docs/philosophy.md) | Why the theme looks and behaves the way it does |
+| [Getting started](https://github.com/raskell-io/seijaku/blob/main/docs/getting-started.md) | Install, the first config, the first article, deploying |
+| [Configuration](https://github.com/raskell-io/seijaku/blob/main/docs/configuration.md) | Every `[extra.seijaku]` option, with types and defaults |
+| [Page templates](https://github.com/raskell-io/seijaku/blob/main/docs/templates.md) | Home, articles, notes, the map, search, reading log, gallery, datasets, projects, and more |
+| [Front matter](https://github.com/raskell-io/seijaku/blob/main/docs/front-matter.md) | Every `[extra]` field a page or section can set |
+| [Shortcodes](https://github.com/raskell-io/seijaku/blob/main/docs/shortcodes.md) | Quotations, cards, tiles, panels, diagrams, project cards, posts on X |
+| [Translations](https://github.com/raskell-io/seijaku/blob/main/docs/translations.md) | Languages, interface labels, translated topics and taxonomies |
+| [JavaScript and privacy](https://github.com/raskell-io/seijaku/blob/main/docs/javascript-and-privacy.md) | Every script, when it loads, and what it never does |
+| [Development](https://github.com/raskell-io/seijaku/blob/main/docs/development.md) | Working on the theme, the demo site, conventions |
+| [Philosophy](https://github.com/raskell-io/seijaku/blob/main/docs/philosophy.md) | Why the theme looks and behaves the way it does |
 
 ## Used by
 
@@ -232,24 +232,24 @@ Using seijaku for your site? Open a pull request and add it here.
 
 ## Contributing
 
-Bug reports, fixes, and ideas are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; it explains how to run
+Bug reports, fixes, and ideas are welcome. Read [CONTRIBUTING.md](https://github.com/raskell-io/seijaku/blob/main/CONTRIBUTING.md) first; it explains how to run
 the demo, what belongs in the theme, and the writing style the documentation follows. Report security issues as
-described in [SECURITY.md](SECURITY.md). Everyone taking part agrees to the [code of conduct](CODE_OF_CONDUCT.md).
+described in [SECURITY.md](https://github.com/raskell-io/seijaku/blob/main/SECURITY.md). Everyone taking part agrees to the [code of conduct](https://github.com/raskell-io/seijaku/blob/main/CODE_OF_CONDUCT.md).
 
 ## Credits
 
 - [Geist](https://vercel.com/font) by Vercel, [IBM Plex Mono](https://www.ibm.com/plex/) by IBM, and
   [JetBrains Mono](https://www.jetbrains.com/lp/mono/) by JetBrains, all under the SIL Open Font License 1.1
-  ([static/fonts/LICENSES.md](static/fonts/LICENSES.md))
+  ([static/fonts/LICENSES.md](https://github.com/raskell-io/seijaku/blob/main/static/fonts/LICENSES.md))
 - [Phosphor](https://phosphoricons.com) icons, MIT
 - [elasticlunr](http://weixsong.github.io/elasticlunr.js/) 0.9.5, MIT
 - The AVIF encoder of [@jsquash/avif](https://github.com/jamsinclair/jSquash), Apache 2.0
-  ([static/vendor/avif/NOTICE.md](static/vendor/avif/NOTICE.md))
+  ([static/vendor/avif/NOTICE.md](https://github.com/raskell-io/seijaku/blob/main/static/vendor/avif/NOTICE.md))
 - Built on [Zola](https://www.getzola.org) and [Tera](https://keats.github.io/tera/)
 
 ## Licence
 
-The theme's code (templates, styles, scripts, tools) is [MIT](LICENSE). The bundled typefaces and the AVIF encoder
+The theme's code (templates, styles, scripts, tools) is [MIT](https://github.com/raskell-io/seijaku/blob/main/LICENSE). The bundled typefaces and the AVIF encoder
 keep their own licences, listed above. The demo content in `content/`, `data/`, and `static/` is raskell.io's and
 is there to show the theme: the writing is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and the
 pictures, logos, and marks are not licensed for reuse.
