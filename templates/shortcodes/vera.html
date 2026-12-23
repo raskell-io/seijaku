@@ -1,1 +1,5 @@
+{% component vera() -%}
+{#- Zola trimmed a shortcode's body; a component's body keeps its first and last line breaks. -#}
+{%- set body = body | trim %}
 <pre class="giallo"><code data-lang="vera">{{ body }}</code></pre>
+{%- endcomponent vera %}

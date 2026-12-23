@@ -10,7 +10,6 @@ categories = ["reviews"]
 
 [extra]
 author = "Raffael"
-image = "mise-ate-make.avif"
 og_image = "mise-ate-make.png"
 +++
 

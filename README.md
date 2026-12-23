@@ -23,7 +23,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.getzola.org"><img alt="Zola 0.22.1" src="https://img.shields.io/badge/zola-0.22.1-1f2a29?style=flat-square"></a>
+  <a href="https://www.getzola.org"><img alt="Zola 0.23.6" src="https://img.shields.io/badge/zola-0.23.6-1f2a29?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-1f2a29?style=flat-square"></a>
   <a href="docs/javascript-and-privacy.md"><img alt="No third-party requests" src="https://img.shields.io/badge/third--party%20requests-none-1f2a29?style=flat-square"></a>
   <a href="docs/translations.md"><img alt="Multilingual" src="https://img.shields.io/badge/languages-any-1f2a29?style=flat-square"></a>
@@ -181,7 +181,7 @@ Seven ideas shape every template. They are written out in full in [docs/philosop
 
 ## Quick start
 
-seijaku is built and tested with [Zola](https://www.getzola.org) **0.22.1**.
+seijaku is built and tested with [Zola](https://www.getzola.org) **0.23.6**.
 
 ```sh
 cd my-site

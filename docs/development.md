@@ -18,7 +18,7 @@ sample writing from raskell.io.
 ```sh
 git clone https://github.com/raskell-io/seijaku
 cd seijaku
-zola serve            # Zola 0.22.1; with mise: mise exec zola@0.22.1 -- zola serve
+zola serve            # Zola 0.23.6; with mise: mise exec zola@0.23.6 -- zola serve
 ```
 
 The demo is deliberately smaller than raskell.io: it has no notes, map, search page, reading log, or gallery. That

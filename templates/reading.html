@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {#- Reading log: what is being read, what is next, and what has been read, from the reading data
     (config extra.seijaku.reading_data, default data/reading.toml: [[works]] with id, title, author, kind,
     status reading/next/backlog/read/set-aside, started and finished ("YYYY-MM", or "YYYY" when only the year is known), topics, take, cover). Each row shows the cover (graded like article covers),
@@ -10,21 +9,21 @@
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block content %}
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
-{%- set tags = get_taxonomy(kind="tags", required=false) %}
-{%- set_global tslugs = [] %}{% if tags %}{% for t in tags.items %}{% set_global tslugs = tslugs | concat(with=t.slug) %}{% endfor %}{% endif %}
+{%- set tags = get_taxonomy(kind="tags", required=false, lang=config.default_language) %}
+{%- set_global tslugs = [] %}{% if tags %}{% for t in tags.items %}{% set_global tslugs = [...tslugs, ...(t.slug if t.slug is array else [t.slug])] %}{% endfor %}{% endif %}
 {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
 {%- set_global works = [] %}{% if rdata and rdata.works %}{% set_global works = rdata.works %}{% endif %}
 {%- set gsecs = config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")]) %}
 {%- set_global gpages = [] %}
-{%- for gs in gsecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md") %}{% endif %}{% if s %}{% set_global gpages = gpages | concat(with=s.pages) %}{% endif %}{% endfor %}
-{%- set current = works | filter(attribute="status", value="reading") %}
-{%- set held = works | filter(attribute="status", value="on-hold") %}
-{%- set queue = works | filter(attribute="status", value="next") %}
-{%- set backlog = works | filter(attribute="status", value="backlog") %}
-{%- set done = works | filter(attribute="status", value="read") | sort(attribute="finished") | reverse %}
-{%- set aside = works | filter(attribute="status", value="set-aside") %}
+{%- for gs in gsecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md", lang=config.default_language) %}{% endif %}{% if s %}{% set_global gpages = [...gpages, ...(s.pages if s.pages is array else [s.pages])] %}{% endif %}{% endfor %}
+{%- set current = [it for it in works if it.status == "reading"] %}
+{%- set held = [it for it in works if it.status == "on-hold"] %}
+{%- set queue = [it for it in works if it.status == "next"] %}
+{%- set backlog = [it for it in works if it.status == "backlog"] %}
+{%- set done = [it for it in works if it.status == "read"] | sort(attribute="finished") | reverse %}
+{%- set aside = [it for it in works if it.status == "set-aside"] %}
 <header class="pagehead">
-  <p class="pagehead__eyebrow">{% if current | length > 0 %}{{ current | length }} {{ i18n::t(text="reading", lang=lang, config=config) }} · {% endif %}{% if held | length > 0 %}{{ held | length }} {{ i18n::t(text="on hold", lang=lang, config=config) }} · {% endif %}{% if queue | length > 0 %}{{ queue | length }} {{ i18n::t(text="up next", lang=lang, config=config) }} · {% endif %}{{ backlog | length }} {{ i18n::t(text="in the backlog", lang=lang, config=config) }} · {{ done | length }} {{ i18n::t(text="read", lang=lang, config=config) }}</p>
+  <p class="pagehead__eyebrow">{% if current | length > 0 %}{{ current | length }} {{ <i18n.t text="reading" lang={lang} config={config} /> }} · {% endif %}{% if held | length > 0 %}{{ held | length }} {{ <i18n.t text="on hold" lang={lang} config={config} /> }} · {% endif %}{% if queue | length > 0 %}{{ queue | length }} {{ <i18n.t text="up next" lang={lang} config={config} /> }} · {% endif %}{{ backlog | length }} {{ <i18n.t text="in the backlog" lang={lang} config={config} /> }} · {{ done | length }} {{ <i18n.t text="read" lang={lang} config={config} /> }}</p>
   <h1 class="pagehead__title">{{ page.title }}</h1>
   {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
 </header>
@@ -37,18 +36,18 @@
     The two most recent years of reading are open. Filters open every shelf with a match and hide the empty
     ones; a link to a work (/reading/#<id>) opens its shelf and its row. -#}
 {%- set_global years = [] %}
-{%- for w in done %}{% set y = w.finished | truncate(length=4, end="") %}{% if not y in years %}{% set_global years = years | concat(with=y) %}{% endif %}{% endfor %}
+{%- for w in done %}{% set y = w.finished | truncate(length=4, end="") %}{% if not y in years %}{% set_global years = [...years, ...(y if y is array else [y])] %}{% endif %}{% endfor %}
 <div class="shelves" data-shelves>
-  <div class="shelves__bar" hidden><button type="button" class="shelves__all" data-shelves-all>{{ i18n::t(text="Open all shelves", lang=lang, config=config) }}</button></div>
-  {%- if current | length > 0 %}{% set sid = "shelf-reading" %}{% set stitle = i18n::t(text="Reading now", lang=lang, config=config) %}{% set sworks = current %}{% set smode = "fixed" %}{% include "partials/shelf.html" %}{% endif %}
-  {%- if held | length > 0 %}{% set sid = "shelf-on-hold" %}{% set stitle = i18n::t(text="On hold", lang=lang, config=config) %}{% set sworks = held %}{% set smode = "fixed" %}{% include "partials/shelf.html" %}{% endif %}
-  {%- if queue | length > 0 %}{% set sid = "shelf-next" %}{% set stitle = i18n::t(text="Up next", lang=lang, config=config) %}{% set sworks = queue %}{% set smode = "fixed" %}{% include "partials/shelf.html" %}{% endif %}
-  {%- if backlog | length > 0 %}{% set sid = "shelf-backlog" %}{% set stitle = i18n::t(text="Backlog", lang=lang, config=config) %}{% set sworks = backlog %}{% set smode = "closed" %}{% include "partials/shelf.html" %}{% endif %}
-  {%- if aside | length > 0 %}{% set sid = "shelf-set-aside" %}{% set stitle = i18n::t(text="Set aside", lang=lang, config=config) %}{% set sworks = aside %}{% set smode = "closed" %}{% include "partials/shelf.html" %}{% endif %}
+  <div class="shelves__bar" hidden><button type="button" class="shelves__all" data-shelves-all>{{ <i18n.t text="Open all shelves" lang={lang} config={config} /> }}</button></div>
+  {%- if current | length > 0 %}{% set sid = "shelf-reading" %}{% set stitle = <i18n.t text="Reading now" lang={lang} config={config} /> %}{% set sworks = current %}{% set smode = "fixed" %}{% include "partials/shelf.html" %}{% endif %}
+  {%- if held | length > 0 %}{% set sid = "shelf-on-hold" %}{% set stitle = <i18n.t text="On hold" lang={lang} config={config} /> %}{% set sworks = held %}{% set smode = "fixed" %}{% include "partials/shelf.html" %}{% endif %}
+  {%- if queue | length > 0 %}{% set sid = "shelf-next" %}{% set stitle = <i18n.t text="Up next" lang={lang} config={config} /> %}{% set sworks = queue %}{% set smode = "fixed" %}{% include "partials/shelf.html" %}{% endif %}
+  {%- if backlog | length > 0 %}{% set sid = "shelf-backlog" %}{% set stitle = <i18n.t text="Backlog" lang={lang} config={config} /> %}{% set sworks = backlog %}{% set smode = "closed" %}{% include "partials/shelf.html" %}{% endif %}
+  {%- if aside | length > 0 %}{% set sid = "shelf-set-aside" %}{% set stitle = <i18n.t text="Set aside" lang={lang} config={config} /> %}{% set sworks = aside %}{% set smode = "closed" %}{% include "partials/shelf.html" %}{% endif %}
   {%- for y in years %}
-  {%- set_global yworks = [] %}{% for w in done %}{% if w.finished is starting_with(y) %}{% set_global yworks = yworks | concat(with=w) %}{% endif %}{% endfor %}
+  {%- set_global yworks = [] %}{% for w in done %}{% if w.finished is starting_with(pat=y) %}{% set_global yworks = [...yworks, ...(w if w is array else [w])] %}{% endif %}{% endfor %}
   {%- if loop.first %}{% set sid = "shelf-read" %}{% else %}{% set sid = "shelf-read-" ~ y %}{% endif %}
-  {%- set read_in = i18n::t(text="Read in {year}", lang=lang, config=config) %}{% set stitle = read_in | replace(from="{year}", to=y) %}{% set sworks = yworks %}{% if loop.index <= 2 %}{% set smode = "open" %}{% else %}{% set smode = "closed" %}{% endif %}
+  {%- set read_in = <i18n.t text={"Read in {year}"} lang={lang} config={config} /> %}{% set stitle = read_in | replace(from="{year}", to=y) %}{% set sworks = yworks %}{% if loop.index <= 2 %}{% set smode = "open" %}{% else %}{% set smode = "closed" %}{% endif %}
   {% include "partials/shelf.html" %}
   {%- endfor %}
 </div>

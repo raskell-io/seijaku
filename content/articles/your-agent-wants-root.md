@@ -10,7 +10,6 @@ series = ["the-agent-platform-handbook"]
 
 [extra]
 author = "Raffael"
-image = "your-agent-wants-root.avif"
 og_image = "your-agent-wants-root.png"
 +++
 
@@ -92,7 +91,7 @@ The honest version of the rule is this. A hardened Docker container, with capabi
 
 There are three boundaries you can put between an agent's tool call and the host kernel. Stack them in your head before picking a vendor.
 
-{% diagram(title="Three isolation boundaries for an agent tool call") %}
+{% <diagram title="Three isolation boundaries for an agent tool call"> %}
                               host kernel
        =================================================
        |                                               |
@@ -122,7 +121,7 @@ There are three boundaries you can put between an agent's tool call and the host
        |    +---------------------------------------+  |
        =================================================
                             host hardware
-{% end %}
+{% </diagram> %}
 
 Read it bottom-up. Firecracker and Kata give you the strongest isolation by giving the workload its own kernel and putting KVM between it and yours. gVisor gives you most of the same benefit with a lower operational cost by replacing the syscall surface with a user-space implementation. Hardened Docker is what you actually want at the laptop or small-team scale. Default Docker is fine for code you wrote and not for code the model wrote.
 

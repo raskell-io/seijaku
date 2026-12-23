@@ -14,14 +14,14 @@ about page, and a first article, then add the parts that make the theme what it 
 
 ## Install Zola
 
-seijaku is built and tested with Zola **0.22.1**. Newer releases can change template behaviour, so pin the version.
+seijaku is built and tested with Zola **0.23.6**. Newer releases can change template behaviour, so pin the version.
 With [mise](https://mise.jdx.dev):
 
 ```sh
-mise use zola@0.22.1
+mise use zola@0.23.6
 ```
 
-Or download the 0.22.1 binary from the [Zola releases](https://github.com/getzola/zola/releases/tag/v0.22.1).
+Or download the 0.23.6 binary from the [Zola releases](https://github.com/getzola/zola/releases/tag/v0.23.6).
 
 ## Create a site and add the theme
 
@@ -166,7 +166,7 @@ The bundled demo site in this repository uses most of them. Run `zola serve` in 
 ## Deploy
 
 `zola build` writes the finished site to `public/`. Any static host serves it. On GitHub Actions, a workflow
-that installs Zola 0.22.1, runs `zola build`, and publishes `public/` to GitHub Pages, Cloudflare Pages, or
+that installs Zola 0.23.6, runs `zola build`, and publishes `public/` to GitHub Pages, Cloudflare Pages, or
 Netlify is enough. Check out submodules in the workflow, or the build will not find the theme:
 
 ```yaml

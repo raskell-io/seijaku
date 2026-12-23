@@ -1,35 +1,34 @@
-{%- import "macros/i18n.html" as i18n -%}{% import "macros/icons.html" as icons %}
 {%- set lml = lang | default(value=config.default_language) %}
 {%- if config.extra.seijaku.map %}{#- only on sites with a map page (extra.seijaku.map) -#}
 {#- "On the map": where this page (or tag) sits in the site graph. A closed <details> with a one-line
     summary; opening it loads seijaku-map.js and draws the node's neighbourhood from the map page's
     graph data. The links-to / linked-from lists are plain HTML, so they work without JavaScript.
     Set `focus_tag` before including to centre on a tag instead of the current page. -#}
-{%- set mapurl = get_url(path=config.extra.seijaku.map | default(value="@/map.md")) %}
-{%- set mapurl_full = i18n::url(path=config.extra.seijaku.map | default(value="@/map.md"), lang=lml, base=config.default_language) %}
+{%- set mapurl = get_url(path=config.extra.seijaku.map | default(value="@/map.md"), lang=config.default_language) %}
+{%- set mapurl_full = <i18n.url path={config.extra.seijaku.map | default(value="@/map.md")} lang={lml} base={config.default_language} /> %}
 {%- set gsecs = config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")]) %}
 {%- set_global lpages = [] %}
-{%- for gs in gsecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md") %}{% endif %}{% if s %}{% set_global lpages = lpages | concat(with=s.pages) %}{% endif %}{% endfor %}
+{%- for gs in gsecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md", lang=config.default_language) %}{% endif %}{% if s %}{% set_global lpages = [...lpages, ...(s.pages if s.pages is array else [s.pages])] %}{% endif %}{% endfor %}
 {%- set_global outlinks = [] %}{% set_global backlinks = [] %}
 {%- if focus_tag is defined and focus_tag %}
   {%- set focus_id = "t:" ~ focus_tag.slug %}
   {%- set n_topics = 0 %}
 {%- else %}
   {#- The map knows pages by their English path: a translation (/ko/articles/x/) stands for its original. -#}
-  {%- set fpath = page.path %}{% if lml != config.default_language %}{% set fpath = page.path | trim_start_matches(pat="/" ~ lml) %}{% endif %}
+  {%- set fpath = page.path %}{% if lml != config.default_language %}{% set fpath = page.path | trim_start(pat="/" ~ lml) %}{% endif %}
   {%- set focus_id = "a:" ~ fpath %}
   {%- for b in lpages %}{% if b.path != fpath %}
-    {%- if page.content is containing(b.path) %}{% set_global outlinks = outlinks | concat(with=b) %}{% endif %}
-    {%- if b.content is containing(fpath) %}{% set_global backlinks = backlinks | concat(with=b) %}{% endif %}
+    {%- if page.content is containing(pat=b.path) %}{% set_global outlinks = [...outlinks, ...(b if b is array else [b])] %}{% endif %}
+    {%- if b.content is containing(pat=fpath) %}{% set_global backlinks = [...backlinks, ...(b if b is array else [b])] %}{% endif %}
   {%- endif %}{% endfor %}
   {%- set n_topics = page.taxonomies.tags | default(value=[]) | length %}
 {%- endif %}
 {%- set n_pages = outlinks | length + backlinks | length %}
 <details class="localmap" data-localmap>
   <summary>
-    <span class="localmap__title">{{ i18n::t(text="On the map", lang=lml, config=config) }}</span>
+    <span class="localmap__title">{{ <i18n.t text="On the map" lang={lml} config={config} /> }}</span>
     <span class="localmap__sum">
-      {%- if focus_tag is defined and focus_tag %}{% set lm_n = focus_tag.pages | length %}{% if lm_n == 1 %}{% set lm_tpl = i18n::t(text="{n} page and the topics around it", lang=lml, config=config) %}{% else %}{% set lm_tpl = i18n::t(text="{n} pages and the topics around it", lang=lml, config=config) %}{% endif %}{% set lm_ns = lm_n ~ "" %}{{ lm_tpl | replace(from="{n}", to=lm_ns) }}
+      {%- if focus_tag is defined and focus_tag %}{% set lm_n = focus_tag.pages | length %}{% if lm_n == 1 %}{% set lm_tpl = <i18n.t text={"{n} page and the topics around it"} lang={lml} config={config} /> %}{% else %}{% set lm_tpl = <i18n.t text={"{n} pages and the topics around it"} lang={lml} config={config} /> %}{% endif %}{% set lm_ns = lm_n ~ "" %}{{ lm_tpl | replace(from="{n}", to=lm_ns) }}
       {%- else %}{{ n_topics }} {% if n_topics == 1 %}topic{% else %}topics{% endif %}{% if outlinks | length > 0 %} · links to {{ outlinks | length }}{% endif %}{% if backlinks | length > 0 %} · linked from {{ backlinks | length }}{% endif %}{% endif -%}
     </span>
     <span class="localmap__toggle" aria-hidden="true"></span>
@@ -37,21 +36,21 @@
   <div class="localmap__body">
     <figure class="map map--local" data-focus="{{ focus_id }}" data-src="{{ mapurl_full | safe }}">
       <canvas class="map__canvas" aria-hidden="true"></canvas>
-      <figcaption class="localmap__hint">{{ i18n::t(text="Tap a dot to select it, tap again to open it.", lang=lml, config=config) }}</figcaption>
+      <figcaption class="localmap__hint">{{ <i18n.t text="Tap a dot to select it, tap again to open it." lang={lml} config={config} /> }}</figcaption>
     </figure>
-    <p class="localmap__full"><a href="{{ mapurl_full | safe }}#{{ focus_id }}">{{ i18n::t(text="Open in the full map", lang=lml, config=config) }} →</a></p>
+    <p class="localmap__full"><a href="{{ mapurl_full | safe }}#{{ focus_id }}">{{ <i18n.t text="Open in the full map" lang={lml} config={config} /> }} →</a></p>
     {%- if outlinks | length > 0 or backlinks | length > 0 %}
     <div class="localmap__lists">
       {%- if outlinks | length > 0 %}
       <section>
-        <h3>{{ i18n::t(text="Links to", lang=lml, config=config) }}</h3>
-        <ul>{% for b in outlinks %}<li><a href="{{ b.permalink | safe }}">{{ b.title }}</a>{% if b.components | first == "notes" %} <small>{{ icons::kind(k="note") }}{{ i18n::t(text="note", lang=lml, config=config) }}</small>{% endif %}</li>{% endfor %}</ul>
+        <h3>{{ <i18n.t text="Links to" lang={lml} config={config} /> }}</h3>
+        <ul>{% for b in outlinks %}<li><a href="{{ b.permalink | safe }}">{{ b.title }}</a>{% if b.components | first == "notes" %} <small>{{ <icons.kind k="note" /> }}{{ <i18n.t text="note" lang={lml} config={config} /> }}</small>{% endif %}</li>{% endfor %}</ul>
       </section>
       {%- endif %}
       {%- if backlinks | length > 0 %}
       <section>
-        <h3>{{ i18n::t(text="Linked from", lang=lml, config=config) }}</h3>
-        <ul>{% for b in backlinks %}<li><a href="{{ b.permalink | safe }}">{{ b.title }}</a>{% if b.components | first == "notes" %} <small>{{ icons::kind(k="note") }}{{ i18n::t(text="note", lang=lml, config=config) }}</small>{% endif %}</li>{% endfor %}</ul>
+        <h3>{{ <i18n.t text="Linked from" lang={lml} config={config} /> }}</h3>
+        <ul>{% for b in backlinks %}<li><a href="{{ b.permalink | safe }}">{{ b.title }}</a>{% if b.components | first == "notes" %} <small>{{ <icons.kind k="note" /> }}{{ <i18n.t text="note" lang={lml} config={config} /> }}</small>{% endif %}</li>{% endfor %}</ul>
       </section>
       {%- endif %}
     </div>

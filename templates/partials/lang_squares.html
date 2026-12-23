@@ -1,4 +1,3 @@
-{%- import "macros/i18n.html" as i18n -%}
 {#- A fixed row of small squares, one per language a page exists in, in the order of extra.seijaku.languages:
     the same row on every version of the page, with the language being shown filled and the others linking to
     their version. Each square shows the language's `mark` (its own script: EN, 中, 한), else its code. Include
@@ -17,4 +16,4 @@
 {%- set_global sq_n = sq_n + 1 %}
 {%- set_global sq_html = sq_html ~ '<a class="langsq" href="' ~ tr.permalink ~ '" lang="' ~ tag ~ '" hreflang="' ~ tag ~ '" title="' ~ l.name ~ '">' ~ mark ~ '</a>' %}
 {%- endif %}{% endfor %}{% endif %}{% endfor %}
-{%- if sq_langs > 1 %}<span class="langsqs" role="group" aria-label="{{ i18n::t(text="Language", lang=lhere, config=config) }}">{{ sq_html | safe }}</span>{% endif %}
+{%- if sq_langs > 1 %}<span class="langsqs" role="group" aria-label="{{ <i18n.t text="Language" lang={lhere} config={config} /> }}">{{ sq_html | safe }}</span>{% endif %}

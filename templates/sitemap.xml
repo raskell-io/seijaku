@@ -7,8 +7,8 @@
 {%- set cfg = load_data(path="config.toml", required=false) %}
 {%- if cfg and cfg.extra.seijaku and cfg.extra.seijaku.languages %}{% set langs = cfg.extra.seijaku.languages %}{% else %}{% set langs = [] %}{% endif %}
 {%- set dlang = cfg.default_language | default(value="en") %}
-{%- set root_base = cfg.base_url | default(value="") | trim_end_matches(pat="/") %}{% set root = root_base ~ "/" %}
-{%- set_global all = [] %}{% for e in entries %}{% set_global all = all | concat(with=e.permalink) %}{% endfor %}
+{%- set root_base = cfg.base_url | default(value="") | trim_end(pat="/") %}{% set root = root_base ~ "/" %}
+{%- set_global all = [] %}{% for e in entries %}{% set_global all = [...all, ...(e.permalink if e.permalink is array else [e.permalink])] %}{% endfor %}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
     {%- for sitemap_entry in entries %}{% if not sitemap_entry.extra or not sitemap_entry.extra.redirect_to %}
     <url>
@@ -17,11 +17,11 @@
         <lastmod>{{ sitemap_entry.updated }}</lastmod>
         {%- endif %}
         {%- if langs | length > 1 %}
-        {%- set_global key = sitemap_entry.permalink | trim_start_matches(pat=root) %}
-        {%- for l in langs %}{% if l.code != dlang and key is starting_with(l.code ~ "/") %}{% set_global key = key | trim_start_matches(pat=l.code ~ "/") %}{% endif %}{% endfor %}
+        {%- set_global key = sitemap_entry.permalink | trim_start(pat=root) %}
+        {%- for l in langs %}{% if l.code != dlang and key is starting_with(pat=l.code ~ "/") %}{% set_global key = key | trim_start(pat=l.code ~ "/") %}{% endif %}{% endfor %}
         {%- set_global vtags = [] %}{% set_global vurls = [] %}{% set_global xdef = "" %}
         {%- for l in langs %}{% if l.code == dlang %}{% set u = root ~ key %}{% else %}{% set u = root ~ l.code ~ "/" ~ key %}{% endif %}
-        {%- if u in all %}{% set_global vtags = vtags | concat(with=l.hreflang | default(value=l.code)) %}{% set_global vurls = vurls | concat(with=u) %}{% if l.code == dlang %}{% set_global xdef = u %}{% endif %}{% endif %}{% endfor %}
+        {%- if u in all %}{% set_global vtags = [...vtags, ...(l.hreflang | default(value=l.code) if l.hreflang | default(value=l.code) is array else [l.hreflang | default(value=l.code)])] %}{% set_global vurls = [...vurls, ...(u if u is array else [u])] %}{% if l.code == dlang %}{% set_global xdef = u %}{% endif %}{% endif %}{% endfor %}
         {%- if vurls | length > 1 %}
         {%- for vu in vurls %}
         <xhtml:link rel="alternate" hreflang="{{ vtags | nth(n=loop.index0) }}" href="{{ vu | escape_xml | safe }}"/>
@@ -37,7 +37,7 @@
         graph, data files. Listed so crawlers and answer engines find them from the sitemap too. #}
     {%- if cfg and cfg.extra.seijaku and cfg.extra.seijaku.sitemap_files %}{% for f in cfg.extra.seijaku.sitemap_files %}
     <url>
-        <loc>{{ root ~ f | escape_xml | safe }}</loc>
+        <loc>{{ (root ~ f) | escape_xml | safe }}</loc>
     </url>
     {%- endfor %}{% endif %}
 </urlset>

@@ -1,5 +1,3 @@
-{%- import "macros/i18n.html" as i18n -%}
-{%- import "macros/icons.html" as icons -%}
 {#- Facet filters above a post list: section extra.facets = ["topic", "technology", "form", "length", "series"],
     or `facet_list` set before including (the reading page, topic pages). topic: the domains in the tag vocabulary,
     each post's tags rolled up through `broader`; technology: the technology tags; form: reviews among posts,
@@ -17,47 +15,47 @@
 {%- if facet_hint is not defined %}{% set facet_hint = "Name, topic, or address" %}{% endif %}
 {%- if facet_min is not defined %}{% set facet_min = 0 %}{% endif %}
 {%- if facet_more is not defined %}{% set facet_more = 0 %}{% endif %}
-<div class="facets" data-items="{{ facet_items }}" data-min="{{ facet_min }}" data-more="{{ facet_more }}" data-more-label="{{ i18n::t(text="{n} more", lang=lang, config=config) }}" data-less-label="{{ i18n::t(text="Fewer", lang=lang, config=config) }}" hidden>
+<div class="facets" data-items="{{ facet_items }}" data-min="{{ facet_min }}" data-more="{{ facet_more }}" data-more-label="{{ <i18n.t text={"{n} more"} lang={lang} config={config} /> }}" data-less-label="{{ <i18n.t text="Fewer" lang={lang} config={config} /> }}" hidden>
   {%- if facet_search is defined and facet_search %}
   <div class="facets__row">
-    <label class="facets__label" for="facets-find">{{ i18n::t(text="Find", lang=lang, config=config) }}</label>
-    <input class="facets__find" id="facets-find" type="search" autocomplete="off" spellcheck="false" placeholder="{{ i18n::t(text=facet_hint, lang=lang, config=config) }}">
+    <label class="facets__label" for="facets-find">{{ <i18n.t text="Find" lang={lang} config={config} /> }}</label>
+    <input class="facets__find" id="facets-find" type="search" autocomplete="off" spellcheck="false" placeholder="{{ <i18n.t text={facet_hint} lang={lang} config={config} /> }}">
   </div>
   {%- endif %}
   {#- Phones fold three rows or more behind this button, so the list starts on the first screen. -#}
-  <button type="button" class="facets__toggle" aria-expanded="false" hidden><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h12M4.5 8h7M6.5 11.5h3"/></svg>{{ i18n::t(text="Filter", lang=lang, config=config) }}<span class="facet__n"></span></button>
+  <button type="button" class="facets__toggle" aria-expanded="false" hidden><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h12M4.5 8h7M6.5 11.5h3"/></svg>{{ <i18n.t text="Filter" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
   {%- for facet in facet_list %}
-  {%- if facet == "topic" or facet == "technology" or facet == "form" %}{% set label = facet | title %}{% elif facet == "length" %}{% set label = "Length" %}{% elif facet == "series" %}{% set label = "Series" %}{% elif facet == "kind" %}{% set label = "Kind" %}{% elif facet == "relation" %}{% set label = "Relation" %}{% else %}{% continue %}{% endif %}{% set label = i18n::t(text=label, lang=lang, config=config) %}
+  {%- if facet == "topic" or facet == "technology" or facet == "form" %}{% set label = facet | title %}{% elif facet == "length" %}{% set label = "Length" %}{% elif facet == "series" %}{% set label = "Series" %}{% elif facet == "kind" %}{% set label = "Kind" %}{% elif facet == "relation" %}{% set label = "Relation" %}{% else %}{% continue %}{% endif %}{% set label = <i18n.t text={label} lang={lang} config={config} /> %}
   <div class="facets__row">
     <span class="facets__label" id="facet-{{ facet }}">{{ label }}</span>
     <div class="facets__chips" role="group" aria-labelledby="facet-{{ facet }}" data-group="{{ facet }}">
       {%- if (facet == "topic" or facet == "technology") and tagdata %}
       {%- set kind = "domain" %}{% if facet == "technology" %}{% set kind = "technology" %}{% endif %}
       {%- for slug, t in tagdata %}{% if t.kind == kind %}
-      <button type="button" class="facet" data-facet="{{ facet }}" data-value="{{ slug }}" aria-pressed="false">{{ i18n::topic(slug=slug, field="name", fallback=t.name, lang=lang, base=config.default_language) }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="{{ facet }}" data-value="{{ slug }}" aria-pressed="false">{{ <i18n.topic slug={slug} field="name" fallback={t.name} lang={lang} base={config.default_language} /> }}<span class="facet__n"></span></button>
       {%- endif %}{% endfor %}
       {%- elif facet == "form" %}
       {#- Chips nothing on the page uses are dropped by the script, so one list serves posts and the reading log. -#}
       {%- set fnames = ["Reviews", "Notes", "Talks", "Books", "Novels", "Papers", "Reports", "Articles", "Essays", "Journals"] %}
       {%- for f in ["review", "note", "talk", "book", "novel", "paper", "report", "article", "essay", "journal"] %}
-      <button type="button" class="facet" data-facet="form" data-value="{{ f }}" aria-pressed="false">{{ icons::kind(k=f) }}{{ i18n::t(text=fnames[loop.index0], lang=lang, config=config) }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="form" data-value="{{ f }}" aria-pressed="false">{{ <icons.kind k={f} /> }}{{ <i18n.t text={fnames[loop.index0]} lang={lang} config={config} /> }}<span class="facet__n"></span></button>
       {%- endfor %}
       {%- elif facet == "length" %}
-      <button type="button" class="facet" data-facet="length" data-value="short" aria-pressed="false">{{ i18n::t(text="Under 10 min", lang=lang, config=config) }}<span class="facet__n"></span></button>
-      <button type="button" class="facet" data-facet="length" data-value="medium" aria-pressed="false">{{ i18n::t(text="10 to 20 min", lang=lang, config=config) }}<span class="facet__n"></span></button>
-      <button type="button" class="facet" data-facet="length" data-value="long" aria-pressed="false">{{ i18n::t(text="Over 20 min", lang=lang, config=config) }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="length" data-value="short" aria-pressed="false">{{ <i18n.t text="Under 10 min" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="length" data-value="medium" aria-pressed="false">{{ <i18n.t text="10 to 20 min" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="length" data-value="long" aria-pressed="false">{{ <i18n.t text="Over 20 min" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
       {%- elif facet == "kind" %}
       {%- set knames = ["Garden", "Blog", "Website"] %}
       {%- for k in ["garden", "blog", "site"] %}
-      <button type="button" class="facet" data-facet="kind" data-value="{{ k }}" aria-pressed="false">{{ i18n::t(text=knames[loop.index0], lang=lang, config=config) }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="kind" data-value="{{ k }}" aria-pressed="false">{{ <i18n.t text={knames[loop.index0]} lang={lang} config={config} /> }}<span class="facet__n"></span></button>
       {%- endfor %}
       {%- elif facet == "relation" %}
       {%- set rnames = ["Friend", "Colleague", "Acquaintance", "Met in person"] %}
       {%- for r in ["friend", "colleague", "acquaintance", "met"] %}
-      <button type="button" class="facet" data-facet="relation" data-value="{{ r }}" aria-pressed="false">{{ i18n::t(text=rnames[loop.index0], lang=lang, config=config) }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="relation" data-value="{{ r }}" aria-pressed="false">{{ <i18n.t text={rnames[loop.index0]} lang={lang} config={config} /> }}<span class="facet__n"></span></button>
       {%- endfor %}
       {%- elif facet == "series" %}
-      {%- set series = get_taxonomy(kind="series", required=false) %}
+      {%- set series = get_taxonomy(kind="series", required=false, lang=config.default_language) %}
       {%- if series %}{% for s in series.items %}
       <button type="button" class="facet" data-facet="series" data-value="{{ s.name }}" aria-pressed="false">{{ s.name | replace(from="-", to=" ") | title }}<span class="facet__n"></span></button>
       {%- endfor %}{% endif %}
@@ -67,8 +65,8 @@
   {%- endfor %}
   <div class="facets__foot">
     <p class="facets__status" aria-live="polite"></p>
-    <p class="facets__empty" hidden>{{ i18n::t(text="Nothing matches.", lang=lang, config=config) }}</p>
-    <button type="button" class="facets__clear" hidden>{{ i18n::t(text="Clear filters", lang=lang, config=config) }}</button>
+    <p class="facets__empty" hidden>{{ <i18n.t text="Nothing matches." lang={lang} config={config} /> }}</p>
+    <button type="button" class="facets__clear" hidden>{{ <i18n.t text="Clear filters" lang={lang} config={config} /> }}</button>
   </div>
 </div>
 {#- One choice per facet, all facets combined. Chip counts show what each choice would leave given the others;

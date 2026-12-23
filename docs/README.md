@@ -26,4 +26,4 @@ projects, joined by a map of how they connect. These guides cover everything fro
   `content/about.md` are relative to your site's root.
 - `[extra.seijaku]` is a table in your site's `config.toml`. Page options live under `[extra]` in front matter.
 - `@/about.md` is Zola's internal link syntax: a path under `content/`, resolved and checked at build time.
-- The guides are written for Zola 0.22.1, the version the theme is built and tested with.
+- The guides are written for Zola 0.23.6, the version the theme is built and tested with.

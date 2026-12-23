@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {#- The site's ontology: every kind of resource, drawn as its node on the map, grouped by the map's colours; the
     relations that become the map's edges; the kinds of topic; and the reading statuses. The words come from the
     page (so each language translates its own); the counts come from the site at build time.
@@ -18,25 +17,25 @@
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
 {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
 {%- set works = [] %}{% if rdata %}{% set works = rdata.works %}{% endif %}
-{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set asec = false %}{% if "articles/_index.md" in seijaku_root.subsections %}{% set asec = get_section(path="articles/_index.md") %}{% endif %}
-{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set nsec = false %}{% if "notes/_index.md" in seijaku_root.subsections %}{% set nsec = get_section(path="notes/_index.md") %}{% endif %}
-{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set tsec = false %}{% if "talks/_index.md" in seijaku_root.subsections %}{% set tsec = get_section(path="talks/_index.md") %}{% endif %}
-{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set dsec = false %}{% if "data/_index.md" in seijaku_root.subsections %}{% set dsec = get_section(path="data/_index.md") %}{% endif %}
-{%- set series = get_taxonomy(kind="series", required=false) %}
-{%- set categories = get_taxonomy(kind="categories", required=false) %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set asec = false %}{% if "articles/_index.md" in seijaku_root.subsections %}{% set asec = get_section(path="articles/_index.md", lang=config.default_language) %}{% endif %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set nsec = false %}{% if "notes/_index.md" in seijaku_root.subsections %}{% set nsec = get_section(path="notes/_index.md", lang=config.default_language) %}{% endif %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set tsec = false %}{% if "talks/_index.md" in seijaku_root.subsections %}{% set tsec = get_section(path="talks/_index.md", lang=config.default_language) %}{% endif %}
+{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set dsec = false %}{% if "data/_index.md" in seijaku_root.subsections %}{% set dsec = get_section(path="data/_index.md", lang=config.default_language) %}{% endif %}
+{%- set series = get_taxonomy(kind="series", required=false, lang=config.default_language) %}
+{%- set categories = get_taxonomy(kind="categories", required=false, lang=config.default_language) %}
 {%- set_global n_reviews = 0 %}{% if categories %}{% for c in categories.items %}{% if c.slug == "reviews" %}{% set_global n_reviews = c.pages | length %}{% endif %}{% endfor %}{% endif %}
 {%- set_global n_projects = 0 %}{% set_global n_groups = 0 %}
-{%- for sp in ex.project_sections | default(value=["projects", "apps"]) %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set ps = false %}{% if sp ~ "/_index.md" in seijaku_root.subsections %}{% set ps = get_section(path=sp ~ "/_index.md") %}{% endif %}{% if ps %}
+{%- for sp in ex.project_sections | default(value=["projects", "apps"]) %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set ps = false %}{% if sp ~ "/_index.md" in seijaku_root.subsections %}{% set ps = get_section(path=sp ~ "/_index.md", lang=config.default_language) %}{% endif %}{% if ps %}
   {%- for tier in ps.extra.tiers | default(value=[]) %}{% if tier.projects | length > 0 %}{% set_global n_groups = n_groups + 1 %}{% set tn = tier.projects | length %}{% set_global n_projects = n_projects + tn %}{% endif %}{% endfor %}
 {%- endif %}{% endfor %}
 {#- Authors: as on the map (partials/graph_data.html), everyone with two or more works in the reading log. -#}
-{%- set_global anames = [] %}{% for w in works %}{% for nm in w.author | replace(from=", with ", to=", ") | replace(from=" with ", to=", ") | replace(from=", and ", to=", ") | replace(from=" and ", to=", ") | split(pat=", ") %}{% set nmt = nm | trim %}{% if nmt %}{% set_global anames = anames | concat(with=nmt) %}{% endif %}{% endfor %}{% endfor %}
+{%- set_global anames = [] %}{% for w in works %}{% for nm in w.author | replace(from=", with ", to=", ") | replace(from=" with ", to=", ") | replace(from=", and ", to=", ") | replace(from=" and ", to=", ") | split(pat=", ") %}{% set nmt = nm | trim %}{% if nmt %}{% set_global anames = [...anames, ...(nmt if nmt is array else [nmt])] %}{% endif %}{% endfor %}{% endfor %}
 {%- set_global n_authors = 0 %}{% for n in anames | unique %}{% set_global cnt = 0 %}{% for m in anames %}{% if m == n %}{% set_global cnt = cnt + 1 %}{% endif %}{% endfor %}{% if cnt >= 2 %}{% set_global n_authors = n_authors + 1 %}{% endif %}{% endfor %}
-{%- set_global n_shelves = 0 %}{% for s in ["reading", "on-hold", "next", "backlog", "read", "set-aside"] %}{% if works | filter(attribute="status", value=s) | length > 0 %}{% set_global n_shelves = n_shelves + 1 %}{% endif %}{% endfor %}
+{%- set_global n_shelves = 0 %}{% for s in ["reading", "on-hold", "next", "backlog", "read", "set-aside"] %}{% if [it for it in works if it.status == s] | length > 0 %}{% set_global n_shelves = n_shelves + 1 %}{% endif %}{% endfor %}
 {%- set_global n_kinds = 0 %}{% for g in ex.groups | default(value=[]) %}{% set gn = g.kinds | length %}{% set_global n_kinds = n_kinds + gn %}{% endfor %}
 
 <header class="pagehead">
-  <p class="pagehead__eyebrow">{{ n_kinds }} {{ i18n::t(text="kinds", lang=lang, config=config) }} · {{ ex.relations | default(value=[]) | length }} {{ i18n::t(text="relations", lang=lang, config=config) }}</p>
+  <p class="pagehead__eyebrow">{{ n_kinds }} {{ <i18n.t text="kinds" lang={lang} config={config} /> }} · {{ ex.relations | default(value=[]) | length }} {{ <i18n.t text="relations" lang={lang} config={config} /> }}</p>
   <h1 class="pagehead__title">{{ page.title }}</h1>
   {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
 </header>
@@ -65,9 +64,9 @@
       {%- elif k.key == "group" %}{% set n = n_groups %}
       {%- elif k.key == "shelf" %}{% set n = n_shelves %}
       {%- elif k.key == "author" %}{% set n = n_authors %}
-      {%- else %}{% set n = works | filter(attribute="kind", value=k.key) | length %}{% endif %}
+      {%- else %}{% set n = [it for it in works if it.kind == k.key] | length %}{% endif %}
       <li class="onto-kind"{% if k.color %} style="--c: {{ k.color }}"{% endif %}>
-        <span class="onto-node" aria-hidden="true">{{ icons::kind(k=k.icon | default(value=k.key)) }}</span>
+        <span class="onto-node" aria-hidden="true">{{ <icons.kind k={k.icon | default(value=k.key)} /> }}</span>
         <span class="onto-kind__body">
           <span class="onto-kind__head"><span class="onto-kind__name">{{ k.name }}</span><span class="onto-kind__n">{{ n }}</span></span>
           <span class="onto-kind__desc">{{ k.desc }}</span>
@@ -88,7 +87,7 @@
   <ul class="onto-rels">
     {%- for r in ex.relations %}
     <li class="onto-rel">
-      <span class="onto-rel__triple"><span class="onto-chip" data-k="{{ r.from }}">{{ icons::kind(k=r.from) }}</span><span class="onto-rel__verb">{{ r.verb }}</span><span class="onto-chip" data-k="{{ r.to }}">{{ icons::kind(k=r.to) }}</span></span>
+      <span class="onto-rel__triple"><span class="onto-chip" data-k="{{ r.from }}">{{ <icons.kind k={r.from} /> }}</span><span class="onto-rel__verb">{{ r.verb }}</span><span class="onto-chip" data-k="{{ r.to }}">{{ <icons.kind k={r.to} /> }}</span></span>
       <span class="onto-rel__desc">{{ r.desc }}</span>
     </li>
     {%- endfor %}
@@ -114,7 +113,7 @@
   {%- if ex.decks.statuses %}<p class="onto__deck">{{ ex.decks.statuses }}</p>{% endif %}
   <dl class="onto-terms">
     {%- for s in ex.statuses %}
-    <div class="onto-term"><dt><span class="onto-term__name">{{ s.name }}</span><span class="onto-kind__n">{{ works | filter(attribute="status", value=s.key) | length }}</span></dt><dd>{{ s.desc }}</dd></div>
+    <div class="onto-term"><dt><span class="onto-term__name">{{ s.name }}</span><span class="onto-kind__n">{{ [it for it in works if it.status == s.key] | length }}</span></dt><dd>{{ s.desc }}</dd></div>
     {%- endfor %}
   </dl>
 </section>

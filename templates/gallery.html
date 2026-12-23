@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/img.html" as img %}{% import "macros/i18n.html" as i18n %}{% import "macros/icons.html" as icons %}
 {#- Gallery: one stream of photographs from the gallery data (config extra.seijaku.gallery_data, default
     data/gallery.toml: [[photos]] with id, file, width, height, alt, caption, place, taken ("YYYY-MM" or "YYYY"),
     topics, page, work, graded). Newest first. Each photo shows its caption, where and when it was taken, the
@@ -13,18 +12,18 @@
 {% block content %}
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
 {%- set tags = get_taxonomy(kind="tags", lang=config.default_language, required=false) %}
-{%- set_global tslugs = [] %}{% if tags %}{% for t in tags.items %}{% set_global tslugs = tslugs | concat(with=t.slug) %}{% endfor %}{% endif %}
+{%- set_global tslugs = [] %}{% if tags %}{% for t in tags.items %}{% set_global tslugs = [...tslugs, ...(t.slug if t.slug is array else [t.slug])] %}{% endfor %}{% endif %}
 {%- set gdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}
 {%- set_global photos = [] %}{% if gdata and gdata.photos %}{% set_global photos = gdata.photos | sort(attribute="taken") | reverse %}{% endif %}
 {%- set_global gtopics = [] %}{% set_global gplaces = [] %}{% set_global gyears = [] %}
 {%- for p in photos %}
-  {%- for t in p.topics | default(value=[]) %}{% if not t in gtopics %}{% set_global gtopics = gtopics | concat(with=t) %}{% endif %}{% endfor %}
-  {%- if p.place and not p.place in gplaces %}{% set_global gplaces = gplaces | concat(with=p.place) %}{% endif %}
-  {%- set y = p.taken | truncate(length=4, end="") %}{% if not y in gyears %}{% set_global gyears = gyears | concat(with=y) %}{% endif %}
+  {%- for t in p.topics | default(value=[]) %}{% if not t in gtopics %}{% set_global gtopics = [...gtopics, ...(t if t is array else [t])] %}{% endif %}{% endfor %}
+  {%- if p.place and not p.place in gplaces %}{% set_global gplaces = [...gplaces, ...(p.place if p.place is array else [p.place])] %}{% endif %}
+  {%- set y = p.taken | truncate(length=4, end="") %}{% if not y in gyears %}{% set_global gyears = [...gyears, ...(y if y is array else [y])] %}{% endif %}
 {%- endfor %}
-{%- set mfmt = i18n::t(text="%B %Y", lang=lang, config=config) %}
+{%- set mfmt = <i18n.t text="%B %Y" lang={lang} config={config} /> %}
 <header class="pagehead">
-  <p class="pagehead__eyebrow">{{ photos | length }} {% if photos | length == 1 %}{{ i18n::t(text="photo", lang=lang, config=config) }}{% else %}{{ i18n::t(text="photos", lang=lang, config=config) }}{% endif %}{% if gplaces | length > 0 %} · {{ gplaces | length }} {% if gplaces | length == 1 %}{{ i18n::t(text="place", lang=lang, config=config) }}{% else %}{{ i18n::t(text="places", lang=lang, config=config) }}{% endif %}{% endif %}</p>
+  <p class="pagehead__eyebrow">{{ photos | length }} {% if photos | length == 1 %}{{ <i18n.t text="photo" lang={lang} config={config} /> }}{% else %}{{ <i18n.t text="photos" lang={lang} config={config} /> }}{% endif %}{% if gplaces | length > 0 %} · {{ gplaces | length }} {% if gplaces | length == 1 %}{{ <i18n.t text="place" lang={lang} config={config} /> }}{% else %}{{ <i18n.t text="places" lang={lang} config={config} /> }}{% endif %}{% endif %}</p>
   <h1 class="pagehead__title">{{ page.title }}</h1>
   {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
 </header>
@@ -35,27 +34,27 @@
 <div class="facets photowall__facets" data-gallery-facets hidden>
   {%- if gtopics | length > 1 %}
   <div class="facets__row">
-    <span class="facets__label" id="gfacet-topic">{{ i18n::t(text="Topic", lang=lang, config=config) }}</span>
+    <span class="facets__label" id="gfacet-topic">{{ <i18n.t text="Topic" lang={lang} config={config} /> }}</span>
     <div class="facets__chips" role="group" aria-labelledby="gfacet-topic">
       {%- for t in gtopics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}
-      <button type="button" class="facet" data-facet="topic" data-value="{{ t }}" aria-pressed="false">{{ i18n::topic(slug=t, field="name", fallback=tname, lang=lang, base=config.default_language) }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="topic" data-value="{{ t }}" aria-pressed="false">{{ <i18n.topic slug={t} field="name" fallback={tname} lang={lang} base={config.default_language} /> }}<span class="facet__n"></span></button>
       {%- endfor %}
     </div>
   </div>
   {%- endif %}
   {%- if gplaces | length > 1 %}
   <div class="facets__row">
-    <span class="facets__label" id="gfacet-place">{{ i18n::t(text="Place", lang=lang, config=config) }}</span>
+    <span class="facets__label" id="gfacet-place">{{ <i18n.t text="Place" lang={lang} config={config} /> }}</span>
     <div class="facets__chips" role="group" aria-labelledby="gfacet-place">
       {%- for pl in gplaces %}
-      <button type="button" class="facet" data-facet="place" data-value="{{ pl | slugify }}" aria-pressed="false">{{ i18n::t(text=pl, lang=lang, config=config) }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="place" data-value="{{ pl | slugify }}" aria-pressed="false">{{ <i18n.t text={pl} lang={lang} config={config} /> }}<span class="facet__n"></span></button>
       {%- endfor %}
     </div>
   </div>
   {%- endif %}
   {%- if gyears | length > 1 %}
   <div class="facets__row">
-    <span class="facets__label" id="gfacet-year">{{ i18n::t(text="Year", lang=lang, config=config) }}</span>
+    <span class="facets__label" id="gfacet-year">{{ <i18n.t text="Year" lang={lang} config={config} /> }}</span>
     <div class="facets__chips" role="group" aria-labelledby="gfacet-year">
       {%- for y in gyears %}
       <button type="button" class="facet" data-facet="year" data-value="{{ y }}" aria-pressed="false">{{ y }}<span class="facet__n"></span></button>
@@ -65,33 +64,33 @@
   {%- endif %}
   <div class="facets__foot">
     <p class="facets__status" aria-live="polite"></p>
-    <button type="button" class="facets__clear" hidden>{{ i18n::t(text="Clear filters", lang=lang, config=config) }}</button>
+    <button type="button" class="facets__clear" hidden>{{ <i18n.t text="Clear filters" lang={lang} config={config} /> }}</button>
   </div>
 </div>
 <ol class="photowall" data-gallery>
   {%- for p in photos %}
-  {%- set src = get_url(path=p.file, cachebust=true) %}
+  {%- set src = get_url(path=p.file, cachebust=true, lang=config.default_language) %}
   {%- set y = p.taken | truncate(length=4, end="") %}
   {%- if p.taken | length == 4 %}{% set when = p.taken %}{% else %}{% set month = p.taken ~ "-01" %}{% set when = month | date(format=mfmt) %}{% endif %}
-  {%- set_global ppage = false %}{% if p.page %}{% set src_page = get_page(path=p.page ~ ".md") %}{% set_global ppage = src_page %}{% for tr in src_page.translations %}{% if tr.lang == lang %}{% set_global ppage = tr %}{% endif %}{% endfor %}{% endif %}
+  {%- set_global ppage = false %}{% if p.page %}{% set src_page = get_page(path=p.page ~ ".md", lang=config.default_language) %}{% set_global ppage = src_page %}{% for tr in src_page.translations %}{% if tr.lang == lang %}{% set_global ppage = tr %}{% endif %}{% endfor %}{% endif %}
   <li class="photowall__item" id="{{ p.id }}" data-topic="{{ p.topics | default(value=[]) | join(sep=" ") }}" data-place="{% if p.place %}{{ p.place | slugify }}{% endif %}" data-year="{{ y }}">
     <figure class="photowall__photo">
-      <a class="photowall__frame{% if not p.graded %} photowall__frame--graded{% endif %}" href="{{ src | safe }}" data-lightbox="{{ src | safe }}" data-lightbox-alt="{{ p.alt }}" aria-label="{{ i18n::t(text="Open image", lang=lang, config=config) }}: {{ p.alt }}" style="aspect-ratio: {{ p.width }} / {{ p.height }}">
-        <img {{ img::attrs(path=p.file, sizes="(min-width: 60rem) 36rem, calc(100vw - 2.5rem)", config=config) }} alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">
+      <a class="photowall__frame{% if not p.graded %} photowall__frame--graded{% endif %}" href="{{ src | safe }}" data-lightbox="{{ src | safe }}" data-lightbox-alt="{{ p.alt }}" aria-label="{{ <i18n.t text="Open image" lang={lang} config={config} /> }}: {{ p.alt }}" style="aspect-ratio: {{ p.width }} / {{ p.height }}">
+        <img {{ <img.attrs path={p.file} sizes="(min-width: 60rem) 36rem, calc(100vw - 2.5rem)" config={config} /> }} alt="{{ p.alt }}" width="{{ p.width }}" height="{{ p.height }}" loading="lazy" decoding="async">
         {%- if not p.graded %}
-        <img class="photowall__grade" {{ img::attrs(path=p.file, sizes="(min-width: 60rem) 36rem, calc(100vw - 2.5rem)", config=config) }} alt="" aria-hidden="true" loading="lazy" decoding="async">
+        <img class="photowall__grade" {{ <img.attrs path={p.file} sizes="(min-width: 60rem) 36rem, calc(100vw - 2.5rem)" config={config} /> }} alt="" aria-hidden="true" loading="lazy" decoding="async">
         {%- endif %}
       </a>
       <figcaption class="photowall__text">
-        <p class="photowall__facts">{{ icons::kind(k="photo") }}{% if p.place %}<span>{{ i18n::t(text=p.place, lang=lang, config=config) }}</span>{% endif %}<time datetime="{{ p.taken }}">{{ when }}</time></p>
+        <p class="photowall__facts">{{ <icons.kind k="photo" /> }}{% if p.place %}<span>{{ <i18n.t text={p.place} lang={lang} config={config} /> }}</span>{% endif %}<time datetime="{{ p.taken }}">{{ when }}</time></p>
         <p class="photowall__caption">{{ p.caption }}</p>
         {%- if ppage %}
-        <p class="photowall__from">{{ i18n::t(text="From", lang=lang, config=config) }} <a href="{{ ppage.permalink | safe }}">{{ ppage.title }}</a></p>
+        <p class="photowall__from">{{ <i18n.t text="From" lang={lang} config={config} /> }} <a href="{{ ppage.permalink | safe }}">{{ ppage.title }}</a></p>
         {%- endif %}
         {%- if p.topics %}
         <p class="photowall__topics">
           {%- for t in p.topics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}{% set rused = t in tslugs %}
-          <a href="{{ i18n::topic_url(slug=t, lang=lang, base=config.default_language, used=rused) | safe }}">{{ i18n::topic(slug=t, field="name", fallback=tname, lang=lang, base=config.default_language) }}</a>
+          <a href="{{ <i18n.topic_url slug={t} lang={lang} base={config.default_language} used={rused} /> | safe }}">{{ <i18n.topic slug={t} field="name" fallback={tname} lang={lang} base={config.default_language} /> }}</a>
           {%- endfor %}
         </p>
         {%- endif %}

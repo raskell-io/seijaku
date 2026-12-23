@@ -2,7 +2,7 @@ name = "seijaku"
 description = "A quiet theme for personal sites that grow into digital gardens: oversized type, a knowledge map, one search over everything, a reading log, a gallery, datasets, and translations. No third-party requests."
 license = "MIT"
 homepage = "https://github.com/raskell-io/seijaku"
-min_version = "0.22.1"
+min_version = "0.23.6"
 demo = "https://raskell.io"
 
 [extra]

@@ -1,6 +1,9 @@
-{#- A card around a block of prose: {% card(title="", url="", eyebrow="", meta="", links=["Name|url"]) %} markdown {% end %}.
+{#- A card around a block of prose: {% <card title="" url="" eyebrow="" meta="" links={["Name|url"]}> %} markdown {% </card> %}.
     eyebrow is a small label above the title, meta a line under it; links become buttons, the first one filled. -#}
-{%- set title = title | default(value="") %}{%- set url = url | default(value="") %}{%- set eyebrow = eyebrow | default(value="") %}{%- set meta = meta | default(value="") %}{%- set links = links | default(value=[]) %}
+{% component card(title="", url="", eyebrow="", meta="", links=[]) -%}
+{#- Zola trimmed a shortcode's body; a component's body keeps its first and last line breaks. -#}
+{%- set body = body | trim %}
+
 <article class="card">
   {%- if eyebrow or meta %}
   <p class="card__meta not-prose">{% if eyebrow %}<span class="card__eyebrow">{{ eyebrow }}</span>{% endif %}{% if meta %}<span>{{ meta | markdown(inline=true) | safe }}</span>{% endif %}</p>
@@ -19,3 +22,4 @@
   </div>
   {%- endif %}
 </article>
+{%- endcomponent card %}

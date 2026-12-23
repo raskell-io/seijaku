@@ -5,7 +5,7 @@
 {%- set mid = "tanuki-" ~ mc %}
 <span class="mark mark--svg {{ mc }}{% if play and config.extra.seijaku.mark_play %} mark--play{% endif %}" aria-hidden="true">{{ load_data(path="static/" ~ config.extra.seijaku.mark, format="plain") | replace(from="__id__", to=mid) | safe }}</span>
 {%- elif config.extra.seijaku.logo %}
-<img class="mark mark--img {{ mc }}" src="{{ get_url(path=config.extra.seijaku.logo) | safe }}" alt="">
+<img class="mark mark--img {{ mc }}" src="{{ get_url(path=config.extra.seijaku.logo, lang=config.default_language) | safe }}" alt="">
 {%- else %}
 <span class="mark {{ mc }}" aria-hidden="true"><i></i><i></i><i></i></span>
 {%- endif %}

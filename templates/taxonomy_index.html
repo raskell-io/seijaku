@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {#- A taxonomy index or term page for a language that has no terms of its own (Zola builds taxonomies per
     language, so /zh/tags/ would be empty while the writing is in the default language). A page in that
     language sets `template = "taxonomy_index.html"`, its `path` (e.g. "zh/tags"), `extra.taxonomy` ("tags",
@@ -17,7 +16,7 @@
 {%- else %}
 {#- A topic nothing is filed under yet (it still sits on the map): its name and definition. -#}
 <header class="pagehead">
-  <p class="pagehead__eyebrow"><a href="{{ i18n::url(path="/tags/", lang=lang, base=config.default_language) | safe }}">{{ i18n::t(text="Topics", lang=lang, config=config) }}</a></p>
+  <p class="pagehead__eyebrow"><a href="{{ <i18n.url path="/tags/" lang={lang} base={config.default_language} /> | safe }}">{{ <i18n.t text="Topics" lang={lang} config={config} /> }}</a></p>
   <h1 class="pagehead__title">{{ page.title }}</h1>
   {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{% endif %}
 </header>
@@ -29,7 +28,7 @@
 {% endblock content %}
 {% block crumbs %}
 {%- set tname = page.extra.taxonomy %}
-{%- if tname == "tags" %}{% set tlabel = i18n::t(text="Topics", lang=lang, config=config) %}{% else %}{% set tcap = tname | capitalize %}{% set tlabel = i18n::t(text=tcap, lang=lang, config=config) %}{% endif %}
-{%- if page.extra.term %}{% set thref = i18n::url(path="/" ~ tname ~ "/", lang=lang, base=config.default_language) %} → <a href="{{ thref | safe }}">{{ tlabel }}</a> → <span aria-current="page">{{ page.title }}</span>
+{%- if tname == "tags" %}{% set tlabel = <i18n.t text="Topics" lang={lang} config={config} /> %}{% else %}{% set tcap = tname | capitalize %}{% set tlabel = <i18n.t text={tcap} lang={lang} config={config} /> %}{% endif %}
+{%- if page.extra.term %}{% set thref = <i18n.url path={"/" ~ tname ~ "/"} lang={lang} base={config.default_language} /> %} → <a href="{{ thref | safe }}">{{ tlabel }}</a> → <span aria-current="page">{{ page.title }}</span>
 {%- else %} → <span aria-current="page">{{ tlabel }}</span>{% endif %}
 {%- endblock crumbs %}

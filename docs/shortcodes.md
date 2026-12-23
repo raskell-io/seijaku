@@ -1,7 +1,12 @@
 # Shortcodes
 
 Shortcodes set parts of a page apart from the running text. Write them in any Markdown file under `content/`.
-Those with a body use `{% name(...) %} ... {% end %}`; those without use `{{ name(...) }}`.
+Since Zola 0.23 they are Tera components (each one lives in `templates/shortcodes/<name>.html`). Those with a body
+use `{% <name a="text"> %} ... {% </name> %}`; those without use `{{ <name a="text" /> }}`. A plain string goes in
+quotes; any other value (a number, `true`, a list, an expression) goes in braces: `cols={2}`, `links={["Name|url"]}`.
+
+Zola now reads every page as a template, so a page that shows Tera syntax as text (in a code block, say) wraps it in
+`{% raw %}` ... `{% endraw %}`.
 
 - [Quotation](#quotation)
 - [Post on X](#post-on-x)
@@ -22,9 +27,9 @@ A longer quotation set apart from the text, in italics, with its source under it
 draws, so your own prose never has to hold one.
 
 ```markdown
-{% quote(source="Sebastian Mallaby, *The Infinity Machine*, chapter 13") %}
+{% <quote source="Sebastian Mallaby, *The Infinity Machine*, chapter 13"> %}
 StarCraft is less like a board game than like the human experience of life.
-{% end %}
+{% </quote> %}
 ```
 
 | Argument | Meaning |
@@ -40,10 +45,9 @@ A post on X, laid out the way X shows one (avatar, name and handle, the text, ti
 anything from X. The text is the body, copied exactly.
 
 ```markdown
-{% x_post(name="Display name", handle="handle", url="https://x.com/handle/status/1",
-          date="2026-12-11T02:51:00", views="1.5M", more=true) %}
+{% <x_post name="Display name" handle="handle" url="https://x.com/handle/status/1" date="2026-12-11T02:51:00" views="1.5M" more={true}> %}
 The text of the post, copied exactly.
-{% end %}
+{% </x_post> %}
 ```
 
 | Argument | Meaning |
@@ -63,11 +67,11 @@ An ASCII or box-drawing diagram in a code block with a title, set in JetBrains M
 from one row to the next.
 
 ```markdown
-{% diagram(title="Request path") %}
+{% <diagram title="Request path"> %}
 ┌────────┐     ┌─────────┐     ┌─────────┐
 │ client │ ──▶ │  proxy  │ ──▶ │ service │
 └────────┘     └─────────┘     └─────────┘
-{% end %}
+{% </diagram> %}
 ```
 
 Use box-drawing characters (`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼`) and arrows (`▼ ▲ ▶ ◀ →`) rather than `+`, `-`, and `|`:
@@ -78,10 +82,9 @@ they meet without gaps. A fenced code block without a language gets the same fon
 A card around a block of prose, with an optional label, title, line of detail, and buttons.
 
 ```markdown
-{% card(eyebrow="Talk", title="Agents in production", url="/talks/agents/", meta="Zurich, 2026",
-        links=["Slides|/talks/agents/", "Video|https://example.org/video"]) %}
+{% <card eyebrow="Talk" title="Agents in production" url="/talks/agents/" meta="Zurich, 2026" links={["Slides|/talks/agents/", "Video|https://example.org/video"]}> %}
 What changes when an agent holds a production credential.
-{% end %}
+{% </card> %}
 ```
 
 `links` are `"Name|url"` strings; the first becomes a filled button.
@@ -91,9 +94,9 @@ What changes when an agent holds a production credential.
 A call to action in a gradient frame, the same look as a tier's call to action on the projects page.
 
 ```markdown
-{% panel(eyebrow="Get in touch", title="Working on something similar?", contact=true) %}
+{% <panel eyebrow="Get in touch" title="Working on something similar?" contact={true}> %}
 I answer every message, usually within a week.
-{% end %}
+{% </panel> %}
 ```
 
 `links = ["Name|url"]` adds buttons (an `@/` path is resolved); `contact = true` ends the panel with the buttons
@@ -105,11 +108,11 @@ A Markdown list set as a grid. A leading bold phrase becomes the tile's title; a
 figures.
 
 ```markdown
-{% tiles(cols=3) %}
+{% <tiles cols={3}> %}
 - **Fast**: built at deploy time, served as files.
 - **Quiet**: no trackers and no third parties.
 - **Yours**: plain Markdown in a git repository.
-{% end %}
+{% </tiles> %}
 ```
 
 `cols` is 2 or 3 (default: as many as fit). `variant = "figures"` sets the bold phrase as a large number.
@@ -119,7 +122,7 @@ figures.
 Inline text with a small raised button that copies it.
 
 ```markdown
-Write to {{ copy(text="hello [at] example [dot] org") }}.
+Write to {{ <copy text="hello [at] example [dot] org" /> }}.
 ```
 
 `value` is what the button copies (default: the text). ` [at] ` and ` [dot] ` turn into `@` and `.` only in the
@@ -130,7 +133,7 @@ browser, so a masked address never appears whole in the HTML. `code = true` sets
 The profiles from `extra.seijaku.social` as buttons with icons and handles.
 
 ```markdown
-{{ contact() }}
+{{ <contact /> }}
 ```
 
 Per profile: `icon` (github, x, linkedin, mastodon, bluesky, email, rss, key), `handle`, `rel` in place of
@@ -142,7 +145,7 @@ Per profile: `icon` (github, x, linkedin, mastodon, bluesky, email, rss, key), `
 The cards of the projects page, inside any page, from `data/projects/<slug>.toml`.
 
 ```markdown
-{{ project_cards(slugs=["zentinel", "cyanea"]) }}
+{{ <project_cards slugs={["zentinel", "cyanea"]} /> }}
 ```
 
 `size = "large"` or `"compact"` picks the card size; `pitch = true` makes a project's investor brief (`pitch`) the
@@ -154,7 +157,7 @@ Ways to fund open-source projects, from the `support = [{ name, url }]` list in 
 Open Collective, and Ko-fi get their icons.
 
 ```markdown
-{{ support_cards(slugs=["zentinel"]) }}
+{{ <support_cards slugs={["zentinel"]} /> }}
 ```
 
 ## Tier list
@@ -163,7 +166,7 @@ Rows of tiles under a coloured label, the way tier lists are drawn, from a JSON 
 and CSS, and under them the same tiles stand in a table, which is what screen readers, text browsers, and agents read.
 
 ```markdown
-{{ tier_list(data="static/data/agent-breakthroughs.json") }}
+{{ <tier_list data="static/data/agent-breakthroughs.json" /> }}
 ```
 
 ```json
@@ -202,7 +205,7 @@ Points placed on two crossing axes, a quadrant chart, from a JSON file. Like the
 sets the same points in a table under the chart.
 
 ```markdown
-{{ quadrant(data="static/data/rumours-viral-vs-checkable.json") }}
+{{ <quadrant data="static/data/rumours-viral-vs-checkable.json" /> }}
 ```
 
 ```json

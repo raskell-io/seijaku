@@ -16,7 +16,7 @@ taxonomies = [
 
 [markdown]
 smart_punctuation = true
-highlighting = { enabled = true, theme = "nord" }
+highlighting = { theme = "nord" }
 
 [slugify]
 paths = "on"

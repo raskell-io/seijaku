@@ -1,5 +1,8 @@
 {#- Zola trims a shortcode body, so a diagram whose first line was indented loses that indent.
     Restore it from the second line when the first line starts at column 0 and the second does not. -#}
+{% component diagram(title="") -%}
+{#- Zola trimmed a shortcode's body; a component's body keeps its first and last line breaks. -#}
+{%- set body = body | trim %}
 {%- set fixed = body %}
 {%- set lines = body | split(pat="
 ") %}
@@ -17,3 +20,4 @@
   {%- endif %}
 {%- endif -%}
 <pre class="giallo diagram"><code data-lang="diagram"{% if title %} data-title="{{ title }}"{% endif %}>{{ fixed }}</code></pre>
+{%- endcomponent diagram %}

@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {% block title %}{{ section.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if section.description %}{{ section.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block content %}
@@ -8,17 +7,17 @@
     few translations still lists everything. -#}
 {%- set fallback = false %}{% set all_pages = section.pages %}
 {%- if lang != config.default_language %}
-{%- set fallback = true %}{% set suffix = "." ~ lang ~ ".md" %}{% set en_path = section.relative_path | replace(from=suffix, to=".md") %}{% set en_section = get_section(path=en_path) %}
+{%- set fallback = true %}{% set suffix = "." ~ lang ~ ".md" %}{% set en_path = section.relative_path | replace(from=suffix, to=".md") %}{% set en_section = get_section(path=en_path, lang=config.default_language) %}
 {%- set_global merged = [] %}
 {%- for p in en_section.pages %}{% set_global pick = p %}
-{%- for tr in p.translations %}{% if tr.lang == lang %}{% set_global pick = get_page(path=p.relative_path | replace(from=".md", to=suffix)) %}{% endif %}{% endfor %}
-{%- set_global merged = merged | concat(with=pick) %}
+{%- for tr in p.translations %}{% if tr.lang == lang %}{% set_global pick = get_page(path=p.relative_path, lang=lang) %}{% endif %}{% endfor %}
+{%- set_global merged = [...merged, ...(pick if pick is array else [pick])] %}
 {%- endfor %}
 {%- set all_pages = merged %}
 {%- endif %}
 <header class="pagehead">
   {%- if paginator and not fallback %}{% set total = paginator.total_pages %}{% else %}{% set total = all_pages | length %}{% endif %}
-  <p class="pagehead__eyebrow">{{ total }} {% if total == 1 %}{{ i18n::t(text="entry", lang=lang, config=config) }}{% else %}{{ i18n::t(text="entries", lang=lang, config=config) }}{% endif %}{% set lp = section %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
+  <p class="pagehead__eyebrow">{{ total }} {% if total == 1 %}{{ <i18n.t text="entry" lang={lang} config={config} /> }}{% else %}{{ <i18n.t text="entries" lang={lang} config={config} /> }}{% endif %}{% set lp = section %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
   <h1 class="pagehead__title">{{ section.title }}</h1>
   {%- if section.description %}
   <p class="pagehead__deck">{{ section.description }}</p>

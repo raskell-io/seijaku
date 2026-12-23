@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {#- Curated reading tracks: numbered chapters of cover cards.
     Front matter: template = "tracks.html", and per track
       [[extra.tracks]] title, deck, art (optional picture for its tile), items = [{ path = "articles/x.md", note = "..." }, ...]
@@ -12,10 +11,10 @@
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block content %}
-{%- set tracks = page.extra.tracks | default(value=[]) %}{% set month_fmt = i18n::t(text="%b %Y", lang=lang, config=config) %}
+{%- set tracks = page.extra.tracks | default(value=[]) %}{% set month_fmt = <i18n.t text="%b %Y" lang={lang} config={config} /> %}
 {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
 <header class="pagehead">
-  <p class="pagehead__eyebrow">{{ tracks | length }} {{ i18n::t(text="reading tracks", lang=lang, config=config) }}</p>
+  <p class="pagehead__eyebrow">{{ tracks | length }} {{ <i18n.t text="reading tracks" lang={lang} config={config} /> }}</p>
   <h1 class="pagehead__title">{{ page.title }}</h1>
   {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
 </header>
@@ -27,7 +26,7 @@
 <section class="quick" aria-labelledby="quick-title">
   <h2 class="quick__title" id="quick-title">{{ quick.title }}</h2>
   {%- if quick.deck %}<p class="quick__deck">{{ quick.deck }}</p>{% endif %}
-  {%- set_global shown = [] %}{% for item in quick.items %}{% set ok = true %}{% if item.path %}{% set src = load_data(path="content/" ~ item.path, format="plain") %}{% if src is containing("draft = true") %}{% set ok = false %}{% endif %}{% endif %}{% if ok %}{% set_global shown = shown | concat(with=item) %}{% endif %}{% endfor %}
+  {%- set_global shown = [] %}{% for item in quick.items %}{% set ok = true %}{% if item.path %}{% set src = load_data(path="content/" ~ item.path, format="plain") %}{% if src is containing(pat="draft = true") %}{% set ok = false %}{% endif %}{% endif %}{% if ok %}{% set_global shown = [...shown, ...(item if item is array else [item])] %}{% endif %}{% endfor %}
   <ol class="quick__items">
     {%- for item in shown %}
     <li class="trackcard trackcard--compact">{% set compact = true %}{% set step = "" %}{% include "partials/track_card.html" %}</li>
@@ -41,7 +40,7 @@
 <section class="gallery" aria-labelledby="gallery-title">
   <h2 class="quick__title" id="gallery-title">{{ gallery.title }}</h2>
   {%- if gallery.deck %}<p class="quick__deck">{{ gallery.deck }}</p>{% endif %}
-  {%- set_global shown = [] %}{% for item in gallery.items %}{% set ok = true %}{% if item.path %}{% set src = load_data(path="content/" ~ item.path, format="plain") %}{% if src is containing("draft = true") %}{% set ok = false %}{% endif %}{% endif %}{% if ok %}{% set_global shown = shown | concat(with=item) %}{% endif %}{% endfor %}
+  {%- set_global shown = [] %}{% for item in gallery.items %}{% set ok = true %}{% if item.path %}{% set src = load_data(path="content/" ~ item.path, format="plain") %}{% if src is containing(pat="draft = true") %}{% set ok = false %}{% endif %}{% endif %}{% if ok %}{% set_global shown = [...shown, ...(item if item is array else [item])] %}{% endif %}{% endfor %}
   <ol class="gallery__items">
     {%- for item in shown %}
     <li class="trackcard trackcard--wide">{% set compact = false %}{% set wide = true %}{% set step = "" %}{% include "partials/track_card.html" %}</li>
@@ -53,19 +52,19 @@
 {%- if page.content %}<div class="prose tracks-intro">{{ page.content | safe }}</div>{%- endif %}
 
 {%- if tracks | length > 1 %}
-<nav class="tracks-toc" aria-label="{{ i18n::t(text="Tracks", lang=lang, config=config) }}">
+<nav class="tracks-toc" aria-label="{{ <i18n.t text="Tracks" lang={lang} config={config} /> }}">
   {#- The table of contents is a grid of tiles (shortcodes/tiles.html): numbered, with the track's deck as its text
       and, when the track sets `art` (a path under static/), a round picture on the right; the whole tile links to
       the track. -#}
   <div class="tiles tiles--2">
   <ol>
     {%- for t in tracks %}
-    <li>{% if t.art %}<img class="tile-art" src="{{ get_url(path=t.art) | safe }}" alt="" width="320" height="320" loading="lazy" decoding="async">{% endif %}<strong><a href="#track-{{ loop.index }}">{{ t.title }}</a></strong>{% if t.deck %} {{ t.deck }}{% endif %}</li>
+    <li>{% if t.art %}<img class="tile-art" src="{{ get_url(path=t.art, lang=config.default_language) | safe }}" alt="" width="320" height="320" loading="lazy" decoding="async">{% endif %}<strong><a href="#track-{{ loop.index }}">{{ t.title }}</a></strong>{% if t.deck %} {{ t.deck }}{% endif %}</li>
     {%- endfor %}
   </ol>
   </div>
   {%- if config.extra.seijaku.map %}
-  {% set map_href = i18n::url(path=config.extra.seijaku.map, lang=lang, base=config.default_language) %}<p class="tracks-toc__map">{{ i18n::t(text="Or wander instead:", lang=lang, config=config) }} <a href="{{ map_href | safe }}">{{ i18n::t(text="explore the map", lang=lang, config=config) }} →</a></p>
+  {% set map_href = <i18n.url path={config.extra.seijaku.map} lang={lang} base={config.default_language} /> %}<p class="tracks-toc__map">{{ <i18n.t text="Or wander instead:" lang={lang} config={config} /> }} <a href="{{ map_href | safe }}">{{ <i18n.t text="explore the map" lang={lang} config={config} /> }} →</a></p>
   {%- endif %}
 </nav>
 {%- endif %}
@@ -79,10 +78,10 @@
     <h2 class="track__title" id="track-{{ loop.index }}-title">{{ t.title }}</h2>
     {%- if t.deck %}<p class="track__deck">{{ t.deck }}</p>{%- endif %}
   </header>
-  {%- set_global shown = [] %}{% for item in t.items %}{% set ok = true %}{% if item.path %}{% set src = load_data(path="content/" ~ item.path, format="plain") %}{% if src is containing("draft = true") %}{% set ok = false %}{% endif %}{% endif %}{% if ok %}{% set_global shown = shown | concat(with=item) %}{% endif %}{% endfor %}
+  {%- set_global shown = [] %}{% for item in t.items %}{% set ok = true %}{% if item.path %}{% set src = load_data(path="content/" ~ item.path, format="plain") %}{% if src is containing(pat="draft = true") %}{% set ok = false %}{% endif %}{% endif %}{% if ok %}{% set_global shown = [...shown, ...(item if item is array else [item])] %}{% endif %}{% endfor %}
   <ol class="track__items">
     {%- for item in shown %}
-    {% set step_tpl = i18n::t(text="{n} of {total}", lang=lang, config=config) %}{% set step_n = loop.index ~ "" %}{% set step_len = shown | length %}{% set step_t = step_len ~ "" %}{% set step = step_tpl | replace(from="{n}", to=step_n) | replace(from="{total}", to=step_t) %}{% set compact = false %}{% set wide = false %}
+    {% set step_tpl = <i18n.t text={"{n} of {total}"} lang={lang} config={config} /> %}{% set step_n = loop.index ~ "" %}{% set step_len = shown | length %}{% set step_t = step_len ~ "" %}{% set step = step_tpl | replace(from="{n}", to=step_n) | replace(from="{total}", to=step_t) %}{% set compact = false %}{% set wide = false %}
     <li class="trackcard">{% include "partials/track_card.html" %}</li>
     {%- endfor %}
   </ol>

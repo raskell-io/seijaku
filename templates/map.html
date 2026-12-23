@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {#- Map: every article, topic, series, project and work in the reading log drawn as one graph (static/seijaku-map.js),
     with the same index as plain lists underneath for readers without JavaScript.
     Front matter: template = "map.html", extra.project_sections = ["projects", ...]. -#}
@@ -7,16 +6,16 @@
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block content %}
 {%- set main = config.extra.seijaku.main_section | default(value="articles") %}
-{%- set sec = get_section(path=main ~ "/_index.md") %}
-{%- set tags = get_taxonomy(kind="tags", required=false) %}
-{%- set series = get_taxonomy(kind="series", required=false) %}
+{%- set sec = get_section(path=main ~ "/_index.md", lang=config.default_language) %}
+{%- set tags = get_taxonomy(kind="tags", required=false, lang=config.default_language) %}
+{%- set series = get_taxonomy(kind="series", required=false, lang=config.default_language) %}
 {%- set psecs = page.extra.project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}
 {%- set_global projects = [] %}{% set_global pslugs = [] %}{% set_global phubs = [] %}{% set_global hubs = [] %}{% set_global hubnames = [] %}{% set_global huburls = [] %}
-{%- for ps in psecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set psec = false %}{% if ps ~ "/_index.md" in seijaku_root.subsections %}{% set psec = get_section(path=ps ~ "/_index.md") %}{% endif %}
+{%- for ps in psecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set psec = false %}{% if ps ~ "/_index.md" in seijaku_root.subsections %}{% set psec = get_section(path=ps ~ "/_index.md", lang=config.default_language) %}{% endif %}
 {%- if psec and psec.extra.tiers %}{% for tier in psec.extra.tiers %}{% set hub = ps ~ "-" ~ tier.key %}
-{%- if tier.projects | length > 0 %}{% set_global hubs = hubs | concat(with=hub) %}{% set_global hubnames = hubnames | concat(with=tier.title) %}{% set_global huburls = huburls | concat(with=psec.permalink ~ "#tier-" ~ tier.key) %}{% endif %}{% for slug in tier.projects %}
+{%- if tier.projects | length > 0 %}{% set_global hubs = [...hubs, ...(hub if hub is array else [hub])] %}{% set_global hubnames = [...hubnames, ...(tier.title if tier.title is array else [tier.title])] %}{% set_global huburls = [...huburls, psec.permalink ~ "#tier-" ~ tier.key] %}{% endif %}{% for slug in tier.projects %}
 {%- set p = load_data(path="data/projects/" ~ slug ~ ".toml") %}
-{%- set_global projects = projects | concat(with=p) %}{% set_global pslugs = pslugs | concat(with=slug) %}{% set_global phubs = phubs | concat(with=hub) %}
+{%- set_global projects = [...projects, ...(p if p is array else [p])] %}{% set_global pslugs = [...pslugs, ...(slug if slug is array else [slug])] %}{% set_global phubs = [...phubs, ...(hub if hub is array else [hub])] %}
 {%- endfor %}{% endfor %}{% endif %}{% endfor %}
 {%- set rdata = load_data(path=config.extra.seijaku.reading_data | default(value="data/reading.toml"), required=false) %}
 {%- set_global works = [] %}{% if rdata and rdata.works %}{% set_global works = rdata.works %}{% endif %}
@@ -25,7 +24,7 @@
 {%- set n_tags = 0 %}{% if tagvocab %}{% set n_tags = tagvocab | length %}{% elif tags %}{% set n_tags = tags.items | length %}{% endif %}
 {%- set n_projects = pslugs | unique | length %}
 <header class="pagehead pagehead--map">
-  {%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set nsec = false %}{% if "notes/_index.md" in seijaku_root.subsections %}{% set nsec = get_section(path="notes/_index.md") %}{% endif %}<p class="pagehead__eyebrow">{{ sec.pages | length }} {{ i18n::t(text="articles", lang=lang, config=config) }}{% if nsec and nsec.pages | length > 0 %} · {{ nsec.pages | length }} {{ i18n::t(text="notes", lang=lang, config=config) }}{% endif %} · {{ n_tags }} {{ i18n::t(text="topics", lang=lang, config=config) }} · {{ n_projects }} {{ i18n::t(text="projects", lang=lang, config=config) }}{% if works | length > 0 %} · {{ works | length }} {{ i18n::t(text="readings", lang=lang, config=config) }}{% endif %}</p>
+  {%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set nsec = false %}{% if "notes/_index.md" in seijaku_root.subsections %}{% set nsec = get_section(path="notes/_index.md", lang=config.default_language) %}{% endif %}<p class="pagehead__eyebrow">{{ sec.pages | length }} {{ <i18n.t text="articles" lang={lang} config={config} /> }}{% if nsec and nsec.pages | length > 0 %} · {{ nsec.pages | length }} {{ <i18n.t text="notes" lang={lang} config={config} /> }}{% endif %} · {{ n_tags }} {{ <i18n.t text="topics" lang={lang} config={config} /> }} · {{ n_projects }} {{ <i18n.t text="projects" lang={lang} config={config} /> }}{% if works | length > 0 %} · {{ works | length }} {{ <i18n.t text="readings" lang={lang} config={config} /> }}{% endif %}</p>
   <h1 class="pagehead__title">{{ page.title }}</h1>
   {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
 </header>
@@ -33,73 +32,73 @@
   <canvas class="map__canvas" aria-hidden="true"></canvas>
   {#- Kinds to show: a stack of chips at rest that fans out into labelled pills on hover, keyboard focus, or a
       first tap (static/seijaku-map.js). Stacked in the markup already, so that it does not fold after the first paint. -#}
-  <div class="map__legend is-stacked" role="group" aria-label="{{ i18n::t(text="Show on the map", lang=lang, config=config) }}" data-legend>
-    <span class="map__legend-hint" aria-hidden="true">{{ i18n::t(text="Show", lang=lang, config=config) }}</span>
-    <button type="button" data-kind="article" aria-pressed="true">{{ icons::kind(k="article") }}<span>{{ i18n::t(text="Articles", lang=lang, config=config) }}</span></button>
-    <button type="button" data-kind="note" aria-pressed="true">{{ icons::kind(k="note") }}<span>{{ i18n::t(text="Notes", lang=lang, config=config) }}</span></button>
-    {%- set gsecs = config.extra.seijaku.graph_sections | default(value=[]) %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set tsec = false %}{% if "talks/_index.md" in seijaku_root.subsections %}{% set tsec = get_section(path="talks/_index.md") %}{% endif %}
+  <div class="map__legend is-stacked" role="group" aria-label="{{ <i18n.t text="Show on the map" lang={lang} config={config} /> }}" data-legend>
+    <span class="map__legend-hint" aria-hidden="true">{{ <i18n.t text="Show" lang={lang} config={config} /> }}</span>
+    <button type="button" data-kind="article" aria-pressed="true">{{ <icons.kind k="article" /> }}<span>{{ <i18n.t text="Articles" lang={lang} config={config} /> }}</span></button>
+    <button type="button" data-kind="note" aria-pressed="true">{{ <icons.kind k="note" /> }}<span>{{ <i18n.t text="Notes" lang={lang} config={config} /> }}</span></button>
+    {%- set gsecs = config.extra.seijaku.graph_sections | default(value=[]) %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set tsec = false %}{% if "talks/_index.md" in seijaku_root.subsections %}{% set tsec = get_section(path="talks/_index.md", lang=config.default_language) %}{% endif %}
     {%- if tsec and tsec.pages | length > 0 and "talks" in gsecs %}
-    <button type="button" data-kind="talk" aria-pressed="true">{{ icons::kind(k="talk") }}<span>{{ i18n::t(text="Talks", lang=lang, config=config) }}</span></button>
+    <button type="button" data-kind="talk" aria-pressed="true">{{ <icons.kind k="talk" /> }}<span>{{ <i18n.t text="Talks" lang={lang} config={config} /> }}</span></button>
     {%- endif %}
-    {%- set seijaku_root = get_section(path="_index.md", metadata_only=true) %}{% set dsec = false %}{% if "data/_index.md" in seijaku_root.subsections %}{% set dsec = get_section(path="data/_index.md") %}{% endif %}
+    {%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set dsec = false %}{% if "data/_index.md" in seijaku_root.subsections %}{% set dsec = get_section(path="data/_index.md", lang=config.default_language) %}{% endif %}
     {%- if dsec and dsec.pages | length > 0 and "data" in gsecs %}
-    <button type="button" data-kind="dataset" aria-pressed="true">{{ icons::kind(k="dataset") }}<span>{{ i18n::t(text="Datasets", lang=lang, config=config) }}</span></button>
+    <button type="button" data-kind="dataset" aria-pressed="true">{{ <icons.kind k="dataset" /> }}<span>{{ <i18n.t text="Datasets" lang={lang} config={config} /> }}</span></button>
     {%- endif %}
     {%- set galpage = config.extra.seijaku.gallery | default(value="") %}{% set galdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}
     {%- if galpage and galdata and galdata.photos %}
-    <button type="button" data-kind="photo" aria-pressed="true">{{ icons::kind(k="photo") }}<span>{{ i18n::t(text="Photos", lang=lang, config=config) }}</span></button>
+    <button type="button" data-kind="photo" aria-pressed="true">{{ <icons.kind k="photo" /> }}<span>{{ <i18n.t text="Photos" lang={lang} config={config} /> }}</span></button>
     {%- endif %}
-    {%- set radarpage = config.extra.seijaku.radar | default(value="") %}{% if radarpage %}{% set radarfile = radarpage | replace(from="@/", to="content/") %}{% set radarsrc = load_data(path=radarfile, format="plain", required=false) %}{% if radarsrc and not radarsrc is containing("draft = true") %}
-    <button type="button" data-kind="radar" aria-pressed="true">{{ icons::kind(k="radar") }}<span>{{ i18n::t(text="Radar", lang=lang, config=config) }}</span></button>
+    {%- set radarpage = config.extra.seijaku.radar | default(value="") %}{% if radarpage %}{% set radarfile = radarpage | replace(from="@/", to="content/") %}{% set radarsrc = load_data(path=radarfile, format="plain", required=false) %}{% if radarsrc and not radarsrc is containing(pat="draft = true") %}
+    <button type="button" data-kind="radar" aria-pressed="true">{{ <icons.kind k="radar" /> }}<span>{{ <i18n.t text="Radar" lang={lang} config={config} /> }}</span></button>
     {%- endif %}{% endif %}
-    <button type="button" data-kind="tag" aria-pressed="true">{{ icons::kind(k="topic") }}<span>{{ i18n::t(text="Topics", lang=lang, config=config) }}</span></button>
-    <button type="button" data-kind="series" aria-pressed="true">{{ icons::kind(k="series") }}<span>{{ i18n::t(text="Series", lang=lang, config=config) }}</span></button>
-    {%- set categories = get_taxonomy(kind="categories", required=false) %}
+    <button type="button" data-kind="tag" aria-pressed="true">{{ <icons.kind k="topic" /> }}<span>{{ <i18n.t text="Topics" lang={lang} config={config} /> }}</span></button>
+    <button type="button" data-kind="series" aria-pressed="true">{{ <icons.kind k="series" /> }}<span>{{ <i18n.t text="Series" lang={lang} config={config} /> }}</span></button>
+    {%- set categories = get_taxonomy(kind="categories", required=false, lang=config.default_language) %}
     {%- if categories and categories.items | length > 0 %}
-    <button type="button" data-kind="category" aria-pressed="true">{{ icons::kind(k="category") }}<span>{{ i18n::t(text="Categories", lang=lang, config=config) }}</span></button>
+    <button type="button" data-kind="category" aria-pressed="true">{{ <icons.kind k="category" /> }}<span>{{ <i18n.t text="Categories" lang={lang} config={config} /> }}</span></button>
     {%- endif %}
-    <button type="button" data-kind="project" aria-pressed="true">{{ icons::kind(k="project") }}<span>{{ i18n::t(text="Projects", lang=lang, config=config) }}</span></button>
+    <button type="button" data-kind="project" aria-pressed="true">{{ <icons.kind k="project" /> }}<span>{{ <i18n.t text="Projects" lang={lang} config={config} /> }}</span></button>
     {%- if works | length > 0 %}
-    <button type="button" data-kind="work" aria-pressed="true">{{ icons::kind(k="book") }}<span>{{ i18n::t(text="Reading", lang=lang, config=config) }}</span></button>
+    <button type="button" data-kind="work" aria-pressed="true">{{ <icons.kind k="book" /> }}<span>{{ <i18n.t text="Reading" lang={lang} config={config} /> }}</span></button>
     {#- Off: only the works the writing draws on (and the topics the writing or a project is filed under). On: the whole log. #}
-    <button type="button" data-scope="works" aria-pressed="false">{{ icons::kind(k="journal") }}<span>{{ i18n::t(text="Whole reading log", lang=lang, config=config) }}</span></button>
+    <button type="button" data-scope="works" aria-pressed="false">{{ <icons.kind k="journal" /> }}<span>{{ <i18n.t text="Whole reading log" lang={lang} config={config} /> }}</span></button>
     {%- endif %}
   </div>
   <div class="map__zoom">
-    <button type="button" data-zoom="in" aria-label="{{ i18n::t(text="Zoom in", lang=lang, config=config) }}">+</button>
-    <button type="button" data-zoom="out" aria-label="{{ i18n::t(text="Zoom out", lang=lang, config=config) }}">−</button>
-    <button type="button" data-zoom="fit" aria-label="{{ i18n::t(text="Fit the whole map", lang=lang, config=config) }}" title="{{ i18n::t(text="Fit the whole map", lang=lang, config=config) }}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="4.6"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><path d="M8 1.2v2.2M8 12.6v2.2M1.2 8h2.2M12.6 8h2.2"/></svg></button>
-    <button type="button" class="map__full" data-fullscreen aria-pressed="false" aria-label="{{ i18n::t(text="Full screen", lang=lang, config=config) }}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="map__full-open" d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/><path class="map__full-close" d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>{{ i18n::t(text="Full screen", lang=lang, config=config) }}</span></button>
+    <button type="button" data-zoom="in" aria-label="{{ <i18n.t text="Zoom in" lang={lang} config={config} /> }}">+</button>
+    <button type="button" data-zoom="out" aria-label="{{ <i18n.t text="Zoom out" lang={lang} config={config} /> }}">−</button>
+    <button type="button" data-zoom="fit" aria-label="{{ <i18n.t text="Fit the whole map" lang={lang} config={config} /> }}" title="{{ <i18n.t text="Fit the whole map" lang={lang} config={config} /> }}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="4.6"/><circle cx="8" cy="8" r="1.1" fill="currentColor" stroke="none"/><path d="M8 1.2v2.2M8 12.6v2.2M1.2 8h2.2M12.6 8h2.2"/></svg></button>
+    <button type="button" class="map__full" data-fullscreen aria-pressed="false" aria-label="{{ <i18n.t text="Full screen" lang={lang} config={config} /> }}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="map__full-open" d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/><path class="map__full-close" d="M6 2.5V6H2.5M13.5 6H10V2.5M10 13.5V10h3.5M2.5 10H6v3.5"/></svg><span>{{ <i18n.t text="Full screen" lang={lang} config={config} /> }}</span></button>
   </div>
   {#- Find a node by name: a field with its own list of matches (static/seijaku-map.js). -#}
   <div class="map__find" data-find>
-    <label class="visually-hidden" for="map-find-input">{{ i18n::t(text="Find on the map", lang=lang, config=config) }}</label>
+    <label class="visually-hidden" for="map-find-input">{{ <i18n.t text="Find on the map" lang={lang} config={config} /> }}</label>
     <svg class="map__find-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
-    <input id="map-find-input" type="search" autocomplete="off" spellcheck="false" placeholder="{{ i18n::t(text="Find on the map", lang=lang, config=config) }}" role="combobox" aria-expanded="false" aria-controls="map-find-list" aria-autocomplete="list">
+    <input id="map-find-input" type="search" autocomplete="off" spellcheck="false" placeholder="{{ <i18n.t text="Find on the map" lang={lang} config={config} /> }}" role="combobox" aria-expanded="false" aria-controls="map-find-list" aria-autocomplete="list">
     <ul class="map__find-list" id="map-find-list" role="listbox" hidden></ul>
   </div>
   {#- Where to start: the busiest ideas, filled in by the script; hidden while a card is open. -#}
-  <div class="map__start" data-start hidden><span class="map__start-label">{{ i18n::t(text="Start with", lang=lang, config=config) }}</span></div>
+  <div class="map__start" data-start hidden><span class="map__start-label">{{ <i18n.t text="Start with" lang={lang} config={config} /> }}</span></div>
   <div class="map__card" hidden aria-live="polite">
-    <button type="button" class="map__card-close" aria-label="{{ i18n::t(text="Close", lang=lang, config=config) }}">×</button>
+    <button type="button" class="map__card-close" aria-label="{{ <i18n.t text="Close" lang={lang} config={config} /> }}">×</button>
     <p class="map__card-kind"></p>
     <p class="map__card-title"></p>
     <p class="map__card-desc"></p>
-    <a class="map__card-open" href="#">{{ i18n::t(text="Open", lang=lang, config=config) }} →</a>
+    <a class="map__card-open" href="#">{{ <i18n.t text="Open" lang={lang} config={config} /> }} →</a>
     <div class="map__card-nb" data-neighbours></div>
   </div>
-  <figcaption class="map__hint">{{ i18n::t(text="Tap a dot to see what it is and what it connects to. Drag to move, pinch or ⌘ + scroll to zoom. Everything on the map is also listed below.", lang=lang, config=config) }}</figcaption>
-  <noscript><p class="map__noscript">{{ i18n::t(text="The map needs JavaScript. The full index is listed below.", lang=lang, config=config) }}</p></noscript>
+  <figcaption class="map__hint">{{ <i18n.t text="Tap a dot to see what it is and what it connects to. Drag to move, pinch or ⌘ + scroll to zoom. Everything on the map is also listed below." lang={lang} config={config} /> }}</figcaption>
+  <noscript><p class="map__noscript">{{ <i18n.t text="The map needs JavaScript. The full index is listed below." lang={lang} config={config} /> }}</p></noscript>
 </figure>
 {#- Under the map, at its bottom right: export the graph as a picture (PNG, AVIF, or SVG). Then the graph as data,
     the same JSON as /map.json, filled in by static/seijaku-map.js, to copy into an agent along with its URL. -#}
 <div class="map__below" data-map-tools="site-map">
   <details class="map__export">
-    <summary aria-label="{{ i18n::t(text="Export the map", lang=lang, config=config) }}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>{{ i18n::t(text="export", lang=lang, config=config) }}</summary>
+    <summary aria-label="{{ <i18n.t text="Export the map" lang={lang} config={config} /> }}"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10"/></svg>{{ <i18n.t text="export" lang={lang} config={config} /> }}</summary>
     <div class="map__export-menu">
-      <button type="button" data-export="png">{{ i18n::t(text="Image", lang=lang, config=config) }} <small>PNG</small></button>
-      <button type="button" data-export="avif">{{ i18n::t(text="Image, smaller", lang=lang, config=config) }} <small>AVIF</small></button>
-      <button type="button" data-export="svg">{{ i18n::t(text="Vector", lang=lang, config=config) }} <small>SVG</small></button>
+      <button type="button" data-export="png">{{ <i18n.t text="Image" lang={lang} config={config} /> }} <small>PNG</small></button>
+      <button type="button" data-export="avif">{{ <i18n.t text="Image, smaller" lang={lang} config={config} /> }} <small>AVIF</small></button>
+      <button type="button" data-export="svg">{{ <i18n.t text="Vector" lang={lang} config={config} /> }} <small>SVG</small></button>
     </div>
   </details>
 </div>
@@ -111,32 +110,32 @@
 {%- if has_mapjson or has_llms or config.extra.seijaku.mcp_url %}
 {%- set mapjson = get_url(path="map.json") %}
 <section class="mapdata" aria-labelledby="mapdata-title">
-  <h2 class="mapdata__title" id="mapdata-title">{{ i18n::t(text="For agents", lang=lang, config=config) }}</h2>
-  <p class="mapdata__deck">{{ i18n::t(text="The same graph as data, with typed, directed links between every node. Give an agent the URL, or connect it to the MCP server.", lang=lang, config=config) }}</p>
-  {%- set copied = i18n::t(text="Copied", lang=lang, config=config) %}
+  <h2 class="mapdata__title" id="mapdata-title">{{ <i18n.t text="For agents" lang={lang} config={config} /> }}</h2>
+  <p class="mapdata__deck">{{ <i18n.t text="The same graph as data, with typed, directed links between every node. Give an agent the URL, or connect it to the MCP server." lang={lang} config={config} /> }}</p>
+  {%- set copied = <i18n.t text="Copied" lang={lang} config={config} /> %}
   <ul class="mapdata__list">
     {%- if has_mapjson %}
-    <li><span class="mapdata__what">{{ i18n::t(text="The graph", lang=lang, config=config) }}</span><a href="{{ mapjson | safe }}">{{ mapjson }}</a><button type="button" class="mapdata__copy mapdata__copy--url" data-copy="url" data-url="{{ mapjson | safe }}" data-done="{{ copied }}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.9c0-.8-.6-1.4-1.4-1.4H3.9c-.8 0-1.4.6-1.4 1.4v5.2c0 .8.6 1.4 1.4 1.4h1.6"/></svg><span>{{ i18n::t(text="Copy URL", lang=lang, config=config) }}</span></button></li>
+    <li><span class="mapdata__what">{{ <i18n.t text="The graph" lang={lang} config={config} /> }}</span><a href="{{ mapjson | safe }}">{{ mapjson }}</a><button type="button" class="mapdata__copy mapdata__copy--url" data-copy="url" data-url="{{ mapjson | safe }}" data-done="{{ copied }}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.9c0-.8-.6-1.4-1.4-1.4H3.9c-.8 0-1.4.6-1.4 1.4v5.2c0 .8.6 1.4 1.4 1.4h1.6"/></svg><span>{{ <i18n.t text="Copy URL" lang={lang} config={config} /> }}</span></button></li>
     {%- endif %}
     {%- if has_mapjson and has_schema %}
-    <li><span class="mapdata__what">{{ i18n::t(text="Its schema", lang=lang, config=config) }}</span>{% set schema = get_url(path="map.schema.json") %}<a href="{{ schema | safe }}">{{ schema }}</a></li>
+    <li><span class="mapdata__what">{{ <i18n.t text="Its schema" lang={lang} config={config} /> }}</span>{% set schema = get_url(path="map.schema.json") %}<a href="{{ schema | safe }}">{{ schema }}</a></li>
     {%- endif %}
     {%- if config.extra.seijaku.mcp_url %}
-    <li><span class="mapdata__what">{{ i18n::t(text="MCP server", lang=lang, config=config) }}</span><a href="{{ config.extra.seijaku.mcp_url | safe }}">{{ config.extra.seijaku.mcp_url }}</a><button type="button" class="mapdata__copy mapdata__copy--url" data-copy="url" data-url="{{ config.extra.seijaku.mcp_url | safe }}" data-done="{{ copied }}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.9c0-.8-.6-1.4-1.4-1.4H3.9c-.8 0-1.4.6-1.4 1.4v5.2c0 .8.6 1.4 1.4 1.4h1.6"/></svg><span>{{ i18n::t(text="Copy URL", lang=lang, config=config) }}</span></button></li>
+    <li><span class="mapdata__what">{{ <i18n.t text="MCP server" lang={lang} config={config} /> }}</span><a href="{{ config.extra.seijaku.mcp_url | safe }}">{{ config.extra.seijaku.mcp_url }}</a><button type="button" class="mapdata__copy mapdata__copy--url" data-copy="url" data-url="{{ config.extra.seijaku.mcp_url | safe }}" data-done="{{ copied }}"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.9c0-.8-.6-1.4-1.4-1.4H3.9c-.8 0-1.4.6-1.4 1.4v5.2c0 .8.6 1.4 1.4 1.4h1.6"/></svg><span>{{ <i18n.t text="Copy URL" lang={lang} config={config} /> }}</span></button></li>
     {%- endif %}
     {%- if has_llms %}
-    <li><span class="mapdata__what">{{ i18n::t(text="The site index", lang=lang, config=config) }}</span>{% set llms = get_url(path="llms.txt") %}<a href="{{ llms | safe }}">{{ llms }}</a></li>
+    <li><span class="mapdata__what">{{ <i18n.t text="The site index" lang={lang} config={config} /> }}</span>{% set llms = get_url(path="llms.txt") %}<a href="{{ llms | safe }}">{{ llms }}</a></li>
     {%- endif %}
   </ul>
 </section>
 {%- endif %}
 {#- The key to the map (config extra.seijaku.ontology): a card under the map, with one node in
     each of the map's three colours. -#}
-{%- if config.extra.seijaku.ontology %}{% set onto_href = i18n::url(path=config.extra.seijaku.ontology, lang=lang, base=config.default_language) %}
+{%- if config.extra.seijaku.ontology %}{% set onto_href = <i18n.url path={config.extra.seijaku.ontology} lang={lang} base={config.default_language} /> %}
 <a class="mapkey" href="{{ onto_href | safe }}">
-  <span class="mapkey__nodes" aria-hidden="true"><span class="onto-node" style="--c: #f4f0df">{{ icons::kind(k="article") }}</span><span class="onto-node" style="--c: #efd093">{{ icons::kind(k="project") }}</span><span class="onto-node" style="--c: #72d7dc">{{ icons::kind(k="topic") }}</span></span>
-  <span class="mapkey__text"><span class="mapkey__title">{{ i18n::t(text="How to read the map", lang=lang, config=config) }}</span><span class="mapkey__deck">{{ i18n::t(text="Every icon, colour, and line on the map, explained on one page.", lang=lang, config=config) }}</span></span>
-  <span class="mapkey__go">{{ i18n::t(text="Open the ontology", lang=lang, config=config) }} →</span>
+  <span class="mapkey__nodes" aria-hidden="true"><span class="onto-node" style="--c: #f4f0df">{{ <icons.kind k="article" /> }}</span><span class="onto-node" style="--c: #efd093">{{ <icons.kind k="project" /> }}</span><span class="onto-node" style="--c: #72d7dc">{{ <icons.kind k="topic" /> }}</span></span>
+  <span class="mapkey__text"><span class="mapkey__title">{{ <i18n.t text="How to read the map" lang={lang} config={config} /> }}</span><span class="mapkey__deck">{{ <i18n.t text="Every icon, colour, and line on the map, explained on one page." lang={lang} config={config} /> }}</span></span>
+  <span class="mapkey__go">{{ <i18n.t text="Open the ontology" lang={lang} config={config} /> }} →</span>
 </a>
 {%- endif %}
 
@@ -146,11 +145,11 @@
 <div class="map-index">
   {%- if tags %}{% set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
   <details class="shelf map-index__group" id="map-topics">
-    <summary class="shelf__head">{{ icons::kind(k="topic") }}<h2 class="shelf__title">{{ i18n::t(text="Topics", lang=lang, config=config) }}</h2><span class="shelf__count">{{ tags.items | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
+    <summary class="shelf__head">{{ <icons.kind k="topic" /> }}<h2 class="shelf__title">{{ <i18n.t text="Topics" lang={lang} config={config} /> }}</h2><span class="shelf__count">{{ tags.items | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
     <div class="map-index__body">
     <ul class="pills pills--small">
       {%- for t in tags.items | sort(attribute="name") %}
-      <li>{% if lang != config.default_language %}{% set tdname = t.name %}{% if tagdata and t.slug in tagdata %}{% set tdname = tagdata[t.slug].name %}{% endif %}<a class="pill" href="{{ i18n::topic_url(slug=t.slug, lang=lang, base=config.default_language, used=true) | safe }}">{{ i18n::topic(slug=t.slug, field="name", fallback=tdname, lang=lang, base=config.default_language) }}{% else %}<a class="pill" href="{{ t.permalink | safe }}">{{ t.name }}{% endif %} <small>{{ t.pages | length }}</small></a></li>
+      <li>{% if lang != config.default_language %}{% set tdname = t.name %}{% if tagdata and t.slug in tagdata %}{% set tdname = tagdata[t.slug].name %}{% endif %}<a class="pill" href="{{ <i18n.topic_url slug={t.slug} lang={lang} base={config.default_language} used={true} /> | safe }}">{{ <i18n.topic slug={t.slug} field="name" fallback={tdname} lang={lang} base={config.default_language} /> }}{% else %}<a class="pill" href="{{ t.permalink | safe }}">{{ t.name }}{% endif %} <small>{{ t.pages | length }}</small></a></li>
       {%- endfor %}
     </ul>
     </div>
@@ -158,7 +157,7 @@
   {%- endif %}
   {%- if series and series.items | length > 0 %}
   <details class="shelf map-index__group" id="map-series">
-    <summary class="shelf__head">{{ icons::kind(k="series") }}<h2 class="shelf__title">{{ i18n::t(text="Series", lang=lang, config=config) }}</h2><span class="shelf__count">{{ series.items | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
+    <summary class="shelf__head">{{ <icons.kind k="series" /> }}<h2 class="shelf__title">{{ <i18n.t text="Series" lang={lang} config={config} /> }}</h2><span class="shelf__count">{{ series.items | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
     <div class="map-index__body">
     {%- for s in series.items %}
     <h3><a href="{{ s.permalink | safe }}">{{ s.name | replace(from="-", to=" ") | title }}</a></h3>
@@ -171,10 +170,10 @@
     </div>
   </details>
   {%- endif %}
-  {%- set categories = get_taxonomy(kind="categories", required=false) %}
+  {%- set categories = get_taxonomy(kind="categories", required=false, lang=config.default_language) %}
   {%- if categories and categories.items | length > 0 %}
   <details class="shelf map-index__group" id="map-categories">
-    <summary class="shelf__head">{{ icons::kind(k="category") }}<h2 class="shelf__title">{{ i18n::t(text="Categories", lang=lang, config=config) }}</h2><span class="shelf__count">{{ categories.items | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
+    <summary class="shelf__head">{{ <icons.kind k="category" /> }}<h2 class="shelf__title">{{ <i18n.t text="Categories" lang={lang} config={config} /> }}</h2><span class="shelf__count">{{ categories.items | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
     <div class="map-index__body">
     {%- for c in categories.items %}
     <h3><a href="{{ c.permalink | safe }}">{{ c.name | replace(from="-", to=" ") | title }}</a></h3>
@@ -189,7 +188,7 @@
   {%- endif %}
   {%- if projects | length > 0 %}
   <details class="shelf map-index__group" id="map-projects">
-    <summary class="shelf__head">{{ icons::kind(k="project") }}<h2 class="shelf__title">{{ i18n::t(text="Projects", lang=lang, config=config) }}</h2><span class="shelf__count">{{ projects | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
+    <summary class="shelf__head">{{ <icons.kind k="project" /> }}<h2 class="shelf__title">{{ <i18n.t text="Projects" lang={lang} config={config} /> }}</h2><span class="shelf__count">{{ projects | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
     <div class="map-index__body">
     <ul>
       {%- for p in projects %}{% set pslug = pslugs[loop.index0] %}
@@ -200,10 +199,10 @@
   </details>
   {%- endif %}
   {%- if works | length > 0 %}
-  {% if rpage %}{% set rpage_href = i18n::url(path=rpage, lang=lang, base=config.default_language) %}{% endif %}<details class="shelf map-index__group" id="map-reading">
-    <summary class="shelf__head">{{ icons::kind(k="book") }}<h2 class="shelf__title">{{ i18n::t(text="Reading", lang=lang, config=config) }}</h2><span class="shelf__count">{{ works | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
+  {% if rpage %}{% set rpage_href = <i18n.url path={rpage} lang={lang} base={config.default_language} /> %}{% endif %}<details class="shelf map-index__group" id="map-reading">
+    <summary class="shelf__head">{{ <icons.kind k="book" /> }}<h2 class="shelf__title">{{ <i18n.t text="Reading" lang={lang} config={config} /> }}</h2><span class="shelf__count">{{ works | length }}</span><span class="shelf__toggle" aria-hidden="true"></span></summary>
     <div class="map-index__body">
-    {%- if rpage %}<p class="map-index__more"><a href="{{ rpage_href | safe }}">{{ i18n::t(text="The reading log", lang=lang, config=config) }} →</a></p>{% endif %}
+    {%- if rpage %}<p class="map-index__more"><a href="{{ rpage_href | safe }}">{{ <i18n.t text="The reading log" lang={lang} config={config} /> }} →</a></p>{% endif %}
     <ul>
       {%- for w in works %}
       <li>{% if rpage %}<a href="{{ rpage_href | safe }}#{{ w.id }}">{{ w.title }}</a>{% elif w.url %}<a href="{{ w.url | safe }}">{{ w.title }}</a>{% else %}{{ w.title }}{% endif %} <small>{{ w.author }}</small></li>

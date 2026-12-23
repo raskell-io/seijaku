@@ -1,6 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/icons.html" as icons %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}
 {% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
 {% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
 {% block body_class %}interior{% if page.extra.banner %} has-banner{% endif %}{% endblock body_class %}
@@ -15,19 +13,19 @@
           browser through <source media>, so visitors with reduced motion get the still and never download the loop. -#}
       <picture class="banner__media">
         {%- if page.extra.banner_motion %}
-        <source type="image/avif" media="(prefers-reduced-motion: no-preference)" srcset="{{ get_url(path=page.extra.banner_motion) | safe }}">
+        <source type="image/avif" media="(prefers-reduced-motion: no-preference)" srcset="{{ get_url(path=page.extra.banner_motion, lang=config.default_language) | safe }}">
         {%- if page.extra.banner_motion_fallback %}
-        <source type="image/webp" media="(prefers-reduced-motion: no-preference)" srcset="{{ get_url(path=page.extra.banner_motion_fallback) | safe }}">
+        <source type="image/webp" media="(prefers-reduced-motion: no-preference)" srcset="{{ get_url(path=page.extra.banner_motion_fallback, lang=config.default_language) | safe }}">
         {%- endif %}
         {%- endif %}
-        <source type="image/avif" srcset="{{ get_url(path=page.extra.banner) | safe }}">
-        <img src="{{ get_url(path=page.extra.banner_fallback | default(value=page.extra.banner)) | safe }}" alt="{{ page.extra.banner_alt | default(value="") }}" fetchpriority="high" decoding="async">
+        <source type="image/avif" srcset="{{ get_url(path=page.extra.banner, lang=config.default_language) | safe }}">
+        <img src="{{ get_url(path=page.extra.banner_fallback | default(value=page.extra.banner), lang=config.default_language) | safe }}" alt="{{ page.extra.banner_alt | default(value="") }}" fetchpriority="high" decoding="async">
       </picture>
       <h1 class="banner__headline"><span>{% if page.extra.headline %}{{ page.extra.headline | safe }}{% else %}{{ page.title }}{% endif %}</span></h1>
     </div>
     <div class="banner__foot">
       {%- if page.extra.portrait %}
-      <img class="banner__portrait" src="{{ get_url(path=page.extra.portrait) | safe }}" alt="{{ page.extra.portrait_alt | default(value="") }}">
+      <img class="banner__portrait" src="{{ get_url(path=page.extra.portrait, lang=config.default_language) | safe }}" alt="{{ page.extra.portrait_alt | default(value="") }}">
       {%- endif %}
       <div class="banner__intro">
         <p class="pagehead__eyebrow">{{ page.title }}{% set lp = page %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
@@ -53,16 +51,16 @@
   {%- endif %}
   <header class="pagehead pagehead--post{% if page.extra.portrait %} pagehead--portrait{% elif page.extra.cover or reviewcard %} pagehead--cover{% elif bookcover %} pagehead--cover pagehead--book{% endif %}">
     {%- if page.extra.portrait %}
-    <img class="pagehead__portrait" src="{{ get_url(path=page.extra.portrait) | safe }}" alt="{{ page.extra.portrait_alt | default(value="") }}">
+    <img class="pagehead__portrait" src="{{ get_url(path=page.extra.portrait, lang=config.default_language) | safe }}" alt="{{ page.extra.portrait_alt | default(value="") }}">
     {%- endif %}
     {#- Optional `extra.headline` (inline HTML allowed) replaces the title in the h1; the title becomes the eyebrow. -#}
     {%- if page.ancestors | length > 1 %}
-    {%- set sec = get_section(path=page.ancestors | last) %}
-    {%- set skind = page.components | first | trim_end_matches(pat="s") %}
+    {%- set sec = get_section(path=page.ancestors | last, lang=page.lang) %}
+    {%- set skind = page.components | first | trim_end(pat="s") %}
     {#- A translation has no taxonomies of its own: its categories come from the original. -#}
     {%- set ecats = page.taxonomies.categories | default(value=[]) %}
-    {%- if lang != config.default_language %}{% set esrc = get_page(path=page.relative_path | replace(from="." ~ lang ~ ".md", to=".md"), required=false) %}{% if esrc %}{% set ecats = esrc.taxonomies.categories | default(value=[]) %}{% endif %}{% endif %}
-    <p class="pagehead__eyebrow"><a href="{{ sec.permalink | safe }}">{{ icons::kind(k=skind) }}{{ sec.title }}</a>{% for c in ecats %}{% set c_href = "" %}{% if lang != config.default_language %}{% set c_href = i18n::tax_url(tax="categories", term=c, lang=lang, base=config.default_language, config_base=config.base_url) %}{% endif %}{% if not c_href %}{% set c_href = get_taxonomy_url(kind="categories", name=c, lang=config.default_language) %}{% endif %} · <a href="{{ c_href | safe }}">{% if c == "reviews" %}{{ icons::kind(k="review") }}{% endif %}{{ i18n::t(text=c | replace(from="-", to=" ") | title, lang=lang, config=config) }}</a>{% endfor %}{% set lp = page %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
+    {%- if lang != config.default_language %}{% set esrc = get_page(path=page.relative_path | replace(from="." ~ lang ~ ".md", to=".md"), required=false, lang=config.default_language) %}{% if esrc %}{% set ecats = esrc.taxonomies.categories | default(value=[]) %}{% endif %}{% endif %}
+    <p class="pagehead__eyebrow"><a href="{{ sec.permalink | safe }}">{{ <icons.kind k={skind} /> }}{{ sec.title }}</a>{% for c in ecats %}{% set c_href = "" %}{% if lang != config.default_language %}{% set c_href = <i18n.tax_url tax="categories" term={c} lang={lang} base={config.default_language} config_base={config.base_url} /> %}{% endif %}{% if not c_href %}{% set c_href = get_taxonomy_url(kind="categories", term=c, lang=config.default_language) %}{% endif %} · <a href="{{ c_href | safe }}">{% if c == "reviews" %}{{ <icons.kind k="review" /> }}{% endif %}{{ <i18n.t text={c | replace(from="-", to=" ") | title} lang={lang} config={config} /> }}</a>{% endfor %}{% set lp = page %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
     {%- elif page.extra.headline %}
     <p class="pagehead__eyebrow">{{ page.title }}{% set lp = page %}{% set lhere = lang %}{% include "partials/lang_squares.html" %}</p>
     {%- endif %}
@@ -71,25 +69,25 @@
     {%- if (page.extra.cover or reviewcard or bookcover) and not page.extra.portrait %}
     {#- Optional cover (front matter: extra.cover, extra.cover_alt), a review's card, or the reviewed book's cover. A wide
         cover runs the full width under the deck, before the meta table; a book's cover stands beside the header. -#}
-    {%- if page.extra.cover %}{% set cover_path = page.extra.cover %}{% set cover_src = get_url(path=page.extra.cover, cachebust=true) %}{% set cover_alt = page.extra.cover_alt | default(value="") %}
-    {%- elif reviewcard %}{% set cover_path = reviewcard %}{% set cover_src = get_url(path=reviewcard, cachebust=true) %}{% set cover_alt = "" %}
-    {%- else %}{% set cover_path = bookcover %}{% set cover_src = get_url(path=bookcover, cachebust=true) %}{% set cover_alt = bookalt %}{% endif %}
+    {%- if page.extra.cover %}{% set cover_path = page.extra.cover %}{% set cover_src = get_url(path=page.extra.cover, cachebust=true, lang=config.default_language) %}{% set cover_alt = page.extra.cover_alt | default(value="") %}
+    {%- elif reviewcard %}{% set cover_path = reviewcard %}{% set cover_src = get_url(path=reviewcard, cachebust=true, lang=config.default_language) %}{% set cover_alt = "" %}
+    {%- else %}{% set cover_path = bookcover %}{% set cover_src = get_url(path=bookcover, cachebust=true, lang=config.default_language) %}{% set cover_alt = bookalt %}{% endif %}
     {%- if bookcover %}{% set cover_sizes = "14rem" %}{% else %}{% set cover_sizes = "(min-width: 43rem) 40rem, calc(100vw - 2.5rem)" %}{% endif %}
     {%- set graded = page.extra.cover_grade | default(value=config.extra.seijaku.cover_grade | default(value=true)) %}
     {#- A click opens the whole image in an overlay: the uncropped hero (extra.image) for an article, the
         cover itself for a book. -#}
-    {%- if page.extra.image and not bookcover %}{% set lb_src = get_url(path=page.extra.image) %}{% else %}{% set lb_src = cover_src %}{% endif %}
+    {%- if page.extra.image and not bookcover %}{% set lb_src = get_url(path=page.extra.image, lang=config.default_language) %}{% else %}{% set lb_src = cover_src %}{% endif %}
     {#- A review's rating sits in a notch at the cover's bottom-right corner (components/_notch.scss). -#}
     {%- if prating %}<div class="pagehead__rated notch-host{% if bookcover %} pagehead__rated--book{% elif reviewcard %} pagehead__rated--card{% endif %}">{% endif %}
     <figure class="pagehead__cover{% if graded %} pagehead__cover--graded{% endif %}{% if bookcover %} pagehead__cover--book{% elif reviewcard %} pagehead__cover--card{% endif %}{% if prating %} notched{% endif %}"{% if graded %} tabindex="0"{% endif %} data-lightbox="{{ lb_src | safe }}" data-lightbox-alt="{% if cover_alt %}{{ cover_alt }}{% else %}{{ page.title }}{% endif %}">
-      <img {{ img::attrs(path=cover_path, sizes=cover_sizes, config=config) }} alt="{{ cover_alt }}" decoding="async" fetchpriority="high">
+      <img {{ <img.attrs path={cover_path} sizes={cover_sizes} config={config} /> }} alt="{{ cover_alt }}" decoding="async" fetchpriority="high">
       {%- if graded %}
       {#- Tritone grade in the theme palette (green-black, sea teal, champagne, pearl); hover or focus fades back to the original. -#}
-      <img class="pagehead__cover-grade" {{ img::attrs(path=cover_path, sizes=cover_sizes, config=config) }} alt="" aria-hidden="true" decoding="async">
+      <img class="pagehead__cover-grade" {{ <img.attrs path={cover_path} sizes={cover_sizes} config={config} /> }} alt="" aria-hidden="true" decoding="async">
       {%- endif %}
       {%- if prating %}<span class="notch__line{% if graded %} notch__line--ring{% endif %}"></span>{% endif %}
     </figure>
-    {%- if prating %}{% set prlabel = i18n::t(text="Rating", lang=lang, config=config) %}<span class="notch__badge" role="img" aria-label="{{ prlabel }}: {{ prating }} / 10" title="{{ prlabel }}: {{ prating }} / 10">{{ prating }}</span></div>{% endif %}
+    {%- if prating %}{% set prlabel = <i18n.t text="Rating" lang={lang} config={config} /> %}<span class="notch__badge" role="img" aria-label="{{ prlabel }}: {{ prating }} / 10" title="{{ prlabel }}: {{ prating }} / 10">{{ prating }}</span></div>{% endif %}
     {%- endif %}
     {%- if page.date or page.updated or page.taxonomies.tags %}
     {% include "partials/meta_table.html" %}
@@ -98,7 +96,7 @@
   {%- endif %}
   {#- Contents list for long reads; front matter `extra.toc = true/false` overrides. -#}
   {%- if page.extra.toc is defined %}{% set show_toc = page.extra.toc and page.toc | length > 0 %}
-  {%- else %}{% set show_toc = page.toc | length >= 3 and page.reading_time and page.reading_time >= 8 %}{% endif %}
+  {%- else %}{% set show_toc = page.toc | length >= 3 and ((page.word_count or 0) / 200) | round(method="ceil") >= 8 %}{#- Minutes at 200 words a minute, as Zola read before 0.23, so the threshold does not move with its language-specific speeds. -#}{% endif %}
   <div class="post__body{% if show_toc %} post__body--toc{% endif %}">
     {% include "partials/toc.html" %}
     <div class="prose">
@@ -114,5 +112,5 @@
 {% endblock content %}
 {% block crumbs %}
 {%- if page.ancestors | length > 1 %}
-{%- set sec = get_section(path=page.ancestors | last) %} → <a href="{{ sec.permalink | safe }}">{{ sec.title }}</a>
+{%- set sec = get_section(path=page.ancestors | last, lang=page.lang) %} → <a href="{{ sec.permalink | safe }}">{{ sec.title }}</a>
 {%- endif %} → <span aria-current="page">{{ page.title }}</span>{% endblock crumbs %}

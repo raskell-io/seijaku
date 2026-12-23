@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% import "macros/i18n.html" as i18n %}{% import "macros/img.html" as img %}{% import "macros/icons.html" as icons %}
 {#- Search across the whole garden: articles, reviews, notes, talks, datasets, works from the reading log, projects,
     topics, and every external link the pages cite, with a filter per kind (static/seijaku-search.js).
     The index is inline below (partials/garden_data.html); the search dialog fetches it from this page.
@@ -17,34 +16,34 @@
 {#- Full-text search is built for the default language only (the writing is in it). -#}
 {%- set search_lang = config.default_language %}{% set search_index = "search_index." ~ search_lang ~ ".js" %}
 {%- set search_on = config.build_search_index %}{% if lang != config.default_language %}{% set search_on = true %}{% endif %}
-<div class="garden garden--page" data-garden data-limit="40"{% if search_on %} data-lib="{{ get_url(path="elasticlunr.min.js") | safe }}" data-index="{{ get_url(path=search_index) | safe }}"{% endif %}>
+<div class="garden garden--page" data-garden data-limit="40"{% if search_on %} data-lib="{{ get_url(path="elasticlunr.min.js") | safe }}" data-index="{{ get_url(path=search_index, lang=config.default_language) | safe }}"{% endif %}>
   <div class="garden__head">
   <form class="garden__bar" role="search" action="" method="get">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-    <input type="search" name="q" placeholder="{{ i18n::t(text="Search articles, books, projects, links…", lang=lang, config=config) }}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="{{ i18n::t(text="Search the site", lang=lang, config=config) }}" autofocus>
-    <button type="button" class="garden__clear" aria-label="{{ i18n::t(text="Clear search", lang=lang, config=config) }}" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+    <input type="search" name="q" placeholder="{{ <i18n.t text="Search articles, books, projects, links…" lang={lang} config={config} /> }}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="{{ <i18n.t text="Search the site" lang={lang} config={config} /> }}" autofocus>
+    <button type="button" class="garden__clear" aria-label="{{ <i18n.t text="Clear search" lang={lang} config={config} /> }}" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
   </form>
-  <div class="garden__chips" role="group" aria-label="{{ i18n::t(text="Show only", lang=lang, config=config) }}" hidden></div>
+  <div class="garden__chips" role="group" aria-label="{{ <i18n.t text="Show only" lang={lang} config={config} /> }}" hidden></div>
   </div>
   <div class="garden__topics" hidden></div>
   <p class="garden__status" role="status"></p>
   <ol class="garden__results"></ol>
-  <button type="button" class="garden__more" hidden>{{ i18n::t(text="Show more", lang=lang, config=config) }}</button>
+  <button type="button" class="garden__more" hidden>{{ <i18n.t text="Show more" lang={lang} config={config} /> }}</button>
   <noscript>
     {#- What a reader without JavaScript can browse instead: the main section, the reading log and the map when the
         site has them, and the topics. -#}
     {%- set main = config.extra.seijaku.main_section | default(value="articles") %}
-    {%- set u_main = i18n::url(path="@/" ~ main ~ "/_index.md", lang=lang, base=config.default_language) %}{% set u_tags = i18n::url(path="/tags/", lang=lang, base=config.default_language) %}
+    {%- set u_main = <i18n.url path={"@/" ~ main ~ "/_index.md"} lang={lang} base={config.default_language} /> %}{% set u_tags = <i18n.url path="/tags/" lang={lang} base={config.default_language} /> %}
     {%- set has_map = config.extra.seijaku.map | default(value="") %}
-    <p class="garden__noscript">{{ i18n::t(text="Search needs JavaScript. Everything it covers is also browsable:", lang=lang, config=config) }}
-      {%- set t_and = i18n::t(text="and", lang=lang, config=config) %}{% set t_articles = i18n::t(text="articles", lang=lang, config=config) %}{% set t_topics = i18n::t(text="topics", lang=lang, config=config) %}{% set t_reading = i18n::t(text="the reading log", lang=lang, config=config) %}{% set t_map = i18n::t(text="the map", lang=lang, config=config) %}
+    <p class="garden__noscript">{{ <i18n.t text="Search needs JavaScript. Everything it covers is also browsable:" lang={lang} config={config} /> }}
+      {%- set t_and = <i18n.t text="and" lang={lang} config={config} /> %}{% set t_articles = <i18n.t text="articles" lang={lang} config={config} /> %}{% set t_topics = <i18n.t text="topics" lang={lang} config={config} /> %}{% set t_reading = <i18n.t text="the reading log" lang={lang} config={config} /> %}{% set t_map = <i18n.t text="the map" lang={lang} config={config} /> %}
       {%- set l_main = '<a href="' ~ u_main ~ '">' ~ t_articles ~ '</a>' %}
       {%- set l_tags = '<a href="' ~ u_tags ~ '">' ~ t_topics ~ '</a>' %}
       {%- set items = [l_main] %}
-      {%- if config.extra.seijaku.reading %}{% set u_reading = i18n::url(path=config.extra.seijaku.reading, lang=lang, base=config.default_language) %}{% set items = items | concat(with='<a href="' ~ u_reading ~ '">' ~ t_reading ~ '</a>') %}{% endif %}
-      {%- set items = items | concat(with=l_tags) %}
-      {%- if has_map %}{% set u_map = i18n::url(path=config.extra.seijaku.map, lang=lang, base=config.default_language) %}{% set items = items | concat(with='<a href="' ~ u_map ~ '">' ~ t_map ~ '</a>') %}{% endif %}
-      {% if items | length == 2 %}{{ items | first | safe }} {{ t_and }} {{ items | last | safe }}{% else %}{{ items | slice(end=-1) | join(sep=", ") | safe }}, {{ t_and }} {{ items | last | safe }}{% endif %}.</p>
+      {%- if config.extra.seijaku.reading %}{% set u_reading = <i18n.url path={config.extra.seijaku.reading} lang={lang} base={config.default_language} /> %}{% set items = [...items, '<a href="' ~ u_reading ~ '">' ~ t_reading ~ '</a>'] %}{% endif %}
+      {%- set items = [...items, ...(l_tags if l_tags is array else [l_tags])] %}
+      {%- if has_map %}{% set u_map = <i18n.url path={config.extra.seijaku.map} lang={lang} base={config.default_language} /> %}{% set items = [...items, '<a href="' ~ u_map ~ '">' ~ t_map ~ '</a>'] %}{% endif %}
+      {% if items | length == 2 %}{{ items | first | safe }} {{ t_and }} {{ items | last | safe }}{% else %}{{ items[:-1] | join(sep=", ") | safe }}, {{ t_and }} {{ items | last | safe }}{% endif %}.</p>
   </noscript>
 </div>
 <script type="application/json" id="garden-data">{% set project_sections = page.extra.project_sections | default(value=[config.extra.seijaku.projects_section | default(value="projects")]) %}{% include "partials/garden_data.html" %}</script>

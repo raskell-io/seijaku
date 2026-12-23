@@ -1,7 +1,5 @@
-{%- import "macros/i18n.html" as i18n -%}{%- import "macros/img.html" as img -%}
-{%- import "macros/icons.html" as icons -%}
 {%- set plang = lang | default(value=config.default_language) %}
-{%- set day_fmt = i18n::t(text="%b %d", lang=plang, config=config) %}
+{%- set day_fmt = <i18n.t text="%b %d" lang={plang} config={config} /> %}
 {#- Dense dated rows. Set `group_years = true` before including to break the list by year, and `show_kinds = true`
     to label articles as well as notes, talks and reviews (lists that mix kinds: the home page, topic pages; a
     section with `extra.show_kinds = true`). Every row gets one label: a review is labelled a review, not also an article. -#}
@@ -18,7 +16,7 @@
   {#- A translation has no taxonomies of its own (translated languages carry none): its topics are the original's.
       Chinese has no spaces between words, so its reading time is counted in characters (about 450 a minute). -#}
   {%- set ptags = post.taxonomies.tags | default(value=[]) %}
-  {%- if post.lang != config.default_language %}{% set psrc = get_page(path=post.relative_path | replace(from="." ~ post.lang ~ ".md", to=".md")) %}{% set ptags = psrc.taxonomies.tags | default(value=[]) %}{% endif %}
+  {%- if post.lang != config.default_language %}{% set psrc = get_page(path=post.relative_path | replace(from="." ~ post.lang ~ ".md", to=".md"), lang=config.default_language) %}{% set ptags = psrc.taxonomies.tags | default(value=[]) %}{% endif %}
   {%- set prt = post.reading_time | default(value=0) %}
   {%- if post.lang == "zh" %}{% set pchars = post.content | striptags | length %}{% set prt = pchars / 450 %}{% set prt = prt | round(method="ceil") | int %}{% endif %}
   {%- set year = post.date | date(format="%Y") %}
@@ -31,7 +29,8 @@
       form (review, for pages with extra.review; plus article, note or talk when `form_kinds` is set, as on
       topic pages), length from the reading time, and series. Comma-separated:
       the HTML minifier drops attribute values that start with a space. -#}
-  {%- set rt = prt %}
+  {#- Length counts minutes at 200 words a minute, as Zola did before 0.23 gave each language its own speed. -#}
+  {%- set rt = ((post.word_count or 0) / 200) | round(method="ceil") | int %}{% if post.lang == "zh" %}{% set rt = prt %}{% endif %}
   {%- if rt < 10 %}{% set flen = "short" %}{% elif rt < 20 %}{% set flen = "medium" %}{% else %}{% set flen = "long" %}{% endif %}
   <li class="postlist__item" data-topic="{% set rtags = ptags %}{% include "partials/topic_rollup.html" %}" data-technology="
     {%- for tag in ptags %}{% if tagdata and tag in tagdata %}{% set t1 = tagdata[tag] %}
@@ -44,17 +43,17 @@
     <time class="postlist__date" datetime="{{ post.date }}">{% if grouped %}{{ post.date | date(format=day_fmt) }}{% else %}{{ post.date | date(format="%Y-%m-%d") }}{% endif %}</time>
     <div class="postlist__main">
       {%- set isnote = post.components | first == "notes" %}
-      <h3 class="postlist__title">{% if isnote %}<span class="postlist__kind">{{ icons::kind(k="note") }}{{ i18n::t(text="note", lang=plang, config=config) }}</span>{% elif post.components | first == "talks" %}<span class="postlist__kind">{{ icons::kind(k="talk") }}{{ i18n::t(text="talk", lang=plang, config=config) }}</span>{% elif show_kinds | default(value=false) and not post.extra.review %}<span class="postlist__kind">{{ icons::kind(k="article") }}{{ i18n::t(text="article", lang=plang, config=config) }}</span>{% endif %}{% if post.extra.review %}<span class="postlist__kind">{{ icons::kind(k="review") }}{{ i18n::t(text="review", lang=plang, config=config) }}</span>{% endif %}<a href="{{ post.permalink | safe }}">{{ post.title }}</a>{% set lp = post %}{% set lhere = plang %}{% include "partials/lang_squares.html" %}</h3>
+      <h3 class="postlist__title">{% if isnote %}<span class="postlist__kind">{{ <icons.kind k="note" /> }}{{ <i18n.t text="note" lang={plang} config={config} /> }}</span>{% elif post.components | first == "talks" %}<span class="postlist__kind">{{ <icons.kind k="talk" /> }}{{ <i18n.t text="talk" lang={plang} config={config} /> }}</span>{% elif show_kinds | default(value=false) and not post.extra.review %}<span class="postlist__kind">{{ <icons.kind k="article" /> }}{{ <i18n.t text="article" lang={plang} config={config} /> }}</span>{% endif %}{% if post.extra.review %}<span class="postlist__kind">{{ <icons.kind k="review" /> }}{{ <i18n.t text="review" lang={plang} config={config} /> }}</span>{% endif %}<a href="{{ post.permalink | safe }}">{{ post.title }}</a>{% set lp = post %}{% set lhere = plang %}{% include "partials/lang_squares.html" %}</h3>
       {%- if post.description %}<p class="postlist__desc">{{ post.description }}</p>{%- endif %}
       {#- At most `postlist_max_tags` topics per row (config.extra.seijaku, default 4); the page lists them all.
           A row whose reading time sits behind the contents toggle shows it here instead, so it is visible without
           opening the row. -#}
-      {%- set shown_tags = ptags | slice(end=config.extra.seijaku.postlist_max_tags | default(value=4)) %}
+      {%- set shown_tags = ptags[:config.extra.seijaku.postlist_max_tags | default(value=4)] %}
       {%- set phero0 = post.extra.cover | default(value=post.extra.image | default(value="")) %}{% if pcovers %}{% set phero0 = "" %}{% endif %}
       {%- set peek0 = post.components | first == "articles" and (post.toc | length > 0 or phero0) %}
       {%- set inline_time = prt and not isnote and peek0 %}
       {%- if shown_tags | length > 0 or inline_time %}
-      <p class="postlist__tags">{% if inline_time %}<span class="postlist__rt">{{ prt }} {{ i18n::t(text="min read", lang=plang, config=config) }}</span>{% endif %}{% for tag in shown_tags %}<a href="{{ i18n::topic_url(slug=tag, lang=plang, base=config.default_language, used=true) | safe }}">{% if tagdata and tag in tagdata %}{% set tname = tagdata[tag].name %}{% else %}{% set tname = tag %}{% endif %}{{ i18n::topic(slug=tag, field="name", fallback=tname, lang=plang, base=config.default_language) }}</a>{% endfor %}</p>
+      <p class="postlist__tags">{% if inline_time %}<span class="postlist__rt">{{ prt }} {{ <i18n.t text="min read" lang={plang} config={config} /> }}</span>{% endif %}{% for tag in shown_tags %}<a href="{{ <i18n.topic_url slug={tag} lang={plang} base={config.default_language} used={true} /> | safe }}">{% if tagdata and tag in tagdata %}{% set tname = tagdata[tag].name %}{% else %}{% set tname = tag %}{% endif %}{{ <i18n.topic slug={tag} field="name" fallback={tname} lang={plang} base={config.default_language} /> }}</a>{% endfor %}</p>
       {%- endif %}
     </div>
     {%- if pcovers %}
@@ -62,23 +61,23 @@
     {#- A review without a hero uses its review card (extra.og_image) as an AVIF beside the PNG, when there is one. -#}
     {%- if not pthumb and post.extra.review and post.extra.og_image %}{% set ravif = post.extra.og_image | replace(from=".png", to=".avif") %}{% set rmeta = get_image_metadata(path=ravif, allow_missing=true) %}{% if rmeta %}{% set_global pthumb = ravif %}{% endif %}{% endif %}
     {%- if not pthumb and post.extra.review and rlog %}{% for w in rlog.works %}{% if w.id == post.extra.review and w.cover %}{% set_global pthumb = w.cover %}{% set_global pbook = true %}{% endif %}{% endfor %}{% endif %}
-    {%- if pthumb %}<a class="postlist__thumb{% if pbook %} postlist__thumb--book{% endif %}" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true"><img {{ img::attrs(path=pthumb, sizes="12.5rem", config=config) }} alt="" loading="lazy" decoding="async"><img class="postlist__grade" {{ img::attrs(path=pthumb, sizes="12.5rem", config=config) }} alt="" loading="lazy" decoding="async"></a>{% endif %}
+    {%- if pthumb %}<a class="postlist__thumb{% if pbook %} postlist__thumb--book{% endif %}" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true"><img {{ <img.attrs path={pthumb} sizes="12.5rem" config={config} /> }} alt="" loading="lazy" decoding="async"><img class="postlist__grade" {{ <img.attrs path={pthumb} sizes="12.5rem" config={config} /> }} alt="" loading="lazy" decoding="async"></a>{% endif %}
     {%- endif %}
     {#- An article opens to show its reading time, its cover (extra.cover, else the hero extra.image) and its chapters,
         each linking to its heading; the toggle takes the reading time's place in the margin. The image loads only
         when the row is opened. -#}
     {%- set phero = post.extra.cover | default(value=post.extra.image | default(value="")) %}{% if pcovers %}{% set phero = "" %}{% endif %}
     {%- set peek = post.components | first == "articles" and (post.toc | length > 0 or phero) %}
-    {%- if prt and not isnote and not peek %}<span class="postlist__time">{{ prt }} {{ i18n::t(text="min", lang=plang, config=config) }}</span>{%- endif %}
+    {%- if prt and not isnote and not peek %}<span class="postlist__time">{{ prt }} {{ <i18n.t text="min" lang={plang} config={config} /> }}</span>{%- endif %}
     {%- if peek %}
     <details class="postlist__more">
-      <summary aria-label="{{ i18n::t(text="Contents", lang=plang, config=config) }}: {{ post.title }}"><span class="postlist__toggle" aria-hidden="true"></span></summary>
+      <summary aria-label="{{ <i18n.t text="Contents" lang={plang} config={config} /> }}: {{ post.title }}"><span class="postlist__toggle" aria-hidden="true"></span></summary>
       <div class="postlist__peek">
-        {%- if prt %}<p class="postlist__peek-time">{{ prt }} {{ i18n::t(text="min read", lang=plang, config=config) }}{% if post.toc | length > 0 %}{% set nch = post.toc | length %}{% set chl = i18n::t(text="{n} chapters", lang=plang, config=config) %} · {{ chl | replace(from="{n}", to=nch ~ "") }}{% endif %}</p>{% endif %}
-        {%- if phero %}<a class="postlist__hero" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true"><img {{ img::attrs(path=phero, sizes="(min-width: 48rem) 40rem, calc(100vw - 2.5rem)", config=config) }} alt="" loading="lazy" decoding="async"><img class="postlist__grade" {{ img::attrs(path=phero, sizes="(min-width: 48rem) 40rem, calc(100vw - 2.5rem)", config=config) }} alt="" loading="lazy" decoding="async"></a>{% endif %}
+        {%- if prt %}<p class="postlist__peek-time">{{ prt }} {{ <i18n.t text="min read" lang={plang} config={config} /> }}{% if post.toc | length > 0 %}{% set nch = post.toc | length %}{% set chl = <i18n.t text={"{n} chapters"} lang={plang} config={config} /> %} · {{ chl | replace(from="{n}", to=nch ~ "") }}{% endif %}</p>{% endif %}
+        {%- if phero %}<a class="postlist__hero" href="{{ post.permalink | safe }}" tabindex="-1" aria-hidden="true"><img {{ <img.attrs path={phero} sizes="(min-width: 48rem) 40rem, calc(100vw - 2.5rem)" config={config} /> }} alt="" loading="lazy" decoding="async"><img class="postlist__grade" {{ <img.attrs path={phero} sizes="(min-width: 48rem) 40rem, calc(100vw - 2.5rem)" config={config} /> }} alt="" loading="lazy" decoding="async"></a>{% endif %}
         {%- if post.toc | length > 0 %}
-        <nav class="postlist__toc" aria-label="{{ i18n::t(text="Contents", lang=plang, config=config) }}: {{ post.title }}">
-          <p class="postlist__toc-label">{{ i18n::t(text="Contents", lang=plang, config=config) }}</p>
+        <nav class="postlist__toc" aria-label="{{ <i18n.t text="Contents" lang={plang} config={config} /> }}: {{ post.title }}">
+          <p class="postlist__toc-label">{{ <i18n.t text="Contents" lang={plang} config={config} /> }}</p>
           <ol>{% for h in post.toc %}<li><a href="{{ h.permalink | safe }}">{{ h.title }}</a></li>{% endfor %}</ol>
         </nav>
         {%- endif %}

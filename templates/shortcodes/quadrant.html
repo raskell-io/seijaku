@@ -1,13 +1,14 @@
-{%- import "macros/i18n.html" as i18n -%}
-{#- A chart on two axes: {{ quadrant(data="static/data/rumours-viral-vs-checkable.json") }}
+{#- A chart on two axes: {{ <quadrant data="static/data/rumours-viral-vs-checkable.json" /> }}
     Points placed on two crossing axes, plain HTML and CSS, and under them the same points as a table. Everything
     comes from the data file: `title`, `subtitle` (optional), `x` and `y` = { label, low, high, ticks (optional, a
     list of words spread evenly from low to high) }, and `points`, a list of { label, x, y (both from -1 to 1, the
     middle is 0), url (optional), note (optional), image (optional, a small square picture under static/) }.
     Each point links to its row in the table (#<chart>-<label>); the table names the nearest tick on each axis,
     or the value when an axis has no ticks. A site can draw the same file as a picture for a post. -#}
+{% component quadrant(data, @config, @lang="") -%}
 {%- set d = load_data(path=data) -%}
-{%- set lang = lang | default(value=config.default_language) -%}
+{%- set lang = lang or config.default_language %}
+
 {%- set cid = data | split(pat="/") | last | replace(from=".json", to="") -%}
 {%- set xt = d.x.ticks | default(value=[]) %}{% set yt = d.y.ticks | default(value=[]) -%}
 <figure class="quadrant not-prose" id="{{ cid }}">
@@ -28,7 +29,7 @@
       {%- endif %}{% endfor %}{% endif %}
       {%- for p in d.points %}{% set pslug = p.label | slugify %}
       <a class="qd-point{% if p.x > 0.45 %} is-flipped{% endif %}{% if p.image %} has-image{% endif %}" href="#{{ cid }}-{{ pslug }}" style="left: {{ ((p.x + 1) * 50) | round(precision=2) }}%; bottom: {{ ((p.y + 1) * 50) | round(precision=2) }}%">
-        {%- if p.image %}<img src="{{ get_url(path=p.image, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async">{% else %}<span class="qd-dot" aria-hidden="true"></span>{% endif -%}
+        {%- if p.image %}<img src="{{ get_url(path=p.image, cachebust=true, lang=config.default_language) | safe }}" alt="" loading="lazy" decoding="async">{% else %}<span class="qd-dot" aria-hidden="true"></span>{% endif -%}
         <span class="qd-label">{{ p.label }}</span>
       </a>
       {%- endfor %}
@@ -41,7 +42,7 @@
 </figure>
 {%- set_global has_note = false %}{% for p in d.points %}{% if p.note %}{% set_global has_note = true %}{% endif %}{% endfor %}
 <table class="qd-table">
-  <thead><tr><th>{{ i18n::t(text="Point", lang=lang, config=config) }}</th><th>{{ d.x.label }}</th><th>{{ d.y.label }}</th>{% if has_note %}<th>{{ i18n::t(text="Comment", lang=lang, config=config) }}</th>{% endif %}</tr></thead>
+  <thead><tr><th>{{ <i18n.t text="Point" lang={lang} config={config} /> }}</th><th>{{ d.x.label }}</th><th>{{ d.y.label }}</th>{% if has_note %}<th>{{ <i18n.t text="Comment" lang={lang} config={config} /> }}</th>{% endif %}</tr></thead>
   <tbody>
     {%- for p in d.points %}
     <tr id="{{ cid }}-{{ p.label | slugify }}"><td>{% if p.url %}<a href="{{ p.url | safe }}">{{ p.label }}</a>{% else %}{{ p.label }}{% endif %}</td>
@@ -51,3 +52,4 @@
     {%- endfor %}
   </tbody>
 </table>
+{%- endcomponent quadrant %}
