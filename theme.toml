@@ -1,5 +1,5 @@
 name = "seijaku"
-description = "A quiet theme for personal sites that grow into digital gardens: oversized type, a knowledge map, one search over everything, a reading log, a gallery, datasets, and translations. No third-party requests."
+description = "A quiet theme for personal sites that grow into digital gardens: oversized type, a knowledge map, one search over everything, a reading log, a gallery, datasets, and translations. Readable by machines and humans alike. No third-party requests."
 tags = ["blog", "digital-garden", "personal", "portfolio", "minimal", "dark-mode", "search", "multilingual"]
 license = "MIT"
 homepage = "https://github.com/raskell-io/seijaku"
