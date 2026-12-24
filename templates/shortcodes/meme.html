@@ -8,7 +8,7 @@
 {%- set meta = get_image_metadata(path="static/" ~ src, allow_missing=true) %}
 <figure class="meme{% if wide %} meme--wide{% endif %}">
 <div class="meme__print">
-<img src="{{ get_url(path=src, lang=config.default_language) | safe }}" alt="{{ alt }}"{% if meta %} width="{{ meta.width }}" height="{{ meta.height }}"{% endif %} loading="lazy" decoding="async">
+<img src="{{ get_url(path=src, cachebust=true, lang=config.default_language) | safe }}" alt="{{ alt }}"{% if meta %} width="{{ meta.width }}" height="{{ meta.height }}"{% endif %} loading="lazy" decoding="async">
 {%- if text %}
 <p class="meme__green">{% for line in text | split(pat="|") %}<span>&gt;{{ line | trim }}</span>{% endfor %}</p>
 {%- endif %}
