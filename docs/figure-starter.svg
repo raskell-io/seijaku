@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 150" role="img" aria-labelledby="figure-starter-t figure-starter-d">
+<title id="figure-starter-t">A starter drawing</title>
+<desc id="figure-starter-d">Two boxes joined by an arrow. The second one is highlighted.</desc>
+<style>
+svg:root { --ink: #111; --muted: #626260; --line: #ccc; --main: #0a7b84; --mark: #a35c00; background: #f6f5f2; font: 14px system-ui, sans-serif; }
+svg:root .f-title { font-weight: 600; } svg:root .f-note { fill: var(--muted); } svg:root .f-mark-text { fill: var(--mark); }
+svg:root :is(.f-line, .f-quiet, .f-main-line, .f-mark-line, .f-ink-line) { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+svg:root .f-quiet { stroke: var(--line); } svg:root .f-main-line { stroke: var(--main); } svg:root .f-mark-line { stroke: var(--mark); } svg:root .f-ink-line { stroke: var(--ink); }
+svg:root .f-dim { fill: var(--muted); opacity: .55; } svg:root .f-main { fill: var(--main); } svg:root .f-mark { fill: var(--mark); }
+svg:root .f-main-tint { fill: var(--main); opacity: .14; } svg:root .f-mark-tint { fill: var(--mark); opacity: .1; }
+</style>
+<text class="f-title" x="90" y="14" text-anchor="middle">Before</text>
+<text class="f-title" x="330" y="14" text-anchor="middle">After</text>
+<rect class="f-line" x="10" y="30" width="160" height="80" rx="6"/>
+<circle class="f-main" cx="90" cy="70" r="10"/>
+<path class="f-line" d="M182 70H236M229 66L236 70L229 74"/>
+<rect class="f-mark-tint" x="250" y="30" width="160" height="80" rx="6"/>
+<rect class="f-mark-line" x="250" y="30" width="160" height="80" rx="6"/>
+<text class="f-mark-text" x="330" y="75" text-anchor="middle">look here</text>
+<text class="f-note" x="90" y="138" text-anchor="middle">a quiet label</text>
+</svg>

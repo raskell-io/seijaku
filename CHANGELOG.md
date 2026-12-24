@@ -20,6 +20,8 @@ history has the detail.
 - The footer line reads "No third-party requests" in place of "No JavaScript", which was no longer true.
 - **Charts from a data file:** the `tier_list` and `quadrant` shortcodes draw a tier list and a chart on two axes
   in HTML and CSS, each with the same entries in a table under it (`docs/shortcodes.md`).
+- **Drawn figures:** the `figure` shortcode sets a diagram or chart from an SVG file into the page. The file names
+  roles and the stylesheet gives them their colours, in light and dark (`docs/shortcodes.md`).
 
 ## December 2026
 

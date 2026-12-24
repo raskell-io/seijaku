@@ -11,6 +11,7 @@ Zola now reads every page as a template, so a page that shows Tera syntax as tex
 - [Quotation](#quotation)
 - [Post on X](#post-on-x)
 - [Diagram](#diagram)
+- [Figure](#figure)
 - [Card](#card)
 - [Panel](#panel)
 - [Tiles](#tiles)
@@ -76,6 +77,40 @@ from one row to the next.
 
 Use box-drawing characters (`─ │ ┌ ┐ └ ┘ ├ ┤ ┬ ┴ ┼`) and arrows (`▼ ▲ ▶ ◀ →`) rather than `+`, `-`, and `|`:
 they meet without gaps. A fenced code block without a language gets the same font.
+
+## Figure
+
+A drawn diagram or chart from an SVG file, in the page's own ink, paper, and font, in light and dark.
+
+```markdown
+{{ <figure src="static/figures/sensor-drift.svg" caption="Why yesterday helps." /> }}
+```
+
+| Parameter | What it does |
+|---|---|
+| `src` | The SVG file, as a path from the site's root. It is set into the page, not linked. |
+| `caption` | One line under the drawing, Markdown allowed. Captioned figures are numbered. |
+
+The file names roles and holds no colours, so one change in `sass/components/_figures.scss` reaches every drawing:
+
+| Class | For |
+|---|---|
+| `f-title`, `f-note`, `f-mark-text` | Text: a heading, a quiet label, the highlighted label. Text without a class is ink. |
+| `f-line`, `f-quiet` | Lines: boxes, axes, and arrows; grid lines and rules |
+| `f-main`, `f-main-line`, `f-main-tint` | The subject: filled, as a line, as a pale area |
+| `f-ink`, `f-ink-line` | A second thing beside the subject |
+| `f-mark`, `f-mark-line`, `f-mark-tint` | The one thing to notice |
+| `f-dim` | Something present and unimportant |
+| `f-bold` | Added to a line, makes it heavier |
+
+- `viewBox="0 0 420 <height>"`. A drawing is never wider than 32rem, so its labels stay near the size of the text on a
+  desktop and readable on a phone. Do not set a font size.
+- A `<title>` and a `<desc>` that says in words what the drawing shows, both named in `aria-labelledby`. Start their
+  ids with the file's name, because several drawings can share a page.
+- Tell things apart by shape, position, or a label as well as by colour.
+- Start from [figure-starter.svg](figure-starter.svg). Its `<style>` applies only when the file is opened on its own.
+
+A photo or a rendering brings its own background: use a [photo with a caption](#photos-with-a-caption).
 
 ## Card
 
