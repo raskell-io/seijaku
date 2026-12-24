@@ -284,6 +284,21 @@ are numbered ("Fig. 1", "Fig. 2") and open in the image overlay.
 
 Give a photo taller than wide `class="tall"`, so it keeps to a narrower column instead of standing a screen high.
 
+## Meme
+
+```
+{{ <meme src="name.avif" alt="The picture, and every word on it" text="first line|second line" credit="Where it is from" url="https://..." /> }}
+```
+
+A print taped to the page, a little crooked until it is hovered, always in its own colours: photos and figures are
+toned and numbered, a meme is neither. `src` is a path under `static/`. `text` is the caption in greentext, its lines
+separated by `|`; leave out the `>`, the component adds it. It is optional, and most memes need none. `credit` says whose picture it is, and links to `url` when
+there is one. `wide={true}` gives a landscape meme more room. Only `src` and `alt` are needed. The joke is never explained,
+in the caption or in the prose around it.
+
+Leave the picture as it was found: a screenshot with its black bars and its JPEG noise is part of the meme. Do not crop,
+sharpen, or redraw it.
+
 ## Your own shortcodes
 
 A file in your site's `templates/shortcodes/` adds a shortcode or replaces one of the theme's with the same name.

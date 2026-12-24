@@ -1,0 +1,20 @@
+{#- A meme: a print taped to the page, always in its own colours, with a caption in greentext:
+    {{ <meme src="name.avif" alt="What it shows, with its words" text="first line|second line" credit="Where it is from" url="https://..." /> }}
+    src: a path under static/. alt: the picture and every word on it, for readers who cannot see it. text: the
+    greentext, lines separated by "|", without the ">" (optional). credit: whose picture it is, in Markdown (optional).
+    url: where it was found; the credit links there (optional). wide = true gives a landscape meme the whole column.
+    It is not numbered as a figure. Never explain the joke. -#}
+{% component meme(src, alt="", text="", credit="", url="", wide=false, @config) -%}
+{%- set meta = get_image_metadata(path="static/" ~ src, allow_missing=true) %}
+<figure class="meme{% if wide %} meme--wide{% endif %}">
+<div class="meme__print">
+<img src="{{ get_url(path=src, lang=config.default_language) | safe }}" alt="{{ alt }}"{% if meta %} width="{{ meta.width }}" height="{{ meta.height }}"{% endif %} loading="lazy" decoding="async">
+{%- if text %}
+<p class="meme__green">{% for line in text | split(pat="|") %}<span>&gt;{{ line | trim }}</span>{% endfor %}</p>
+{%- endif %}
+</div>
+{%- if credit %}
+<figcaption>{% if url %}<a href="{{ url }}">{{ credit | markdown(inline=true) | safe }}</a>{% else %}{{ credit | markdown(inline=true) | safe }}{% endif %}</figcaption>
+{%- endif %}
+</figure>
+{%- endcomponent meme %}

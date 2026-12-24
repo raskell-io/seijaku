@@ -1,0 +1,16 @@
+// A meme (templates/shortcodes/meme.html): a white print taped to the page, a little crooked until the reader reaches
+// for it. It keeps its own colours and stays a white print in dark mode; the greentext is part of the print.
+.prose figure.meme { --meme-tilt: -1.3deg; max-width: 26rem; margin: 3em auto 2.6em; counter-increment: none; }
+.prose figure.meme:nth-of-type(even) { --meme-tilt: 1.1deg; }
+.prose figure.meme--wide { max-width: 38rem; }
+.meme__print { position: relative; padding: 0.7rem 0.7rem 0.75rem; background: #fff; color: #000; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(0, 0, 0, 0.16); transform: rotate(var(--meme-tilt)); transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.meme:hover .meme__print { transform: none; }
+// The strip of tape, over the upper edge.
+.meme__print::before { content: ""; position: absolute; z-index: 1; top: -0.8rem; left: 50%; width: 6.5rem; height: 1.6rem; margin-left: -3.25rem; background: rgba(239, 181, 98, 0.72); transform: rotate(1.6deg); clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0); }
+.prose .meme__print img { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; box-shadow: none; filter: none; }
+.prose .meme__green { margin: 0.7rem 0.15rem 0; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.5; color: #4c6b12; }
+.meme__green span { display: block; padding-inline-start: 1ch; text-indent: -1ch; }
+.prose .meme figcaption { margin-top: 1rem; text-align: center; font-size: 0.85rem; }
+.prose .meme figcaption::before { content: none; }
+@media (prefers-reduced-motion: reduce) { .meme__print { transition: none; } }
+@media print { .meme__print { transform: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); } }
