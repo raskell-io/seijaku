@@ -50,3 +50,12 @@ html.has-lightbox { overflow: hidden; }
   opacity: 0.85; transition: opacity 0.15s, background-color 0.15s, border-color 0.15s;
 }
 .figure__expand:hover, .figure__expand:focus-visible { opacity: 1; background: rgba(20, 24, 23, 0.8); border-color: rgba(255, 255, 255, 0.6); outline: none; }
+
+// With data-lightbox-detail: the image above, its details in a strip below it.
+.lightbox--detail[open] { display: flex; flex-direction: column; justify-content: center; }
+.lightbox--detail .lightbox__stage { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; padding-bottom: 1.25rem; }
+.lightbox--detail .lightbox__stage img { max-height: calc(100dvh - 18rem); }
+.lightbox--detail.is-zoomed .lightbox__stage { flex: 1; }
+.lightbox--detail.is-zoomed .lightbox__stage img { max-height: none; }
+.lightbox__detail { flex: none; width: min(100% - 3rem, 44rem); max-height: 45svh; margin: 0 auto; padding: 0.25rem 0 max(1.75rem, env(safe-area-inset-bottom)); overflow-y: auto; color: #f5f3ee; }
+.lightbox__detail[hidden] { display: none; }

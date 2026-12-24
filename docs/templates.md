@@ -18,6 +18,7 @@ Configuration keys are in [configuration.md](configuration.md); every `extra` ke
 - [search.html](#searchhtml)
 - [reading.html](#readinghtml)
 - [gallery.html](#galleryhtml)
+- [memes.html](#memeshtml)
 - [datasets.html and dataset.html](#datasetshtml-and-datasethtml)
 - [projects.html](#projectshtml)
 - [venture.html](#venturehtml)
@@ -131,18 +132,31 @@ time, the cover, and links to its chapters.
 | `kind` | Garden, blog, website: the `kind` of a peer or bookmark. |
 | `relation` | The XFN relation of a peer: friend, colleague, acquaintance, met in person. |
 
-Other templates include the same partial, with variables set before the include: `facet_list`, `facet_items` (the CSS
-selector of the items, each carrying `data-<facet>`; default `.postlist__item`), `facet_search = true` (a find box
-over the items' text, kept as `?find=`), `facet_min` (the fewest items for which the bar shows), and `facet_more`
-(chips a row shows before a "more" toggle; 14 on sections, or their `extra.facets_more`), `facet_search` with `facet_hint` (a find
-field and its placeholder; sections switch it on with `extra.facets_find`, the reading page and the topics index always have it). The peers and bookmarks pages use all of them: topic, kind, and relation
-on peers, a find box, at least six entries (`extra.facets_min`), and eight chips a row; `extra.facets` overrides the
-facets. Their toolbar sorts newest first or A to Z (`?sort=name`) and opens a random site among those shown.
+The bar holds a find field (`extra.facets_find = true`), a Filter button that opens the rows, and the order (newest or
+oldest first). Under it stand the six most used choices of one facet (`extra.facets_quick`, by default the first in
+`facets`), and what is chosen, each a click away from being taken back.
 
-One choice per facet, all combined. Counts show what each choice would leave; chips nothing uses are dropped. The
-choice is kept in the URL (`?topic=agents&length=long`), and without JavaScript the bar stays hidden and the list
-is complete. On phones each row scrolls sideways, and three rows or more fold behind a Filter button that counts the
-choices made. The script dispatches `facets:update` on `document` after every change.
+Every list uses this one bar (`partials/facets.html`): sections, topic pages, the topics index, the reading log, peers and
+bookmarks, the gallery, and the memes. A template sets variables before the include:
+
+| Variable | Effect |
+|---|---|
+| `facet_list` | The rows, from the table above. |
+| `facet_html` | More rows as markup, in a `{% set facet_html %}` block, for a page with facets of its own (`gallery.html` and `memes.html` do this). |
+| `facet_items` | The CSS selector of the items, each carrying `data-<facet>`, and `data-search` for words beyond its text. Default `.postlist__item`. |
+| `facet_search`, `facet_hint` | The find field and its placeholder. All words must match; case and accents do not matter. |
+| `facet_sort` | The orders on offer, from `"new"`, `"old"`, `"shuffle"`. |
+| `facet_quick`, `facet_quick_n` | The facet whose most used choices stand under the bar, and how many (6). |
+| `facet_min` | The fewest items for which the bar shows: 5 on topic pages, 6 on peers and bookmarks (`extra.facets_min`) and the gallery. |
+| `facet_more` | How many chips a row shows before the rest fold behind "n more": 14 on sections (`extra.facets_more`), 8 on peers. |
+
+Peers and bookmarks have topic, kind, and (peers) relation; `extra.facets` overrides them. Their toolbar sorts newest first
+or A to Z (`?sort=name`) and opens a random site among those shown.
+
+One choice per facet, all combined. Counts show what each choice would leave; chips nothing uses are dropped. Everything is
+kept in the URL (`?topic=agents&length=long&find=rust&sort=old`), and without JavaScript the bar stays hidden and the list is
+complete. The script dispatches `facets:update` on `document` after every change (`{ active, shown }`), and listens for
+`facets:set` (`{ facet: value }`), with which a page chooses for the reader.
 
 ## page.html
 
@@ -290,6 +304,27 @@ translated page can name them in its language.
 
 Set `gallery = "@/gallery.md"` and topic pages show a strip of their photos (`partials/photo_strip.html`), the map
 draws photo nodes, and search lists photos.
+
+## memes.html
+
+`template = "memes.html"` hangs every meme in `memes_data` on one wall, newest first, as plain pictures in the theme's
+tritone, which lifts on hover. A click opens the picture in its own colours, with its details under it: who made it, the page
+it hangs on, where it is from, and its topics, each a filter. The filter bar is the shared one
+([facets](#sectionhtml)). Set `memes = "@/memes.md"` and the memes are in search too.
+
+```toml
+[[memes]]
+id = "context-is-the-product"             # the anchor on the page
+file = "covers/context-is-the-product.avif"   # path under static/
+page = "articles/context-is-the-product"  # the page it hangs on, as a content path
+by = "raskell"                            # raskell (made or edited here) or found
+hero = true                               # the picture at the top of its article; optional
+date = "2026-06-01"
+kind = "film"                             # film, tv, game, painting, web; optional
+from = "The Matrix"                       # optional
+with = ["pixel crab"]                     # optional
+alt = "The picture and every word on it."
+```
 
 ## datasets.html and dataset.html
 
@@ -509,7 +544,8 @@ template that includes a partial using it.
 Any element with `data-lightbox="<image url>"` (and `data-lightbox-alt`) opens the image in an overlay
 (`static/seijaku-lightbox.js`): article covers (showing `extra.image`), review and reading-log covers, and gallery
 photos. It zooms with a button or a double-click, pans by dragging, and closes with Escape, the close button, or a
-click outside.
+click outside. `data-lightbox-detail="<id>"` shows
+the content of that element under the image, as the meme wall does.
 
 ### Partials a site may reuse
 

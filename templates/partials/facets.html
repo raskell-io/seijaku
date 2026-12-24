@@ -1,29 +1,48 @@
-{#- Facet filters above a post list: section extra.facets = ["topic", "technology", "form", "length", "series"],
-    or `facet_list` set before including (the reading page, topic pages). topic: the domains in the tag vocabulary,
-    each post's tags rolled up through `broader`; technology: the technology tags; form: reviews among posts,
-    articles, notes and talks on topic pages (post_list with `form_kinds`), and books, papers, and the like on
-    the reading page; length: reading time; series: the series taxonomy; kind: garden, blog, or website, and
-    relation: the XFN relation (friend, colleague, acquaintance, met), both on the peers and bookmarks pages.
-    Set before including, all optional: `facet_items`, the CSS selector of the items (default ".postlist__item"),
-    each carrying data-<facet> with comma- or space-separated values; `facet_search = true` for a find box that
-    matches the items' text, with `facet_hint` as its placeholder; `facet_min`, the fewest items for which the bar is worth showing (default 0); `facet_more`, how many chips a
-    row shows before folding the rest behind a "more" toggle (default 0, all; a pressed chip always shows). The
-    chips are filled in and counted by the script below; without it the bar stays hidden and the list is complete. -#}
+{#- The filter bar above a list: a search field, a button that opens the filter rows, the order, a line with the most used
+    choices, and under it what is chosen. One bar for every list: sections (extra.facets), topic pages, the topics
+    index, the reading log, peers and bookmarks, the gallery, the memes. Set before including, all optional:
+    `facet_list`: the rows, in order (default section.extra.facets). topic: the domains in the tag vocabulary, each
+      post's tags rolled up through `broader`; technology: the technology tags; form: reviews, notes, books, and the like;
+      length: reading time; series: the series taxonomy; kind and relation: the peers and bookmarks pages.
+    `facet_html`: more rows as markup (a set block), for a page with facets of its own; the class names are those below.
+    `facet_items`: the CSS selector of the items (default ".postlist__item"), each carrying data-<facet> with comma- or
+      space-separated values, and data-search for words that the find field should match beyond its text.
+    `facet_search = true` for the find field, `facet_hint` its placeholder.
+    `facet_sort`: the orders on offer, from "new", "old", "shuffle"; the list is written newest first.
+    `facet_quick`: a facet whose most used choices also stand under the bar, `facet_quick_n` of them (default 6).
+    `facet_min`: the fewest items for which the bar is worth showing (default 0).
+    `facet_more`: how many chips a row shows before folding the rest behind "n more" (default 0, all).
+    The chips are counted by the script below; without it the bar stays hidden and the list is complete. -#}
 {%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
 {%- if facet_list is not defined %}{% set facet_list = section.extra.facets %}{% endif %}
+{%- if facet_html is not defined %}{% set facet_html = "" %}{% endif %}
 {%- if facet_items is not defined %}{% set facet_items = ".postlist__item" %}{% endif %}
 {%- if facet_hint is not defined %}{% set facet_hint = "Name, topic, or address" %}{% endif %}
+{%- if facet_sort is not defined %}{% set facet_sort = [] %}{% endif %}
+{%- if facet_quick is not defined %}{% set facet_quick = "" %}{% endif %}
+{%- if facet_quick_n is not defined %}{% set facet_quick_n = 6 %}{% endif %}
 {%- if facet_min is not defined %}{% set facet_min = 0 %}{% endif %}
 {%- if facet_more is not defined %}{% set facet_more = 0 %}{% endif %}
-<div class="facets" data-items="{{ facet_items }}" data-min="{{ facet_min }}" data-more="{{ facet_more }}" data-more-label="{{ <i18n.t text={"{n} more"} lang={lang} config={config} /> }}" data-less-label="{{ <i18n.t text="Fewer" lang={lang} config={config} /> }}" hidden>
-  {%- if facet_search is defined and facet_search %}
-  <div class="facets__row">
-    <label class="facets__label" for="facets-find">{{ <i18n.t text="Find" lang={lang} config={config} /> }}</label>
-    <input class="facets__find" id="facets-find" type="search" autocomplete="off" spellcheck="false" placeholder="{{ <i18n.t text={facet_hint} lang={lang} config={config} /> }}">
+<div class="filterbar" role="search" data-items="{{ facet_items }}" data-min="{{ facet_min }}" data-more="{{ facet_more }}" data-quick="{{ facet_quick }}" data-quick-n="{{ facet_quick_n }}" data-more-label="{{ <i18n.t text={"{n} more"} lang={lang} config={config} /> }}" data-less-label="{{ <i18n.t text="Fewer" lang={lang} config={config} /> }}" hidden>
+  <div class="filterbar__top">
+    {%- if facet_search is defined and facet_search %}
+    <label class="visually-hidden" for="facets-find">{{ <i18n.t text="Find" lang={lang} config={config} /> }}</label>
+    <div class="filterbar__find">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+      <input id="facets-find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="{{ <i18n.t text={facet_hint} lang={lang} config={config} /> }}">
+      <button type="button" class="filterbar__wipe" aria-label="{{ <i18n.t text="Clear search" lang={lang} config={config} /> }}" hidden><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    {%- endif %}
+    <button type="button" class="filterbar__open" aria-expanded="false" aria-controls="facets-panel"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h12M4.5 8h7M6.5 11.5h3"/></svg>{{ <i18n.t text="Filter" lang={lang} config={config} /> }}<span class="filterbar__n"></span></button>
+    {%- if facet_sort | length > 0 %}
+    <div class="filterbar__sort" role="group" aria-label="{{ <i18n.t text="Sort" lang={lang} config={config} /> }}">
+      {%- for o in facet_sort %}{% if o == "new" %}{% set on = "Newest" %}{% elif o == "old" %}{% set on = "Oldest" %}{% else %}{% set on = "Shuffle" %}{% endif %}
+      <button type="button" data-sort="{{ o }}" aria-pressed="{% if o == "new" %}true{% else %}false{% endif %}">{{ <i18n.t text={on} lang={lang} config={config} /> }}</button>
+      {%- endfor %}
+    </div>
+    {%- endif %}
   </div>
-  {%- endif %}
-  {#- Phones fold three rows or more behind this button, so the list starts on the first screen. -#}
-  <button type="button" class="facets__toggle" aria-expanded="false" hidden><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 4.5h12M4.5 8h7M6.5 11.5h3"/></svg>{{ <i18n.t text="Filter" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+  <div class="filterbar__panel" id="facets-panel" hidden>
   {%- for facet in facet_list %}
   {%- if facet == "topic" or facet == "technology" or facet == "form" %}{% set label = facet | title %}{% elif facet == "length" %}{% set label = "Length" %}{% elif facet == "series" %}{% set label = "Series" %}{% elif facet == "kind" %}{% set label = "Kind" %}{% elif facet == "relation" %}{% set label = "Relation" %}{% else %}{% continue %}{% endif %}{% set label = <i18n.t text={label} lang={lang} config={config} /> %}
   <div class="facets__row">
@@ -63,23 +82,150 @@
     </div>
   </div>
   {%- endfor %}
-  <div class="facets__foot">
-    <p class="facets__status" aria-live="polite"></p>
-    <p class="facets__empty" hidden>{{ <i18n.t text="Nothing matches." lang={lang} config={config} /> }}</p>
-    <button type="button" class="facets__clear" hidden>{{ <i18n.t text="Clear filters" lang={lang} config={config} /> }}</button>
+  {{- facet_html | safe }}
+    <button type="button" class="filterbar__done"></button>
   </div>
+  <div class="filterbar__quick" hidden></div>
+  <div class="filterbar__foot" hidden>
+    <p class="filterbar__status"></p>
+    <div class="filterbar__chosen"></div>
+    <button type="button" class="filterbar__clear">{{ <i18n.t text="Clear all" lang={lang} config={config} /> }}</button>
+  </div>
+  <p class="filterbar__empty" hidden>{{ <i18n.t text="Nothing matches." lang={lang} config={config} /> }}</p>
+  <p class="visually-hidden" aria-live="polite" data-live></p>
 </div>
-{#- One choice per facet, all facets combined. Chip counts show what each choice would leave given the others;
-    choices that would leave nothing are disabled, and chips no post uses are dropped. The choice is kept in
-    the URL (?topic=ai-platforms&length=long, and find= for the find box), so a filtered list can be shared;
-    a value without a chip, such as a narrower topic, is ignored rather than leaving an empty list.
-    It runs on "seijaku:content", which base.html sends once the page's content is parsed and before the first
-    paint as a rule, so that the bar does not push down a list that is already on screen. -#}
-<script>(function(run){var done=false;function once(){if(!done){done=true;run()}}document.addEventListener("seijaku:content",once);document.addEventListener("DOMContentLoaded",once)})(function(){var T=function(s){var d=window.SEIJAKU_I18N;return d&&d[s]||s};var bar=document.querySelector(".facets");if(!bar){return}var items=[].slice.call(document.querySelectorAll(bar.dataset.items||".postlist__item"));if(items.length<(+bar.dataset.min||0)){return}var find=bar.querySelector(".facets__find"),query="";var norm=function(s){return(s||"").toLowerCase().normalize("NFKC").replace(/\s+/g," ").trim()};items.forEach(function(li){li._t=norm(li.textContent+" "+(li.dataset.search||""))});var chips=[].slice.call(bar.querySelectorAll(".facet"));var keys=[];chips.forEach(function(c){if(keys.indexOf(c.dataset.facet)<0){keys.push(c.dataset.facet)}});items.forEach(function(li){li._f={};keys.forEach(function(k){li._f[k]=(li.getAttribute("data-"+k)||"").split(/[\s,]+/).filter(Boolean)})});var state={};var q=new URLSearchParams(location.search);keys.forEach(function(k){if(q.get(k)){state[k]=q.get(k)}});if(find&&q.get("find")){find.value=q.get("find");query=norm(find.value)}function fits(li,skip){if(query&&li._t.indexOf(query)<0){return false}for(var k in state){if(k!==skip&&li._f[k].indexOf(state[k])<0){return false}}return true}function count(k,v,skip){return items.filter(function(li){return fits(li,skip)&&li._f[k].indexOf(v)>=0}).length}
-var wanted=state,wq=query;state={};query="";chips.forEach(function(c){c._total=count(c.dataset.facet,c.dataset.value);if(!c._total){c.remove()}});state=wanted;query=wq;chips=chips.filter(function(c){return c.isConnected});keys.forEach(function(k){if(state[k]&&!chips.some(function(c){return c.dataset.facet===k&&c.dataset.value===state[k]})){delete state[k]}});
-[].forEach.call(bar.querySelectorAll(".facets__chips"),function(g){if(g.dataset.group!=="length"){[].slice.call(g.children).sort(function(a,b){return b._total-a._total}).forEach(function(c){g.appendChild(c)})}if(!g.children.length){g.closest(".facets__row").remove()}});
-var more=+bar.dataset.more||0;if(more){[].forEach.call(bar.querySelectorAll(".facets__chips"),function(g){var cs=[].slice.call(g.querySelectorAll(".facet"));if(cs.length<=more+1){return}var b=document.createElement("button");b.type="button";b.className="facets__more";b.setAttribute("aria-expanded","false");g.appendChild(b);g._fold=function(){var open=b.getAttribute("aria-expanded")==="true";cs.forEach(function(c,i){c.hidden=!open&&i>=more&&c.getAttribute("aria-pressed")!=="true"});b.textContent=open?bar.dataset.lessLabel:bar.dataset.moreLabel.replace("{n}",cs.length-more)};b.addEventListener("click",function(){b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")==="true"?"false":"true");g._fold()})})}
-var fold=bar.querySelector(".facets__toggle");if(bar.querySelectorAll(".facets__chips").length>2){fold.hidden=false;bar.classList.add("facets--fold");fold.addEventListener("click",function(){fold.setAttribute("aria-expanded",String(bar.classList.toggle("is-open")))})}
-var status=bar.querySelector(".facets__status"),clear=bar.querySelector(".facets__clear");
-function update(){var shown=0;items.forEach(function(li){var ok=fits(li);li.hidden=!ok;if(ok){shown++}});[].forEach.call(document.querySelectorAll(".postlist__year"),function(y){var n=y.nextElementSibling,any=false;while(n&&!n.classList.contains("postlist__year")){if(!n.hidden){any=true}n=n.nextElementSibling}y.hidden=!any});chips.forEach(function(c){var k=c.dataset.facet,v=c.dataset.value,on=state[k]===v,n=count(k,v,k);c.querySelector(".facet__n").textContent=n;c.setAttribute("aria-pressed",on?"true":"false");c.disabled=!on&&n===0});[].forEach.call(bar.querySelectorAll(".facets__chips"),function(g){if(g._fold){g._fold()}});var active=Object.keys(state).length>0||!!query;fold.lastChild.textContent=Object.keys(state).length||"";bar.querySelector(".facets__empty").hidden=shown>0;status.textContent=active?T("Showing {n} of {total}").replace("{n}",shown).replace("{total}",items.length):T("{total} in total").replace("{total}",items.length);clear.hidden=!active;var p=new URLSearchParams(location.search);keys.forEach(function(k){if(state[k]){p.set(k,state[k])}else{p.delete(k)}});if(find){if(query){p.set("find",find.value.trim())}else{p.delete("find")}}var s=p.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash);document.dispatchEvent(new CustomEvent("facets:update",{detail:{active:active,shown:shown}}))}
-bar.addEventListener("click",function(e){var c=e.target.closest(".facet");if(c){var k=c.dataset.facet;if(state[k]===c.dataset.value){delete state[k]}else{state[k]=c.dataset.value}update()}else if(e.target.closest(".facets__clear")){state={};query="";if(find){find.value=""}update()}});if(find){find.addEventListener("input",function(){query=norm(find.value);update()});find.addEventListener("keydown",function(e){if(e.key==="Escape"&&find.value){e.stopPropagation();find.value="";query="";update()}})}bar.hidden=false;update()});</script>
+{#- One choice per facet, all combined with the search. A chip's count is what it would leave given the others; one that
+    would leave nothing is disabled, and one that no item uses is dropped. Everything is kept in the URL
+    (?topic=ai-platforms&length=long&find=rust&sort=old), so a filtered list can be shared; a value without a chip is
+    ignored rather than leaving an empty list. `facets:update` goes out after every change ({ active, shown });
+    a page may send `facets:set` with { facet: value } to choose for the reader. It runs on "seijaku:content", which base.html
+    sends once the content is parsed and before the first paint as a rule, so the bar does not push down a list on screen. -#}
+<script>(function (run) {
+  var done = false; function once() { if (!done) { done = true; run(); } }
+  document.addEventListener("seijaku:content", once); document.addEventListener("DOMContentLoaded", once);
+})(function () {
+  var bar = document.querySelector(".filterbar"); if (!bar) { return; }
+  var items = [].slice.call(document.querySelectorAll(bar.dataset.items));
+  if (!items.length || items.length < +bar.dataset.min) { return; }
+  var T = function (s) { var d = window.SEIJAKU_I18N; return d && d[s] || s; };
+  var get = function (c) { return bar.querySelector(c); }, all = function (c) { return [].slice.call(bar.querySelectorAll(c)); };
+  // Accents, case, and the kind of apostrophe do not matter to the search.
+  var norm = function (s) { return (s || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").normalize("NFC").replace(/\u2019/g, "'").replace(/\s+/g, " ").trim(); };
+  var find = get("#facets-find"), wipe = get(".filterbar__wipe"), open = get(".filterbar__open"), panel = get(".filterbar__panel"), quick = get(".filterbar__quick");
+  var foot = get(".filterbar__foot"), chosen = get(".filterbar__chosen"), live = get("[data-live]"), sorts = all("[data-sort]"), chips = all(".facet"), keys = [], quicks = [];
+  chips.forEach(function (c) { if (keys.indexOf(c.dataset.facet) < 0) { keys.push(c.dataset.facet); } });
+  items.forEach(function (li) {
+    li._t = norm(li.textContent + " " + (li.dataset.search || "")); li._f = {};
+    keys.forEach(function (k) { li._f[k] = (li.getAttribute("data-" + k) || "").split(/[\s,]+/).filter(Boolean); });
+  });
+  var state = {}, words = [], sort = "new", params = new URLSearchParams(location.search);
+  function fits(li, skip) {
+    for (var i = 0; i < words.length; i++) { if (li._t.indexOf(words[i]) < 0) { return false; } }
+    for (var k in state) { if (k !== skip && li._f[k].indexOf(state[k]) < 0) { return false; } }
+    return true;
+  }
+  // How many items each value of a facet would leave, in one pass over the list.
+  function tally(k) { var n = {}; items.forEach(function (li) { if (fits(li, k)) { li._f[k].forEach(function (v, i, a) { if (a.indexOf(v) === i) { n[v] = (n[v] || 0) + 1; } }); } }); return n; }
+
+  // Drop the chips that no item uses, the most used first (length keeps its order), and fold long rows.
+  var totals = {}; keys.forEach(function (k) { totals[k] = tally(k); });
+  chips = chips.filter(function (c) { c._total = totals[c.dataset.facet][c.dataset.value] || 0; if (!c._total) { c.remove(); } return c._total; });
+  var more = +bar.dataset.more;
+  var groups = all(".facets__chips"); groups.forEach(function (g) {
+    var own = [].slice.call(g.children);
+    if (!own.length) { g.closest(".facets__row").remove(); return; }
+    if (!/^(length|year)$/.test(own[0].dataset.facet)) { own.sort(function (a, b) { return b._total - a._total; }).forEach(function (c) { g.appendChild(c); }); }
+    if (!more || own.length <= more + 1) { return; }
+    var b = document.createElement("button"); b.type = "button"; b.className = "facets__more"; b.setAttribute("aria-expanded", "false"); g.appendChild(b);
+    g._fold = function () {
+      var wide = b.getAttribute("aria-expanded") === "true";
+      own.forEach(function (c, i) { c.hidden = !wide && i >= more && c.getAttribute("aria-pressed") !== "true"; });
+      b.textContent = wide ? bar.dataset.lessLabel : bar.dataset.moreLabel.replace("{n}", own.length - more);
+    };
+    b.addEventListener("click", function () { b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true"); g._fold(); });
+  });
+  if (!chips.length) { open.hidden = true; }
+  // The most used choices of one facet, under the bar.
+  if (bar.dataset.quick) {
+    quicks = chips.filter(function (c) { return c.dataset.facet === bar.dataset.quick; }).sort(function (a, b) { return b._total - a._total; }).slice(0, +bar.dataset.quickN);
+    if (quicks.length > 1) { quicks = quicks.map(function (c) { var q = c.cloneNode(true); q.hidden = false; quick.appendChild(q); return q; }); quick.hidden = false; } else { quicks = []; }
+  }
+  chips = chips.concat(quicks);
+
+  function known(k, v) { return chips.some(function (c) { return c.dataset.facet === k && c.dataset.value === v; }); }
+  keys.forEach(function (k) { var v = params.get(k); if (v && known(k, v)) { state[k] = v; } });
+  if (find) { find.value = params.get("find") || ""; }
+  if (params.get("sort") === "old" && get('[data-sort="old"]')) { sort = "old"; }
+
+  // The order: a list with year headings is turned round as a whole, headings included.
+  var list = items[0].parentNode, nodes = [].slice.call(list.children);
+  function arrange() {
+    var out = [], part = null;
+    if (sort === "shuffle") { out = nodes.slice(); for (var i = out.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = out[i]; out[i] = out[j]; out[j] = x; } }
+    else if (sort === "old") {
+      nodes.forEach(function (n) { if (n.classList.contains("postlist__year") || !part) { part = { head: null, rows: [] }; out.unshift(part); } if (n.classList.contains("postlist__year")) { part.head = n; } else { part.rows.unshift(n); } });
+      out = out.reduce(function (a, p) { return a.concat(p.head ? [p.head] : [], p.rows); }, []);
+    } else { out = nodes; }
+    var f = document.createDocumentFragment(); out.forEach(function (n) { f.appendChild(n); }); list.appendChild(f);
+    sorts.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.sort === sort ? "true" : "false"); });
+  }
+
+  function update() {
+    words = find ? norm(find.value).split(" ").filter(Boolean) : [];
+    var shown = 0, made = Object.keys(state).length, active = made > 0 || words.length > 0, counts = {};
+    items.forEach(function (li) { var ok = fits(li); li.hidden = !ok; if (ok) { shown++; } });
+    [].forEach.call(document.querySelectorAll(".postlist__year"), function (y) {
+      var n = y.nextElementSibling, any = false;
+      while (n && !n.classList.contains("postlist__year")) { if (!n.hidden) { any = true; } n = n.nextElementSibling; }
+      y.hidden = !any;
+    });
+    keys.forEach(function (k) { counts[k] = tally(k); });
+    chips.forEach(function (c) {
+      var k = c.dataset.facet, v = c.dataset.value, on = state[k] === v, n = counts[k][v] || 0;
+      c.querySelector(".facet__n").textContent = n; c.setAttribute("aria-pressed", on ? "true" : "false"); c.disabled = !on && !n;
+    });
+    groups.forEach(function (g) { if (g._fold) { g._fold(); } });
+    // What is chosen, each a click away from being taken back; a choice that already shows under the bar is not repeated.
+    chosen.textContent = "";
+    keys.forEach(function (k) {
+      if (!state[k] || quicks.some(function (q) { return q.dataset.facet === k && q.dataset.value === state[k]; })) { return; }
+      var c = chips.filter(function (c) { return c.dataset.facet === k && c.dataset.value === state[k]; })[0], b = document.createElement("button"), name = c.cloneNode(true);
+      name.querySelector(".facet__n").remove(); b.type = "button"; b.dataset.drop = k; b.textContent = name.textContent.trim(); b.setAttribute("aria-label", T("Remove filter") + ": " + b.textContent); chosen.appendChild(b);
+    });
+    var text = active ? T("Showing {n} of {total}").replace("{n}", shown).replace("{total}", items.length) : "";
+    get(".filterbar__status").textContent = text; if (live.textContent !== text) { live.textContent = text; }
+    foot.hidden = !active; get(".filterbar__empty").hidden = shown > 0; get(".filterbar__n").textContent = made || "";
+    get(".filterbar__done").textContent = T("Show {n}").replace("{n}", shown); if (wipe) { wipe.hidden = !find.value; }
+    var p = new URLSearchParams(location.search);
+    keys.forEach(function (k) { if (state[k]) { p.set(k, state[k]); } else { p.delete(k); } });
+    if (words.length) { p.set("find", find.value.trim()); } else { p.delete("find"); }
+    if (sort === "old") { p.set("sort", "old"); } else if (sorts.length) { p.delete("sort"); }
+    var s = p.toString();
+    try { history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash); } catch (e) {}   // Safari limits how often
+    document.dispatchEvent(new CustomEvent("facets:update", { detail: { active: active, shown: shown } }));
+  }
+  function show(on) { panel.hidden = !on; quick.hidden = on || !quicks.length; open.setAttribute("aria-expanded", on ? "true" : "false"); }
+  bar.addEventListener("click", function (e) {
+    var hit = function (c) { return e.target.closest(c); }, c = hit(".facet"), o = hit("[data-sort]"), d = hit("[data-drop]");
+    if (c) { var k = c.dataset.facet; if (state[k] === c.dataset.value) { delete state[k]; } else { state[k] = c.dataset.value; } update(); }
+    else if (o) { sort = o.dataset.sort; arrange(); update(); }
+    else if (d) { delete state[d.dataset.drop]; update(); (chosen.firstChild || open).focus({ preventScroll: true }); }
+    else if (hit(".filterbar__clear")) { state = {}; if (find) { find.value = ""; } update(); (find && !matchMedia("(pointer: coarse)").matches ? find : open).focus({ preventScroll: true }); }
+    else if (hit(".filterbar__wipe")) { find.value = ""; update(); find.focus({ preventScroll: true }); }
+    else if (hit(".filterbar__open")) { show(panel.hidden); }
+    else if (hit(".filterbar__done")) { show(false); open.focus({ preventScroll: true }); bar.scrollIntoView({ block: "start" }); }
+  });
+  bar.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") { return; }
+    if (e.target === find && find.value) { e.stopPropagation(); e.preventDefault(); find.value = ""; update(); }
+    else if (!panel.hidden) { e.stopPropagation(); show(false); open.focus({ preventScroll: true }); }
+  });
+  if (find) { find.addEventListener("input", update); }
+  document.addEventListener("facets:set", function (e) {
+    state = {}; if (find) { find.value = ""; }
+    Object.keys(e.detail).forEach(function (k) { if (known(k, e.detail[k])) { state[k] = e.detail[k]; } });
+    update(); bar.scrollIntoView({ block: "start" });
+  });
+  if (sort !== "new") { arrange(); }
+  bar.hidden = false; update();
+});</script>

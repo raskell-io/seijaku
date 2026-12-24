@@ -148,7 +148,8 @@ The file must be named `content/taxonomy-<taxonomy>[-<term>].<code>.md` and set 
 |---|---|---|---|
 | `facets` | list | `section.html` | `["topic", "technology", "form", "length", "series"]` (any subset, in that order): filters above the list, and the whole section on one page. |
 | `facets_more` | number | `section.html` | `14`: chips a filter row shows before the rest fold behind "n more"; `0` shows all. |
-| `facets_find` | bool | `section.html` | `false`: a find field above the filter rows that matches the items' text. |
+| `facets_find` | bool | `section.html` | `false`: a find field in the filter bar that matches the items' text. |
+| `facets_quick` | string | `section.html` | The first of `facets`: the facet whose most used choices stand under the filter bar. |
 | `show_kinds` | bool | `section.html` | Labels every row with its kind, articles included. |
 | `tiers` | list of tier tables | `projects.html` | `{ key, title, deck, projects, size, cta }`; see [templates.md](templates.md#projectshtml). Also read by the home page strip, the map, and search. |
 | `count_label` | string | `projects.html` | The word after the count in the eyebrow (default `"projects"`). |

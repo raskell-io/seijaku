@@ -140,6 +140,8 @@ described in [templates.md](templates.md#searchhtml).
 | `reading` | internal link | `""` | The page that uses `reading.html`. Work references, map nodes, search results, and the home page's "Reading now" link to `<page>#<work id>`; without it they link the work's own `url`. Track cards fall back to `"@/reading.md"`. |
 | `gallery_data` | path from the site root | `"data/gallery.toml"` | The photographs (see [templates.md](templates.md#datagallerytoml)). |
 | `image_sizes` | path from the site root | none | A JSON list of smaller copies of covers and photos, offered in `srcset`; the format is at the top of `templates/macros/img.html`. Without it every screen loads the whole picture. |
+| `memes_data` | path from the site root | `"data/memes.toml"` | The memes (see [templates.md](templates.md#memeshtml)). |
+| `memes` | internal link | `""` | The page that uses `memes.html`. Required for memes in search. |
 | `gallery` | internal link | `""` | The page that uses `gallery.html`. Required for photo strips on topic pages, photo nodes on the map, and photos in search. |
 | `radar_data` | path from the site root | `"data/radar.toml"` | The technology radar (see [templates.md](templates.md#dataradartoml)). |
 | `radar` | internal link | `""` | The page that uses `radar.html`. While that page's file contains `draft = true`, the map and search leave the radar out. |

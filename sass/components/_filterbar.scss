@@ -1,0 +1,89 @@
+// The filter bar (partials/facets.html) above every list that can be filtered: search, filters, and order in one line,
+// the most used choices under it, the rows of chips behind the button.
+.filterbar { padding-block: 0.5rem clamp(1.25rem, 2.5vw, 2rem); scroll-margin-top: 5.5rem; }
+.filterbar[hidden], .filterbar [hidden], .postlist [hidden] { display: none; }
+.filterbar__top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.filterbar__find { flex: 1 1 16rem; display: flex; align-items: center; gap: 0.6rem; min-width: 0; height: 2.75rem; padding-inline: 1rem 0.35rem; border: 1px solid var(--line-strong); border-radius: 100px; color: var(--muted); transition: border-color 150ms ease, box-shadow 150ms ease; }
+.filterbar__find:hover { border-color: var(--muted); }
+.filterbar__find:focus-within { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.filterbar__find svg { flex: none; }
+.filterbar__find input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; background: none; color: var(--ink); font: inherit; font-size: 1rem; }   // below 16 px iOS zooms the page into the field
+.filterbar__find input::placeholder { color: var(--muted); opacity: 1; text-overflow: ellipsis; }
+.filterbar__find input::-webkit-search-cancel-button { display: none; }
+.filterbar__wipe { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
+.filterbar__wipe:hover { background: var(--tint-bar); color: var(--ink); }
+.filterbar__open { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.75rem; padding-inline: 1.1rem; border: 1px solid var(--line-strong); border-radius: 100px; background: none; color: var(--ink); font: inherit; font-size: 0.92rem; font-weight: 500; cursor: pointer; transition: background 150ms ease, border-color 150ms ease, color 150ms ease; }
+.filterbar__open:hover { background: var(--tint-bar); }
+.filterbar__open[aria-expanded="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.filterbar__n { min-width: 1.25rem; padding: 0.12rem 0.3rem; border-radius: 100px; background: var(--ink); color: var(--paper); font-family: var(--font-mono); font-size: 0.72rem; line-height: 1.3; text-align: center; }
+.filterbar__n:empty { display: none; }
+.filterbar__open[aria-expanded="true"] .filterbar__n { background: var(--paper); color: var(--ink); }
+.filterbar__sort { display: flex; height: 2.75rem; padding: 0.2rem; border-radius: 100px; background: var(--tint-bar); }
+.filterbar__sort button { padding: 0 0.9rem; border: 0; border-radius: 100px; background: none; color: var(--muted); font: inherit; font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: background 150ms ease, color 150ms ease; }
+.filterbar__sort button:hover { color: var(--ink); }
+.filterbar__sort button[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
+.filterbar :is(.filterbar__wipe, .filterbar__open, .filterbar__sort button, .filterbar__chosen button, .filterbar__clear, .filterbar__done):focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.filterbar__quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.9rem; }
+.filterbar__panel { display: flex; flex-direction: column; gap: 0.85rem; margin-block-start: 0.9rem; padding: 1.1rem 1.25rem; border: 1px solid var(--line); border-radius: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .filterbar__panel { animation: filterbar-in 180ms ease-out; }
+  @keyframes filterbar-in { from { opacity: 0; transform: translateY(-0.35rem); } }
+}
+.filterbar__done { display: none; }
+.filterbar__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-block-start: 0.9rem; }
+.filterbar__status { margin: 0; color: var(--muted); font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.filterbar__chosen { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.filterbar__chosen:empty { display: none; }
+.filterbar__chosen button { padding: 0.35rem 0.7rem; border: 0; border-radius: 100px; background: var(--ink); color: var(--paper); font: inherit; font-size: 0.85rem; font-weight: 500; line-height: 1.2; cursor: pointer; }
+.filterbar__chosen button::after { content: "×"; margin-inline-start: 0.45rem; opacity: 0.7; }
+.filterbar__clear { padding: 0.25rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 0.85rem; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.18em; cursor: pointer; }
+.filterbar__clear:hover { text-decoration-color: currentColor; }
+.filterbar__empty { margin: 2rem 0 0; font-size: 1.05rem; }
+
+// The rows in the panel: a mono label in the margin, the chips beside it.
+.facets__row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.5rem 1.25rem; align-items: baseline; }
+.facets__label { padding-block-start: 0.45rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.facets__chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.facet {
+  display: inline-flex; align-items: baseline; gap: 0.45rem;
+  padding: 0.4rem 0.8rem; border: 1px solid var(--line); border-radius: 100px;
+  background: transparent; color: var(--ink); font: inherit; font-size: 0.88rem; font-weight: 500; line-height: 1.2;
+  cursor: pointer; transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.facet:hover { border-color: var(--line-strong); background: var(--tint-bar); }
+.facet:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.facet[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.facet:disabled { opacity: 0.38; cursor: default; }
+.facet:disabled:hover { border-color: var(--line); background: transparent; }
+.facet__n { color: var(--muted); font-family: var(--font-mono); font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+.facet[aria-pressed="true"] .facet__n { color: inherit; opacity: 0.7; }
+.facets__more { padding: 0.4rem 0.5rem; border: 0; background: none; color: var(--muted); font: inherit; font-family: var(--font-mono); font-size: 0.75rem; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.2em; }
+.facets__more:hover { color: var(--ink); }
+.facets__more:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+// Phones: the search on its own line; the most used choices scroll sideways; the rows wrap, and only what would leave
+// something is offered. A button at the foot of the panel goes back to the list.
+@media (max-width: 44rem) {
+  .filterbar__top { gap: 0.6rem; }
+  .filterbar__find { flex-basis: 100%; }
+  .filterbar__top:not(:has(.filterbar__sort)) .filterbar__find { flex-basis: 10rem; }   // no order to choose: the button fits beside it
+  .filterbar__sort { flex: 1; }
+  .filterbar__sort button { flex: 1; padding-inline: 0.35rem; font-size: 0.85rem; }
+  .filterbar__quick {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    margin-inline-end: calc(-1 * var(--gutter)); padding-inline-end: 2.5rem; padding-block: 3px; margin-block-start: 0.7rem;
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+  .filterbar__quick::-webkit-scrollbar { display: none; }
+  .filterbar__quick .facet { flex: none; white-space: nowrap; }
+  .filterbar .facet { padding: 0.55rem 0.85rem; }
+  .filterbar__panel { gap: 1rem; padding: 1rem; }
+  .filterbar__panel .facet:disabled { display: none; }
+  .facets__row { grid-template-columns: 1fr; gap: 0.45rem; }
+  .facets__label { padding: 0; }
+  .facets__more { padding-block: 0.55rem; }
+  .filterbar__chosen button, .filterbar__clear { padding-block: 0.55rem; }
+  .filterbar__done { display: block; position: sticky; bottom: 0.75rem; height: 2.9rem; border: 0; border-radius: 100px; background: var(--ink); color: var(--paper); font: inherit; font-size: 0.95rem; font-weight: 500; cursor: pointer; box-shadow: 0 0 0 0.5rem var(--paper); }
+}
+@media (prefers-reduced-motion: reduce) { .facet, .filterbar__find, .filterbar__open, .filterbar__sort button { transition: none; } }

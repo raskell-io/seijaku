@@ -36,7 +36,7 @@
 <div class="peers">
   {%- if page.content %}<div class="peers__intro prose">{{ page.content | safe }}</div>{%- endif %}
   {%- if marks %}{% set facet_list = page.extra.facets | default(value=["topic", "kind"]) %}{% else %}{% set facet_list = page.extra.facets | default(value=["topic", "kind", "relation"]) %}{% endif %}
-  {%- set facet_items = ".peers__list > li" %}{% set facet_search = true %}{% set facet_min = page.extra.facets_min | default(value=6) %}{% set facet_more = 8 %}
+  {%- set facet_items = ".peers__list > li" %}{% set facet_search = true %}{% set facet_min = page.extra.facets_min | default(value=6) %}{% set facet_more = 8 %}{% set facet_quick = "topic" %}
   {%- include "partials/facets.html" %}
   {%- if shown | length >= facet_min %}
   <div class="peers__tools" hidden>

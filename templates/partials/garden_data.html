@@ -1,13 +1,13 @@
 {#- Everything on the site that search can find, as JSON: pages (articles, notes, talks, datasets, with categories),
-    works from the reading log, projects, photos from the gallery, topics, and every external link cited in the pages. Rendered by
+    works from the reading log, projects, photos from the gallery, memes, topics, and every external link cited in the pages. Rendered by
     search.html; the search dialog fetches it from there, as the end-of-page maps fetch the graph.
     Keys are short because the list is long: k kind, t title, u url, d description, y date, g topics,
     c categories, m meta line, s extra words to match, r 1 when a link sits in a References section,
     p the page a link is cited on (url) and pt its title; a dataset adds x (its data file's URL),
-    l (its licence) and lu (the licence URL); a photo adds x (its image file's URL). Links come one row per citing page; the script
+    l (its licence) and lu (the licence URL); a photo or a meme adds x (its image file's URL). Links come one row per citing page; the script
     merges them by url.
     Config (extra.seijaku): graph_sections, search_sections (default graph_sections), reading_data,
-    reading, tag_data, projects_section / project_sections, gallery_data, gallery. -#}
+    reading, tag_data, projects_section / project_sections, gallery_data, gallery, memes_data, memes. -#}
 {%- set ssecs = config.extra.seijaku.search_sections | default(value=config.extra.seijaku.graph_sections | default(value=[config.extra.seijaku.main_section | default(value="articles")])) %}
 {%- set_global spages = [] %}
 {%- for gs in ssecs %}{%- set seijaku_root = get_section(path="_index.md", metadata_only=true, lang=config.default_language) %}{% set s = false %}{% if gs ~ "/_index.md" in seijaku_root.subsections %}{% set s = get_section(path=gs ~ "/_index.md", lang=config.default_language) %}{% endif %}{% if s %}{% set_global spages = [...spages, ...(s.pages if s.pages is array else [s.pages])] %}{% endif %}{% endfor %}
@@ -40,6 +40,12 @@
 {%- if galpage %}{% set galbase = get_url(path=galpage, lang=config.default_language) %}{% set galdata = load_data(path=config.extra.seijaku.gallery_data | default(value="data/gallery.toml"), required=false) %}
 {%- if galdata and galdata.photos %}{% for ph in galdata.photos %}{% if ph.taken | length == 4 %}{% set phwhen = ph.taken %}{% else %}{% set phmonth = ph.taken ~ "-01" %}{% set phwhen = phmonth | date(format="%B %Y") %}{% endif %}{% if ph.place %}{% set phmeta = ph.place ~ " · " ~ phwhen %}{% else %}{% set phmeta = phwhen %}{% endif %}{% set phurl = galbase ~ "#" ~ ph.id %}
 {"k":"photo","t":{{ ph.alt | json_encode | safe }},"u":{{ phurl | json_encode | safe }},"d":{{ ph.caption | json_encode | safe }},"y":{{ ph.taken | json_encode | safe }},"g":{{ ph.topics | default(value=[]) | json_encode | safe }},"c":[],"m":{{ phmeta | json_encode | safe }},"s":{{ ph.place | default(value="") | json_encode | safe }},"x":{{ get_url(path=ph.file, lang=config.default_language) | json_encode | safe }}},
+{%- endfor %}{% endif %}{% endif %}
+{#- Memes, each at its place on the meme wall, under the title of the page it hangs on. -#}
+{%- set mempage = config.extra.seijaku.memes | default(value="") %}
+{%- if mempage %}{% set membase = get_url(path=mempage, lang=config.default_language) %}{% set memdata = load_data(path=config.extra.seijaku.memes_data | default(value="data/memes.toml"), required=false) %}
+{%- if memdata and memdata.memes %}{% for me in memdata.memes %}{% set mefrom = get_page(path=me.page ~ ".md", lang=config.default_language) %}{% set meurl = membase ~ "#" ~ me.id %}{% set mewith = me.with | default(value=[]) | join(sep=" ") %}
+{"k":"meme","t":{{ mefrom.title | json_encode | safe }},"u":{{ meurl | json_encode | safe }},"d":{{ me.alt | json_encode | safe }},"y":{{ me.date | json_encode | safe }},"g":{{ mefrom.taxonomies.tags | default(value=[]) | json_encode | safe }},"c":[],"m":{{ me.from | default(value="") | json_encode | safe }},"s":{{ mewith | json_encode | safe }},"x":{{ get_url(path=me.file, lang=config.default_language) | json_encode | safe }}},
 {%- endfor %}{% endif %}{% endif %}
 {#- Entries of the radar (config radar, radar_data), once its page is published. -#}
 {%- set_global radar_blips = [] %}{%- set radarpage = config.extra.seijaku.radar | default(value="") %}

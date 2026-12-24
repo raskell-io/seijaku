@@ -1,7 +1,6 @@
 // Gallery (templates/gallery.html): a stream of photographs from the gallery data, two across on a wide
 // screen and one on a phone. Each photo keeps its own proportions and carries its caption underneath.
 .photowall__intro { max-width: 46rem; padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
-.photowall__facets { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
 
 .photowall {
   list-style: none; margin: 0; padding: 0;

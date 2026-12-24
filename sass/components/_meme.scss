@@ -1,16 +1,51 @@
-// A meme (templates/shortcodes/meme.html): a white print taped to the page, a little crooked until the reader reaches
-// for it. It keeps its own colours and stays a white print in dark mode; the greentext is part of the print.
+// A meme (templates/shortcodes/meme.html): the bare picture taped to the page, a little crooked until the reader
+// reaches for it, in its own colours and without a border; greentext, when there is any, stands under it.
 .prose figure.meme { --meme-tilt: -1.3deg; max-width: 26rem; margin: 3em auto 2.6em; counter-increment: none; }
 .prose figure.meme:nth-of-type(even) { --meme-tilt: 1.1deg; }
 .prose figure.meme--wide { max-width: 38rem; }
-.meme__print { position: relative; padding: 0.7rem 0.7rem 0.75rem; background: #fff; color: #000; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(0, 0, 0, 0.16); transform: rotate(var(--meme-tilt)); transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.meme__print { position: relative; transform: rotate(var(--meme-tilt)); transition: transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 .meme:hover .meme__print { transform: none; }
 // The strip of tape, over the upper edge.
-.meme__print::before { content: ""; position: absolute; z-index: 1; top: -0.8rem; left: 50%; width: 6.5rem; height: 1.6rem; margin-left: -3.25rem; background: rgba(239, 181, 98, 0.72); transform: rotate(1.6deg); clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0); }
-.prose .meme__print img { display: block; width: 100%; height: auto; margin: 0; border-radius: 0; box-shadow: none; filter: none; }
+.meme__print::before { content: ""; position: absolute; z-index: 1; top: -0.95rem; left: 50%; width: 5.5rem; height: 1.35rem; margin-left: -2.75rem; background: rgba(239, 181, 98, 0.72); transform: rotate(1.6deg); clip-path: polygon(0 0, 3% 20%, 0 40%, 3% 60%, 0 80%, 3% 100%, 97% 100%, 100% 80%, 97% 60%, 100% 40%, 97% 20%, 100% 0); }
+.prose .meme__print img { display: block; width: 100%; height: auto; margin: 0; border: 0; border-radius: 2px; filter: none; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1), 0 12px 30px rgba(0, 0, 0, 0.18); }
 .prose .meme__green { margin: 0.7rem 0.15rem 0; font-family: var(--font-mono); font-size: 0.95rem; line-height: 1.5; color: #4c6b12; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prose .meme__green { color: #a9c46c; } }
+:root[data-theme="dark"] .prose .meme__green { color: #a9c46c; }
 .meme__green span { display: block; padding-inline-start: 1ch; text-indent: -1ch; }
 .prose .meme figcaption { margin-top: 1rem; text-align: center; font-size: 0.85rem; }
 .prose .meme figcaption::before { content: none; }
 @media (prefers-reduced-motion: reduce) { .meme__print { transition: none; } }
-@media print { .meme__print { transform: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2); } }
+@media print { .meme__print { transform: none; } }
+
+// The wall (templates/memes.html): every meme as a plain picture, in columns, with nothing written under it.
+// A copy in the theme's tritone lies over each, as in the gallery, and fades on hover or focus; the overlay shows the colours.
+.pagehead--memes { margin-block-end: clamp(1.5rem, 2.5vw, 2.25rem); }
+.pagehead--memes .pagehead__eyebrow { margin-block-end: 0.6rem; }
+.pagehead--memes .pagehead__title { font-size: clamp(2.2rem, 4.2vw, 3.4rem); }
+.pagehead--memes .pagehead__deck { max-width: 46rem; margin-block-start: 0.8rem; font-size: clamp(1rem, 1.4vw, 1.2rem); }
+.memewall { --meme-gap: clamp(0.9rem, 1.8vw, 1.4rem); list-style: none; margin: 0; padding: 0; columns: 17rem 3; column-gap: var(--meme-gap); }
+.memewall__item { break-inside: avoid; margin: 0 0 var(--meme-gap); scroll-margin-top: 6rem; }
+.memewall__item[hidden] { display: none; }
+.memewall__pic { position: relative; display: block; overflow: hidden; border-radius: 0.5rem; background: var(--tint-bar); }
+.memewall__pic img { display: block; width: 100%; height: auto; transition: transform 400ms cubic-bezier(0.2, 0, 0, 1); }
+.memewall__pic .memewall__grade { position: absolute; inset: 0; z-index: 1; height: 100%; object-fit: cover; filter: url(#seijaku-grade); transition: opacity 600ms cubic-bezier(0.4, 0, 0.2, 1), transform 400ms cubic-bezier(0.2, 0, 0, 1); }
+.memewall__pic:focus-visible .memewall__grade { opacity: 0; }
+.memewall__pic:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) { .memewall__pic:hover img { transform: scale(1.025); } .memewall__pic:hover .memewall__grade { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .memewall__pic img, .memewall__pic .memewall__grade { transition: none; } .memewall__pic:hover img { transform: none; } }
+// The details in the image overlay, on its dark ground: who made it, whether it is a hero, the page, the source, the tags.
+.lightbox__detail:has(.memewall__marks) { text-align: center; }
+.lightbox__detail .memewall__marks, .lightbox__detail .memewall__tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; margin: 0; }
+.memewall__mark { padding: 0.22rem 0.55rem; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 3px; background: transparent; color: #f5f3ee; font: inherit; font-family: var(--font-mono); font-size: 0.75rem; line-height: 1.4; cursor: pointer; }
+.memewall__mark--raskell { border-color: #f5f3ee; background: #f5f3ee; color: #111312; }
+.memewall__mark--found { border-color: transparent; background: rgb(239, 181, 98); color: #000; }
+.lightbox__detail .memewall__from { margin: 0.7rem 0 0; font-size: 1.15rem; line-height: 1.35; text-wrap: pretty; }
+.lightbox__detail .memewall__from a { color: inherit; }
+.lightbox__detail .memewall__facts { margin: 0.25rem 0 0; color: rgba(245, 243, 238, 0.72); font-size: 0.88rem; }
+.memewall__facts span::after { content: " · "; }
+.lightbox__detail .memewall__tags { margin-top: 0.5rem; gap: 0.1rem 0.9rem; }
+.memewall__tags button { padding: 0.15rem 0; border: 0; background: none; color: rgba(245, 243, 238, 0.72); font: inherit; font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; }
+.memewall__tags button::before { content: "#"; opacity: 0.6; }
+.memewall__tags button:hover { color: #f5f3ee; text-decoration: underline; }
+.lightbox__detail :is(a, button):focus-visible { outline: 2px solid #f5f3ee; outline-offset: 2px; }
+@media (pointer: coarse) { .memewall__mark { padding: 0.4rem 0.7rem; } .memewall__tags button { padding: 0.35rem 0; } }

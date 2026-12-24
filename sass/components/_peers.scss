@@ -1,5 +1,5 @@
 // Peers (peers.html): people with a site of their own, one card each.
-.peers { display: grid; gap: clamp(1.5rem, 3vw, 2.25rem); max-width: 48rem; }
+.peers { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.5rem, 3vw, 2.25rem); max-width: 48rem; }
 .peers__list { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
 .peer { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 1.1rem; align-items: start; padding: 1.1rem 1.25rem; border-radius: 0.9rem; background: var(--tint-bar); }
 .peer--draft { outline: 1px dashed var(--line-strong); outline-offset: -1px; }
@@ -43,16 +43,18 @@
 @media (max-width: 30rem) { .bmark { padding: 1rem 2.75rem 1rem 1rem; } .bmark__ribbon { right: 0.9rem; } .bmark__badge { width: 2.6rem; height: 2.6rem; } }
 
 // The toolbar above the list: two sort buttons as a segmented pair, and a random pick on the right.
-.peers__tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-block: -0.75rem 1.25rem; }
+.peers__tools { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-block: 0; }
 .peers__tools[hidden] { display: none; }
-.peers__sort { display: inline-flex; border: 1px solid var(--line); border-radius: 100px; padding: 2px; }
+.peers .filterbar { padding-block: 0; }
+// The order, in the look of the filter bar's own.
+.peers__sort { display: inline-flex; height: 2.4rem; padding: 0.2rem; border-radius: 100px; background: var(--tint-bar); }
 .peers__sortbtn, .peers__random {
   border: 0; background: transparent; color: var(--muted); font: inherit; font-family: var(--font-mono);
   font-size: 0.75rem; letter-spacing: 0.04em; cursor: pointer;
 }
-.peers__sortbtn { padding: 0.35rem 0.8rem; border-radius: 100px; transition: background 150ms ease, color 150ms ease; }
+.peers__sortbtn { padding: 0 0.9rem; border-radius: 100px; font-family: inherit; font-size: 0.88rem; font-weight: 500; letter-spacing: 0; transition: background 150ms ease, color 150ms ease; }
 .peers__sortbtn:hover { color: var(--ink); }
-.peers__sortbtn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.peers__sortbtn[aria-pressed="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14); }
 .peers__random { padding: 0.35rem 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 0.2em; }
 .peers__random:hover { text-decoration-color: currentColor; }
 .peers__random:disabled { opacity: 0.4; cursor: default; }

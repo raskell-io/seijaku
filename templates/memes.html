@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{#- Memes: every meme of the site on one wall, from the meme data (config extra.seijaku.memes_data, default
+    data/memes.toml: [[memes]] with id, file, page, by, date, alt, and optionally hero, kind, from, with). Newest first, as plain pictures in the theme's
+    tritone, which lifts on hover, and nothing else
+    (the tape belongs to the meme component, in the text of a page): a click opens the picture in its own colours in the image overlay, with its details under it (who made
+    it, whether it is a hero, the page it hangs on, the work it is from, the month, its tags). /memes/#<id>
+    scrolls to one. A search field and chips (who made it, hero or in the text, kind, who is in it, the topics of its page, year) narrow the wall, and
+    the order can be turned round or shuffled; the choice is kept in the URL (?find=crab&kind=film). Front matter: template = "memes.html". -#}
+{% block title %}{{ page.title }} | {{ config.title }}{% endblock title %}
+{% block description %}{% if page.description %}{{ page.description }}{% else %}{{ config.description }}{% endif %}{% endblock description %}
+{% block content %}
+{%- set mdata = load_data(path=config.extra.seijaku.memes_data | default(value="data/memes.toml"), required=false) %}
+{%- set_global memes = [] %}{% if mdata and mdata.memes %}{% set_global memes = mdata.memes | sort(attribute="date") | reverse %}{% endif %}
+<header class="pagehead pagehead--memes">
+  <p class="pagehead__eyebrow">{{ memes | length }} {{ <i18n.t text="memes" lang={lang} config={config} /> }}</p>
+  <h1 class="pagehead__title">{{ page.title }}</h1>
+  {%- if page.description %}<p class="pagehead__deck">{{ page.description }}</p>{%- endif %}
+</header>
+{%- if page.content %}
+<div class="photowall__intro prose">{{ page.content | safe }}</div>
+{%- endif %}
+{%- set tagdata = load_data(path=config.extra.seijaku.tag_data | default(value="data/tags.toml"), required=false) %}
+{#- The chips: only what the wall holds, and only the topics that five memes or more share. -#}
+{%- set_global mkinds = [] %}{% set_global mwith = [] %}{% set_global myears = [] %}{% set_global mall = [] %}{% set_global mtopics = [] %}
+{%- for m in memes %}
+  {%- if m.kind and not m.kind in mkinds %}{% set_global mkinds = [...mkinds, m.kind] %}{% endif %}
+  {%- for w in m.with | default(value=[]) %}{% if not w in mwith %}{% set_global mwith = [...mwith, w] %}{% endif %}{% endfor %}
+  {%- set y = m.date | truncate(length=4, end="") %}{% if not y in myears %}{% set_global myears = [...myears, y] %}{% endif %}
+  {%- set mp = get_page(path=m.page ~ ".md", lang=config.default_language) %}
+  {%- for t in mp.taxonomies.tags | default(value=[]) %}{% set_global seen = 0 %}{% for a in mall %}{% if a == t %}{% set_global seen = seen + 1 %}{% endif %}{% endfor %}{% if seen == 4 %}{% set_global mtopics = [...mtopics, t] %}{% endif %}{% set_global mall = [...mall, t] %}{% endfor %}
+{%- endfor %}
+{%- set facet_html %}
+  <div class="facets__row">
+    <span class="facets__label" id="mfacet-by">{{ <i18n.t text="Made by" lang={lang} config={config} /> }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="mfacet-by">
+      <button type="button" class="facet" data-facet="by" data-value="raskell" aria-pressed="false">{{ <i18n.t text="raskell" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="by" data-value="found" aria-pressed="false">{{ <i18n.t text="Found online" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+    </div>
+  </div>
+  <div class="facets__row">
+    <span class="facets__label" id="mfacet-place">{{ <i18n.t text="Used as" lang={lang} config={config} /> }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="mfacet-place">
+      <button type="button" class="facet" data-facet="place" data-value="hero" aria-pressed="false">{{ <i18n.t text="Hero" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+      <button type="button" class="facet" data-facet="place" data-value="text" aria-pressed="false">{{ <i18n.t text="In the text" lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+    </div>
+  </div>
+  <div class="facets__row">
+    <span class="facets__label" id="mfacet-kind">{{ <i18n.t text="From" lang={lang} config={config} /> }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="mfacet-kind">
+      {%- for k in mkinds %}{% if k == "film" %}{% set kn = "Film" %}{% elif k == "tv" %}{% set kn = "TV" %}{% elif k == "game" %}{% set kn = "Game" %}{% elif k == "painting" %}{% set kn = "Painting" %}{% else %}{% set kn = "Internet classic" %}{% endif %}
+      <button type="button" class="facet" data-facet="kind" data-value="{{ k }}" aria-pressed="false">{{ <i18n.t text={kn} lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="facets__row">
+    <span class="facets__label" id="mfacet-with">{{ <i18n.t text="With" lang={lang} config={config} /> }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="mfacet-with">
+      {%- for w in mwith %}{% set wn = w | capitalize %}
+      <button type="button" class="facet" data-facet="with" data-value="{{ w | slugify }}" aria-pressed="false">{{ <i18n.t text={wn} lang={lang} config={config} /> }}<span class="facet__n"></span></button>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="facets__row">
+    <span class="facets__label" id="mfacet-topic">{{ <i18n.t text="Topic" lang={lang} config={config} /> }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="mfacet-topic">
+      {%- for t in mtopics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}
+      <button type="button" class="facet" data-facet="topic" data-value="{{ t }}" aria-pressed="false">{{ <i18n.topic slug={t} field="name" fallback={tname} lang={lang} base={config.default_language} /> }}<span class="facet__n"></span></button>
+      {%- endfor %}
+    </div>
+  </div>
+  <div class="facets__row">
+    <span class="facets__label" id="mfacet-year">{{ <i18n.t text="Year" lang={lang} config={config} /> }}</span>
+    <div class="facets__chips" role="group" aria-labelledby="mfacet-year">
+      {%- for y in myears %}
+      <button type="button" class="facet" data-facet="year" data-value="{{ y }}" aria-pressed="false">{{ y }}<span class="facet__n"></span></button>
+      {%- endfor %}
+    </div>
+  </div>
+{%- endset %}
+{%- set facet_list = [] %}{% set facet_items = ".memewall__item" %}{% set facet_search = true %}{% set facet_hint = "Film, game, or words on it" %}{% set facet_sort = ["new", "old", "shuffle"] %}
+{% include "partials/facets.html" %}
+{%- set mfmt = <i18n.t text="%B %Y" lang={lang} config={config} /> %}
+<ol class="memewall" data-memes>
+  {%- for m in memes %}
+  {%- set src = get_url(path=m.file, cachebust=true, lang=config.default_language) %}
+  {%- set meta = get_image_metadata(path="static/" ~ m.file, allow_missing=true) %}
+  {%- set from = get_page(path=m.page ~ ".md", lang=config.default_language) %}
+  {%- set_global mtags = [] %}{% for t in from.taxonomies.tags | default(value=[]) %}{% if tagdata and t in tagdata %}{% set_global mtags = [...mtags, tagdata[t].name] %}{% endif %}{% endfor %}
+  {%- set_global mw = [] %}{% for w in m.with | default(value=[]) %}{% set ws = w | slugify %}{% set_global mw = [...mw, ws] %}{% endfor %}
+  <li class="memewall__item" id="{{ m.id }}" data-by="{{ m.by }}" data-place="{% if m.hero %}hero{% else %}text{% endif %}" data-kind="{{ m.kind | default(value="") }}" data-with="{{ mw | join(sep=" ") }}" data-topic="{{ from.taxonomies.tags | default(value=[]) | join(sep=" ") }}" data-year="{{ m.date | truncate(length=4, end="") }}" data-search="{{ m.alt }} {{ m.from | default(value="") }} {{ m.with | default(value=[]) | join(sep=" ") }} {{ mtags | join(sep=" ") }}">
+    <a class="memewall__pic" href="{{ src | safe }}" data-lightbox-detail="{{ m.id }}-detail" data-lightbox="{{ src | safe }}" data-lightbox-alt="{{ m.alt }}" aria-label="{{ <i18n.t text="Open image" lang={lang} config={config} /> }}: {{ m.alt }}">
+      <img src="{{ src | safe }}" alt="{{ m.alt }}"{% if meta %} width="{{ meta.width }}" height="{{ meta.height }}"{% endif %} loading="lazy" decoding="async">
+      <img class="memewall__grade" src="{{ src | safe }}" alt="" aria-hidden="true"{% if meta %} width="{{ meta.width }}" height="{{ meta.height }}"{% endif %} loading="lazy" decoding="async">
+    </a>
+    <div class="memewall__label" id="{{ m.id }}-detail" hidden>
+      <p class="memewall__marks">
+        <button type="button" class="memewall__mark memewall__mark--{{ m.by }}" data-pick="by" data-value="{{ m.by }}">{% if m.by == "raskell" %}{{ <i18n.t text="Made by raskell" lang={lang} config={config} /> }}{% else %}{{ <i18n.t text="Found online" lang={lang} config={config} /> }}{% endif %}</button>
+        {%- if m.hero %}
+        <button type="button" class="memewall__mark" data-pick="place" data-value="hero">{{ <i18n.t text="Hero" lang={lang} config={config} /> }}</button>
+        {%- endif %}
+      </p>
+      <p class="memewall__from"><a href="{{ from.permalink | safe }}">{{ from.title }}</a></p>
+      <p class="memewall__facts">{% if m.from %}<span>{{ m.from }}</span>{% endif %}<time datetime="{{ m.date }}">{{ m.date | date(format=mfmt) }}</time></p>
+      <p class="memewall__tags">
+        {%- for w in m.with | default(value=[]) %}{% set wn = w | capitalize %}
+        <button type="button" data-pick="with" data-value="{{ w | slugify }}">{{ <i18n.t text={wn} lang={lang} config={config} /> }}</button>
+        {%- endfor %}
+        {%- for t in from.taxonomies.tags | default(value=[]) %}{% if t in mtopics %}{% if tagdata and t in tagdata %}{% set tname = tagdata[t].name %}{% else %}{% set tname = t %}{% endif %}
+        <button type="button" data-pick="topic" data-value="{{ t }}">{{ <i18n.topic slug={t} field="name" fallback={tname} lang={lang} base={config.default_language} /> }}</button>
+        {%- endif %}{% endfor %}
+      </p>
+    </div>
+  </li>
+  {%- endfor %}
+</ol>
+{#- A label or a tag in the overlay closes it and filters the wall by it. -#}
+<script>document.addEventListener("click", function (e) {
+  var c = e.target.closest("[data-pick]"), box = c && c.closest("dialog"), pick = {};
+  if (!c) { return; }
+  if (box) { box.close(); }
+  pick[c.dataset.pick] = c.dataset.value; document.dispatchEvent(new CustomEvent("facets:set", { detail: pick }));
+});</script>
+{% endblock content %}
+{% block crumbs %} → <span aria-current="page">{{ page.title }}</span>{% endblock crumbs %}
