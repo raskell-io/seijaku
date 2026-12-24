@@ -1,17 +1,21 @@
 <p align="center">
   <a href="https://raskell.io">
+    <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/.github/assets/banner.png" alt="seijaku, a Zola theme: A quiet theme for digital gardens." width="100%">
+  </a>
+</p>
+
+<p align="center">
+  <strong>A quiet Zola theme for personal sites that grow into gardens.</strong><br>
+  Oversized type, one calm palette, and a site that shows how its ideas connect.
+</p>
+
+<p align="center">
+  <a href="https://raskell.io">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/home-dark.webp">
       <img src="https://raw.githubusercontent.com/raskell-io/seijaku/main/docs/screenshots/home-light.webp" alt="The raskell.io home page in seijaku: a large two-line headline, a short introduction, and two buttons over a softly lit dark backdrop." width="100%">
     </picture>
   </a>
-</p>
-
-<h1 align="center">seijaku 静寂</h1>
-
-<p align="center">
-  <strong>A quiet Zola theme for personal sites that grow into gardens.</strong><br>
-  Oversized type, one calm palette, and a site that shows how its ideas connect.
 </p>
 
 <p align="center">
