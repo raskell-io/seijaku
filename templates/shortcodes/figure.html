@@ -1,0 +1,13 @@
+{#- A drawn figure, a diagram or a chart, from an SVG file:
+    {{ <figure src="static/figures/name.svg" caption="One line on what it shows." /> }}
+    The file is set into the page, so it takes the page's ink, paper, and font in light and dark. It names roles
+    (class="f-line", "f-main", "f-mark", ...) and holds no colours; the roles are in sass/components/_figures.scss.
+    For photos and renderings, which bring their own background, use a plain <figure> with an <img>. -#}
+{% component figure(src, caption="") -%}
+<figure class="drawing">
+<div class="drawing__frame">{{ load_data(path=src, format="plain") | trim | safe }}</div>
+{%- if caption %}
+<figcaption>{{ caption | markdown(inline=true) | safe }}</figcaption>
+{%- endif %}
+</figure>
+{%- endcomponent figure %}

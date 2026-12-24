@@ -1,0 +1,30 @@
+// Drawn figures (shortcode figure): diagrams and charts as SVG files that name roles, not colours. A drawing is 420
+// units wide and never wider than 32rem, so its 14-unit labels stay near the size of the text around it and can
+// still be read on a phone. One role, "mark", is kept for the one thing to notice.
+@mixin figure-dark { --fig-main: #72d7dc; --fig-mark: #efb562; }
+:root { --fig-main: #0a7b84; --fig-mark: #a35c00; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { @include figure-dark; } }
+:root[data-theme="dark"] { @include figure-dark; }
+
+.drawing__frame { padding: clamp(1.1rem, 3vw, 1.75rem) clamp(0.9rem, 3vw, 1.75rem); border: 1px solid var(--line); border-radius: 1rem; }
+.drawing svg {
+  display: block; width: 100%; max-width: 32rem; height: auto; margin-inline: auto; overflow: visible;
+  font-family: var(--font-prose); font-size: 14px;
+  text { fill: var(--ink); }
+  .f-title { font-weight: 600; }
+  .f-note { fill: var(--muted); }
+  .f-mark-text { fill: var(--fig-mark); }
+  :is(.f-line, .f-quiet, .f-main-line, .f-mark-line) { fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .f-line { stroke: var(--muted); }
+  .f-quiet { stroke: var(--line); }
+  .f-main-line { stroke: var(--fig-main); }
+  .f-mark-line { stroke: var(--fig-mark); }
+  .f-ink { fill: var(--ink); }
+  .f-ink-line { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+  .f-dim { fill: var(--muted); opacity: 0.55; }
+  .f-main { fill: var(--fig-main); }
+  .f-mark { fill: var(--fig-mark); }
+  .f-main-tint { fill: var(--fig-main); opacity: 0.14; }
+  .f-mark-tint { fill: var(--fig-mark); opacity: 0.1; }
+  .f-bold { stroke-width: 2; }
+}
