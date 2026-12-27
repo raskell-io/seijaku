@@ -88,6 +88,8 @@ $np: ":where(:not(.not-prose, .not-prose *))";
   }
   .x-post__who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
   .x-post__name { font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .x-post__line { display: flex; align-items: center; gap: 0.2rem; min-width: 0; }
+  .x-post__check { flex: none; width: 1.1em; height: 1.1em; margin: 0; color: #1d9bf0; }
   .x-post__handle { color: var(--muted); font-size: 0.92em; }
   .x-post__logo { margin-inline-start: auto; color: var(--ink); line-height: 0; text-decoration: none; }
   .x-post__logo svg { width: 1.15rem; height: 1.15rem; margin: 0; }

@@ -58,6 +58,7 @@ The text of the post, copied exactly.
 | `date` | The post's time as X showed it, ISO without a time zone. |
 | `views` | Optional view count, as X writes it. |
 | `avatar` | Optional small square picture under `static/`. Without one, the circle carries the first letter of the name. |
+| `verified` | `true` sets the blue checkmark after the name. Only for an account that carries one on X. |
 | `more` | `true` for a post quoted in part: the text ends with "Show more". |
 
 Quoting a post is not vouching for it. Say in your own words what it is: a claim, a rumour, an announcement.
